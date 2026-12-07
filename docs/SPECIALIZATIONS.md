@@ -1,5 +1,12 @@
 # Page 2 — Class Specializations
 
+## Architecture (single source of truth)
+- **One selection state** (class, subclass, level and optional-feature choices per column) lives in `js/app.js` and drives both pages; there is no separate Page 2 selection.
+- **One definition per class and subclass** in `data/classes/<class>.js` holds both the Page 1 `features` and the Page 2 `specializations`, with the same `level` semantics. `DS.rules.columnModel(col)` returns `{features, specializations}` for a column; the locked-subclass and level gates are shared.
+- `js/specs.js` only aggregates and consolidates what the selected columns unlocked; `js/sheet2.js` lays it out. Changing a class, subclass or level re-renders both pages from the same state.
+- **Consolidation:** shared categories merge into one group (Fighting Style across Fighter/Paladin/Ranger/Champion/College of Swords; any write-in list or checklist with the same label or `category`, e.g. Bard + Rogue Expertise). Trackers and values stay one row per source.
+- **Manual entries are kept.** Typed lines and ticked circles are stored under stable keys (`lines:expertise:2`, `style:Archery`, `trk:ki-points:monk:0`), independent of level, class order or subclass, so they survive level-ups, subclass changes and additions of other classes. Lowering a level hides surplus lines but does not delete them; raising it again restores them. Entries are kept in this browser only (localStorage). "Clear" removes them. Click a circle to tick it; click a line (or tab to it and press Enter or start typing) to type, and the value prints as ordinary text.
+
 The CLASS SPECIALIZATIONS box is the only dynamic part of Page 2. The rest of Page 2 is the supplied template, verbatim vector art, never modified by any selection (a test hashes it before and after ~3,500 renders).
 
 ## What it shows (only what the character has unlocked)

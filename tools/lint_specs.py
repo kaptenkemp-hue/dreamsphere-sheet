@@ -1,4 +1,4 @@
-"""Lint data/specializations/*.js against data/classes/*.js (stdlib only). Usage: python -I lint_specs.py <project root>"""
+"""Lint the `specializations` arrays inside data/classes/*.js (stdlib only). Usage: python -I lint_specs.py <project root>"""
 import glob, json, os, re, sys
 root = sys.argv[1]
 ALLOWED = {"PHB", "DMG", "XGtE", "TCoE", "SCAG", "EGtW", "VRGtR", "MToF", "GGtR", "FToD", "SCC", "BGG", "DSotDQ", "ERLW", "AI", "MOoT"}
@@ -16,14 +16,13 @@ def scale_ok(m, where):
     if not isinstance(m, dict) or not m: errors.append(where + ": scale must be a non-empty map"); return
     for k in m:
         if not k.isdigit() or not 1 <= int(k) <= 20: errors.append(where + ": bad scale key " + k)
-for f in sorted(glob.glob(os.path.join(root, "data", "specializations", "*.js"))):
-    base = os.path.basename(f)
-    cf = os.path.join(root, "data", "classes", base)
-    if not os.path.exists(cf): errors.append(base + ": no matching class file"); continue
+for cf in sorted(glob.glob(os.path.join(root, "data", "classes", "*.js"))):
+    base = os.path.basename(cf)
     try:
-        spec = load(f, "DS_SPECS"); cls = load(cf, "classes[")
+        cls = load(cf, "classes[")
     except Exception as e:
         errors.append(base + ": PARSE ERROR " + str(e)); continue
+    spec = {"class": cls.get("specializations", []), "subclasses": {sc["name"]: sc["specializations"] for sc in cls["subclasses"] if sc.get("specializations")}}
     subs = {s["name"]: s for s in cls["subclasses"]}
     groups = [("class", spec.get("class", []), 1)]
     for k, items in spec.get("subclasses", {}).items():

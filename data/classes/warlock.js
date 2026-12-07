@@ -17,6 +17,11 @@
   optional: [
     { level: 4, name: "Eldritch Versatility", replaces: null, group: "tcoe-warlock-versatility", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "lines", label: "Eldritch Invocations", level: 2, count: { 2: 2, 5: 3, 7: 4, 9: 5, 12: 6, 15: 7, 18: 8 } },
+    { kind: "checklist", label: "Pact Boon", level: 3, picks: 1, options: [{ n: "Chain", s: "PHB" }, { n: "Blade", s: "PHB" }, { n: "Tome", s: "PHB" }, { n: "Talisman", s: "TCoE" }] },
+    { kind: "lines", label: "Mystic Arcanum", level: 11, count: { 11: 1, 13: 2, 15: 3, 17: 4 } },
+  ],
   subclasses: [
     {
       name: "The Archfey",
@@ -34,6 +39,9 @@
       name: "The Celestial",
       source: "XGtE p.54",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Healing Light Dice", level: 1, capacity: { per: 1, of: "level", plus: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "XGtE" },
         { level: 1, name: "Bonus Cantrips", page1: true, source: "XGtE" },
@@ -47,6 +55,9 @@
       name: "The Fathomless",
       source: "TCoE p.72",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Tentacle of the Deeps", level: 1, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "TCoE" },
         { level: 1, name: "Tentacle of the Deeps", page1: true, source: "TCoE" },
@@ -112,6 +123,9 @@
       name: "The Undead",
       source: "VRGtR p.30",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Form of Dread", level: 1, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "VRGtR" },
         { level: 1, name: "Form of Dread", page1: true, source: "VRGtR" },

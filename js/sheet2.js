@@ -140,6 +140,68 @@
     return { placed: placed, bottom: maxB };
   }
 
+
+  var XHTML = "http://www.w3.org/1999/xhtml";
+  function entries() { return window.DS.entries; }
+  /* tick circle: visible ring (filled when ticked) + a larger transparent hit target; click / Enter / Space toggles */
+  function tickCircle(parent, cx, cy, r, key, label, cls) {
+    var g = el("g", { "class": "sp-tick", "data-key": key, role: "checkbox", tabindex: 0, "aria-label": label });
+    var on = !!entries().get(key);
+    var ring = el("circle", { cx: cx, cy: cy, r: r, fill: on ? "#222" : "none", stroke: "#222", "stroke-width": 0.55, "class": cls || "sp-circle" });
+    g.setAttribute("aria-checked", on ? "true" : "false");
+    g.appendChild(ring);
+    g.appendChild(el("circle", { cx: cx, cy: cy, r: Math.max(r * 1.7, 4), fill: "transparent", stroke: "none", "class": "sp-hit" }));
+    function flip() { var v = entries().toggle(key); ring.setAttribute("fill", v ? "#222" : "none"); g.setAttribute("aria-checked", v ? "true" : "false"); }
+    g.addEventListener("click", flip);
+    g.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+    parent.appendChild(g);
+    return ring;
+  }
+  /* write-in line: underline + the typed text as real SVG text (so screenshots, PDFs and prints always show it).
+   * Click / Enter / typing swaps in a text input for editing; leaving the field commits the value. */
+  function writeLine(parent, x1, x2, ly, pitch, key, label, size) {
+    var avail = x2 - x1 - 2;
+    parent.appendChild(el("line", { x1: x1, y1: ly, x2: x2, y2: ly, stroke: "#888", "stroke-width": 0.45, "class": "sp-line" }));
+    var val = el("text", { x: x1 + 1, y: ly - 2.1, "font-size": size, fill: "#111", "class": "sp-val", "data-key": key, "pointer-events": "none" });
+    function setVal(v) {
+      val.textContent = v || "";
+      val.removeAttribute("textLength"); val.removeAttribute("lengthAdjust");
+      if (v && tw(v, size) > avail) { val.setAttribute("textLength", avail); val.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+    }
+    setVal(entries().get(key));
+    parent.appendChild(val);
+    var hit = el("rect", { x: x1, y: ly - pitch + 0.8, width: x2 - x1, height: pitch - 0.2, fill: "transparent", "class": "sp-edit", tabindex: 0, role: "textbox", "aria-label": label });
+    parent.appendChild(hit);
+    var editing = null;
+    function edit(seed) {
+      if (editing) return;
+      var fo = el("foreignObject", { x: x1, y: ly - pitch + 0.8, width: x2 - x1, height: pitch - 0.2, "class": "sp-fo" });
+      var inp = document.createElementNS(XHTML, "input");
+      inp.setAttribute("type", "text"); inp.setAttribute("class", "sp-input"); inp.setAttribute("aria-label", label);
+      inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("data-key", key);
+      inp.style.fontSize = size + "px";
+      inp.value = seed !== undefined ? seed : (entries().get(key) || "");
+      fo.appendChild(inp); parent.appendChild(fo); editing = fo; val.style.display = "none";
+      function done(commit) {
+        if (!editing) return;
+        if (commit) { entries().set(key, inp.value); setVal(inp.value); }
+        val.style.display = ""; if (fo.parentNode) fo.parentNode.removeChild(fo); editing = null;
+      }
+      inp.addEventListener("blur", function () { done(true); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); done(true); hit.focus(); }
+        else if (e.key === "Escape") { e.preventDefault(); done(false); hit.focus(); }
+      });
+      inp.focus();
+      if (seed === undefined) inp.select(); else inp.setSelectionRange(inp.value.length, inp.value.length);
+    }
+    hit.addEventListener("click", function () { edit(); });
+    hit.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); edit(); }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); edit(e.key); }
+    });
+  }
+
   /* ---- drawing ---- */
   function drawGroup(parent, g, p, m) {
     var x = BOX.x + p.start * (BOX.colW + BOX.gap), y = BOX.y + p.y, w = spanWidth(p.span), sz = p.sz;
@@ -159,14 +221,14 @@
       g.options.forEach(function (o, idx) {
         var r = Math.floor(idx / sz.k), c = idx % sz.k;
         var cx = x + c * sz.cellW + m.optR + 0.6, cy = top + r * m.optPitch + m.optPitch * 0.55;
-        grp.appendChild(el("circle", { cx: cx, cy: cy, r: m.optR, fill: "none", stroke: "#222", "stroke-width": 0.55, "class": "sp-circle" }));
-        grp.appendChild(el("text", { x: cx + m.optR + 2.4, y: cy + m.body * 0.35, "font-size": m.body, fill: "#111", "class": "sp-text" }, o));
+        tickCircle(grp, cx, cy, m.optR, g.key + ":" + o, g.title + ": " + o);
+        grp.appendChild(el("text", { x: cx + m.optR + 2.4, y: cy + m.body * 0.35, "font-size": m.body, fill: "#111", "class": "sp-text", "pointer-events": "none" }, o));
       });
     } else if (g.type === "lines") {
       for (i = 0; i < g.count; i++) {
         var r2 = Math.floor(i / sz.k), c2 = i % sz.k;
         var lx = x + c2 * (sz.cellW + 8), ly = top + (r2 + 1) * m.linePitch - 1.6;
-        grp.appendChild(el("line", { x1: lx, y1: ly, x2: lx + sz.cellW, y2: ly, stroke: "#888", "stroke-width": 0.45, "class": "sp-line" }));
+        writeLine(grp, lx, lx + sz.cellW, ly, m.linePitch, g.key + ":" + i, g.title + " entry " + (i + 1), Math.min(7.4, m.linePitch * 0.72));
       }
     } else if (g.type === "trackers") {
       sz.flow.forEach(function (rowIdx, li) {
@@ -176,11 +238,11 @@
           grp.appendChild(el("text", { x: rx, y: ry, "font-size": m.body, fill: "#111", "class": "sp-text" }, lab));
           var cx0 = rx + tw(lab, m.body) + 6;
           if (rw.type === "circles") {
-            for (var n = 0; n < rw.count; n++) grp.appendChild(el("circle", { cx: cx0 + m.trkR + n * m.trkStep, cy: ry - m.body * 0.32, r: m.trkR, fill: "none", stroke: "#222", "stroke-width": 0.55, "class": "sp-circle" }));
+            for (var n = 0; n < rw.count; n++) tickCircle(grp, cx0 + m.trkR + n * m.trkStep, ry - m.body * 0.32, m.trkR, rw.key + ":" + n, rw.label + " " + (n + 1));
             cx0 += rw.count * m.trkStep;
             if (rw.note) { grp.appendChild(el("text", { x: cx0 + 1, y: ry, "font-size": m.tag, fill: "#666" }, rw.note)); cx0 += tw(rw.note, m.tag) + 4; }
           } else if (rw.type === "field") {
-            grp.appendChild(el("line", { x1: cx0, y1: ry + 0.8, x2: cx0 + 30, y2: ry + 0.8, stroke: "#888", "stroke-width": 0.45, "class": "sp-line" }));
+            writeLine(grp, cx0, cx0 + 30, ry + 0.8, m.trkPitch, rw.key + ":field", rw.label + " current", Math.min(7, m.trkPitch * 0.75));
             grp.appendChild(el("text", { x: cx0 + 32, y: ry, "font-size": m.body, fill: "#111" }, " / " + rw.total));
             cx0 += 34 + tw(" / " + rw.total, m.body);
           } else {

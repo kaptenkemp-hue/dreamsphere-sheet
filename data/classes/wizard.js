@@ -19,6 +19,9 @@
   subclasses: [
     {
       name: "School of Abjuration", source: "PHB p.115", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Arcane Ward HP", level: 2, capacity: { per: 2, of: "level" }, rest: "LR" },
+      ],
       features: [
         { level: 2, name: "Abjuration Savant", page1: true, source: "PHB" },
         { level: 2, name: "Arcane Ward", page1: true, source: "PHB" },
@@ -29,6 +32,9 @@
     },
     {
       name: "Bladesinging", source: "SCAG", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Bladesong", level: 2, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 2, name: "Training in War and Song", page1: true, source: "SCAG" },
         { level: 2, name: "Bladesong", page1: true, source: "SCAG" },
@@ -39,6 +45,10 @@
     },
     {
       name: "Chronurgy Magic", source: "EGtW p.184", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Chronal Shift", level: 2, capacity: 2, rest: "LR" },
+        { kind: "tracker", label: "Momentary Stasis", level: 6, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 2, name: "Chronal Shift", page1: true, source: "EGtW" },
         { level: 2, name: "Temporal Awareness", page1: true, source: "EGtW" },
@@ -59,6 +69,9 @@
     },
     {
       name: "School of Divination", source: "PHB p.116", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Portent Dice", level: 2, capacity: { 2: 2, 14: 3 }, rest: "LR" },
+      ],
       features: [
         { level: 2, name: "Divination Savant", page1: true, source: "PHB" },
         { level: 2, name: "Portent", page1: true, source: "PHB" },
@@ -138,6 +151,9 @@
     },
     {
       name: "War Magic", source: "XGtE p.59", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Power Surges", level: 6, capacity: { mod: "INT", min: 1 } },
+      ],
       features: [
         { level: 2, name: "Arcane Deflection", page1: true, source: "XGtE" },
         { level: 2, name: "Tactical Wit", page1: true, source: "XGtE" },

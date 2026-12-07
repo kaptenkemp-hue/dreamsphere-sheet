@@ -20,11 +20,17 @@
     { level: 1, name: "Fighting Style Options", replaces: null, group: "tcoe-fighter-style", page1: true, source: "TCoE" },
     { level: 4, name: "Martial Versatility", replaces: null, group: "tcoe-fighter-versatility", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "style", level: 1, picks: 1, options: [{ n: "Archery", s: "PHB" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }, { n: "Superior Technique", s: "TCoE" }, { n: "Thrown Weapon Fighting", s: "TCoE" }, { n: "Two-Weapon Fighting", s: "PHB" }, { n: "Unarmed Fighting", s: "TCoE" }] },
+  ],
   subclasses: [
     {
       name: "Champion",
       source: "PHB p.72",
       grantLevel: 3,
+      specializations: [
+        { kind: "style", level: 10, picks: 1, options: [{ n: "Archery", s: "PHB" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }, { n: "Superior Technique", s: "TCoE" }, { n: "Thrown Weapon Fighting", s: "TCoE" }, { n: "Two-Weapon Fighting", s: "PHB" }, { n: "Unarmed Fighting", s: "TCoE" }] },
+      ],
       features: [
         { level: 3, name: "Improved Critical", page1: true, source: "PHB" },
         { level: 7, name: "Remarkable Athlete", page1: true, source: "PHB" },
@@ -37,6 +43,11 @@
       name: "Battle Master",
       source: "PHB p.73",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Maneuvers Known", level: 3, count: { 3: 3, 7: 5, 10: 7, 15: 9 } },
+        { kind: "tracker", label: "Superiority Dice", level: 3, capacity: { 3: 4, 7: 5, 15: 6 }, die: { 3: "d8", 10: "d10", 18: "d12" }, rest: "SR" },
+        { kind: "lines", label: "Student of War Tool", level: 3, count: 1 },
+      ],
       features: [
         { level: 3, name: "Combat Superiority", scale: { 3: "4 d8", 7: "5 d8", 10: "5 d10", 15: "6 d10", 18: "6 d12" }, page1: true, source: "PHB" },
         { level: 3, name: "Student of War", page1: true, source: "PHB" },
@@ -76,6 +87,10 @@
       name: "Arcane Archer",
       source: "XGtE p.28",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Arcane Shot Options", level: 3, count: { 3: 2, 7: 3, 10: 4, 15: 5, 18: 6 } },
+        { kind: "tracker", label: "Arcane Shot Uses", level: 3, capacity: 2, rest: "SR" },
+      ],
       features: [
         { level: 3, name: "Arcane Archer Lore", page1: true, source: "XGtE" },
         { level: 3, name: "Arcane Shot", page1: true, source: "XGtE" },
@@ -88,6 +103,9 @@
       name: "Cavalier",
       source: "XGtE p.30",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Unwavering Mark", level: 3, capacity: { mod: "STR", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Bonus Proficiency", page1: true, source: "XGtE" },
         { level: 3, name: "Born to the Saddle", page1: true, source: "XGtE" },
@@ -102,6 +120,9 @@
       name: "Samurai",
       source: "XGtE p.31",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Fighting Spirit", level: 3, capacity: 3, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Bonus Proficiency", page1: true, source: "XGtE" },
         { level: 3, name: "Fighting Spirit", page1: true, source: "XGtE" },
@@ -115,6 +136,9 @@
       name: "Echo Knight",
       source: "EGtW p.183",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Unleash Incarnation", level: 3, capacity: { mod: "CON", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Manifest Echo", page1: true, source: "EGtW" },
         { level: 3, name: "Unleash Incarnation", page1: true, source: "EGtW" },
@@ -128,6 +152,9 @@
       name: "Psi Warrior",
       source: "TCoE p.42",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Psionic Power", page1: true, source: "TCoE" },
         { level: 7, name: "Telekinetic Adept", page1: true, source: "TCoE" },
@@ -140,6 +167,10 @@
       name: "Rune Knight",
       source: "TCoE p.44",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Runes Known", level: 3, count: { 3: 2, 7: 3, 10: 4, 15: 5 } },
+        { kind: "tracker", label: "Giant's Might", level: 3, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Bonus Proficiencies", page1: true, source: "TCoE" },
         { level: 3, name: "Rune Carver", page1: true, source: "TCoE" },

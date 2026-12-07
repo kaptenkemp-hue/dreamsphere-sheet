@@ -22,6 +22,12 @@
     { level: 2, name: "Magical Inspiration", replaces: null, group: "tcoe-bard-magical-inspiration", page1: true, source: "TCoE" },
     { level: 4, name: "Bardic Versatility", replaces: null, group: "tcoe-bard-versatility", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "tracker", label: "Bardic Inspiration", level: 1, capacity: { mod: "CHA", min: 1 }, rest: "SR/LR", die: { 1: "d6", 5: "d8", 10: "d10", 15: "d12" } },
+    { kind: "value", label: "Song of Rest", level: 2, values: { 2: "d6", 9: "d8", 13: "d10", 17: "d12" } },
+    { kind: "lines", label: "Expertise", level: 3, count: { 3: 2, 10: 4 } },
+    { kind: "lines", label: "Magical Secrets", level: 10, count: { 10: 2, 14: 4, 18: 6 } },
+  ],
   subclasses: [
     {
       name: "College of Lore",
@@ -60,6 +66,9 @@
       name: "College of Swords",
       source: "XGtE p.15",
       grantLevel: 3,
+      specializations: [
+        { kind: "style", level: 3, picks: 1, options: [{ n: "Dueling", s: "PHB" }, { n: "Two-Weapon Fighting", s: "PHB" }] },
+      ],
       features: [
         { level: 3, name: "Bonus Proficiencies", page1: true, source: "XGtE" },
         { level: 3, name: "Fighting Style", page1: true, source: "XGtE" },

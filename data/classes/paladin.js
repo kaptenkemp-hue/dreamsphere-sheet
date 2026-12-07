@@ -22,6 +22,11 @@
     { level: 3, name: "Channel Divinity: Harness Divine Power", replaces: null, group: "tcoe-paladin-harness", page1: true, source: "TCoE" },
     { level: 4, name: "Martial Versatility", replaces: null, group: "tcoe-paladin-versatility", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "style", level: 2, picks: 1, options: [{ n: "Blessed Warrior", s: "TCoE" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }] },
+    { kind: "tracker", label: "Lay on Hands", level: 1, capacity: { per: 5, of: "level" }, rest: "LR" },
+    { kind: "tracker", label: "Cleansing Touch", level: 14, capacity: { mod: "CHA", min: 1 }, rest: "LR" },
+  ],
   subclasses: [
     {
       name: "Oath of the Ancients",

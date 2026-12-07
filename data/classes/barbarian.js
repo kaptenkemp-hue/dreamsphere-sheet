@@ -25,11 +25,19 @@
     { level: 3, name: "Primal Knowledge", replaces: null, group: "tcoe-barbarian-primal-knowledge", page1: true, source: "TCoE" },
     { level: 7, name: "Instinctive Pounce", replaces: null, group: "tcoe-barbarian-instinctive-pounce", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "tracker", label: "Rage Uses", level: 1, capacity: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6, 20: "unlimited" }, rest: "LR" },
+    { kind: "value", label: "Rage Damage", level: 1, values: { 1: "+2", 9: "+3", 16: "+4" } },
+    { kind: "value", label: "Brutal Critical", level: 9, values: { 9: "1 die", 13: "2 dice", 17: "3 dice" } },
+  ],
   subclasses: [
     {
       name: "Path of the Ancestral Guardian",
       source: "XGtE p.9",
       grantLevel: 3,
+      specializations: [
+        { kind: "value", label: "Spirit Shield", level: 6, values: { 6: "2d6", 10: "3d6", 14: "4d6" } },
+      ],
       features: [
         { level: 3, name: "Ancestral Protectors", page1: true, source: "XGtE" },
         { level: 6, name: "Spirit Shield", scale: { 6: "2d6", 10: "3d6", 14: "4d6" }, page1: true, source: "XGtE" },
@@ -74,6 +82,9 @@
       name: "Path of the Giant",
       source: "BGG p.11",
       grantLevel: 3,
+      specializations: [
+        { kind: "checklist", label: "Giant Power Cantrip", level: 3, picks: 1, options: [{ n: "Druidcraft", s: "BGG" }, { n: "Thaumaturgy", s: "BGG" }] },
+      ],
       features: [
         { level: 3, name: "Giant Power", page1: true, source: "BGG" },
         { level: 3, name: "Giant's Havoc", page1: true, source: "BGG" },
@@ -86,6 +97,9 @@
       name: "Path of the Storm Herald",
       source: "XGtE p.10",
       grantLevel: 3,
+      specializations: [
+        { kind: "checklist", label: "Storm Environment", level: 3, picks: 1, options: [{ n: "Desert", s: "XGtE" }, { n: "Sea", s: "XGtE" }, { n: "Tundra", s: "XGtE" }] },
+      ],
       features: [
         { level: 3, name: "Storm Aura", page1: true, source: "XGtE" },
         { level: 6, name: "Storm Soul", page1: true, source: "XGtE" },
@@ -97,6 +111,11 @@
       name: "Path of the Totem Warrior",
       source: "PHB p.50",
       grantLevel: 3,
+      specializations: [
+        { kind: "checklist", label: "Totem Spirit", level: 3, picks: 1, options: [{ n: "Bear", s: "PHB" }, { n: "Eagle", s: "PHB" }, { n: "Wolf", s: "PHB" }, { n: "Elk", s: "SCAG" }, { n: "Tiger", s: "SCAG" }] },
+        { kind: "checklist", label: "Aspect of the Beast", level: 6, picks: 1, options: [{ n: "Bear", s: "PHB" }, { n: "Eagle", s: "PHB" }, { n: "Wolf", s: "PHB" }, { n: "Elk", s: "SCAG" }, { n: "Tiger", s: "SCAG" }] },
+        { kind: "checklist", label: "Totemic Attunement", level: 14, picks: 1, options: [{ n: "Bear", s: "PHB" }, { n: "Eagle", s: "PHB" }, { n: "Wolf", s: "PHB" }, { n: "Elk", s: "SCAG" }, { n: "Tiger", s: "SCAG" }] },
+      ],
       features: [
         { level: 3, name: "Spirit Seeker", page1: true, source: "PHB" },
         { level: 3, name: "Totem Spirit", page1: true, source: "PHB" },
@@ -109,6 +128,10 @@
       name: "Path of Wild Magic",
       source: "TCoE p.25",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Magic Awareness", level: 3, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Bolstering Magic", level: 6, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Magic Awareness", page1: true, source: "TCoE" },
         { level: 3, name: "Wild Surge", page1: true, source: "TCoE" },
@@ -121,6 +144,9 @@
       name: "Path of the Zealot",
       source: "XGtE p.11",
       grantLevel: 3,
+      specializations: [
+        { kind: "checklist", label: "Divine Fury Damage", level: 3, picks: 1, options: [{ n: "Necrotic", s: "XGtE" }, { n: "Radiant", s: "XGtE" }] },
+      ],
       features: [
         { level: 3, name: "Divine Fury", page1: true, source: "XGtE" },
         { level: 3, name: "Warrior of the Gods", page1: true, source: "XGtE" },

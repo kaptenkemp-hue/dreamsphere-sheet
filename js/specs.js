@@ -1,5 +1,8 @@
-/* Class-specialization engine (Page 2). Pure logic, no presentation: turns the selected classes / subclasses / levels
- * into display groups using data/specializations/*.js (schema: data/specializations/FORMAT-SPECS.md). */
+/* Page 2 specialization aggregation. Pure logic, no presentation.
+ * Source of truth: the same class / subclass definitions Page 1 uses (data/classes/*.js, via DS.rules.columnModel):
+ * each definition carries its `features` (Page 1) and its `specializations` (Page 2), both gated by the same `level`.
+ * This module only consolidates what the selected columns unlocked into display groups with stable keys, so that
+ * hand-written entries survive level changes (see DS.entries in js/app.js). */
 (function () {
   "use strict";
   var rules = DS.rules;
@@ -23,18 +26,8 @@
     });
     return out;
   }
-
-  /* Items unlocked for one column: [{item, tag}] */
-  function unlockedItems(col) {
-    var spec = (window.DS_SPECS || {})[col.cls], out = [];
-    if (!spec || !col.level) return out;
-    (spec["class"] || []).forEach(function (it) { if (it.level <= col.level) out.push({ item: it, tag: col.cls }); });
-    var sub = col.sub ? rules.getSubclass(col.cls, col.sub) : null;
-    if (sub && sub.grantLevel <= col.level) {
-      ((spec.subclasses || {})[col.sub] || []).forEach(function (it) { if (it.level <= col.level) out.push({ item: it, tag: col.sub }); });
-    }
-    return out;
-  }
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function addTag(list, t) { if (t && list.indexOf(t) === -1) list.push(t); }
 
   function trackerRow(it, level) {
     var cap = it.capacity, row = { label: it.label, rest: it.rest || "", die: it.die ? scaleAt(it.die, level) : null };
@@ -49,45 +42,64 @@
     return row;
   }
 
-  /* Build the groups for a state: [{type, title, tag?, ...}] in a stable reading order. */
+  /* Build the consolidated groups for a state: [{type, key, title, ...}] in a stable reading order.
+   * Categories shared between classes are merged: fighting styles (one list, picks summed), write-in lines and option
+   * checklists with the same label or `category` (counts/picks summed, options united), so e.g. Bard + Rogue share one
+   * EXPERTISE group. Trackers and values stay one row per source. */
   function build(state) {
-    var styleGroup = null, checklists = [], lines = [], values = [], trackers = [];
+    var style = null, checklists = {}, lines = {}, order = [], values = [], trackers = [];
     state.cols.forEach(function (col) {
       if (!col.cls || !col.level) return;
-      unlockedItems(col).forEach(function (u) {
-        var it = u.item, lvl = col.level;
+      rules.columnModel(col).specializations.forEach(function (u) {
+        var it = u.item, lvl = col.level, cat = norm(it.category || it.label || "");
         if (it.kind === "style") {
-          var picks = scaleAt(it.picks, lvl) || 0, opts = it.options;
-          if (!styleGroup) styleGroup = { type: "style", title: "FIGHTING STYLE", picks: 0, opts: [] };
-          styleGroup.picks += picks; styleGroup.opts = styleGroup.opts.concat(opts);
+          var picks = scaleAt(it.picks, lvl) || 0;
+          if (!style) { style = { type: "style", key: "style", title: "FIGHTING STYLE", picks: 0, opts: [] }; order.push(style); }
+          style.picks += picks; style.opts = style.opts.concat(it.options);
         } else if (it.kind === "checklist") {
           var o = pickOptions(it.options);
-          if (o.length) checklists.push({ type: "checklist", title: it.label, tag: u.tag, picks: scaleAt(it.picks, lvl) || 1, options: o });
+          if (!o.length) return;
+          var ck = "check:" + cat, g = checklists[ck];
+          if (!g) { g = checklists[ck] = { type: "checklist", key: ck, title: it.category || it.label, tags: [], picks: 0, opts: [] }; order.push(g); }
+          g.picks += scaleAt(it.picks, lvl) || 1; g.opts = g.opts.concat(o.map(function (n) { return { n: n, s: "PHB" }; })); addTag(g.tags, u.tag);
         } else if (it.kind === "lines") {
           var n = scaleAt(it.count, lvl) || 0;
-          if (n > 0) lines.push({ type: "lines", title: it.label, tag: u.tag, count: n });
+          if (n <= 0) return;
+          var lk = "lines:" + cat, l = lines[lk];
+          if (!l) { l = lines[lk] = { type: "lines", key: lk, title: it.category || it.label, tags: [], count: 0 }; order.push(l); }
+          l.count += n; addTag(l.tags, u.tag);
         } else if (it.kind === "value") {
           var v = scaleAt(it.values, lvl);
-          if (v !== null && v !== "") values.push({ label: it.label, value: String(v), tag: u.tag });
+          if (v !== null && v !== "") values.push({ key: "val:" + norm(it.label) + ":" + norm(u.tag), label: it.label, value: String(v), tag: u.tag });
         } else if (it.kind === "tracker") {
           var r = trackerRow(it, lvl);
-          r.tag = u.tag; trackers.push(r);
+          r.tag = u.tag; r.key = "trk:" + norm(it.label) + ":" + norm(u.tag); trackers.push(r);
         }
       });
     });
     var groups = [];
-    if (styleGroup) {
-      styleGroup.options = pickOptions(styleGroup.opts);
-      delete styleGroup.opts;
-      if (styleGroup.options.length && styleGroup.picks > 0) groups.push(styleGroup);
+    order.forEach(function (g) {
+      if (g.type === "style") {
+        g.options = pickOptions(g.opts); delete g.opts;
+        if (g.options.length && g.picks > 0) groups.push(g);
+      } else if (g.type === "checklist") {
+        var seen = {}; g.options = g.opts.map(function (x) { return x.n; }).filter(function (n) { return seen[n] ? false : (seen[n] = true); });
+        delete g.opts; g.tag = g.tags.join(" + "); groups.push(g);
+      } else {
+        g.tag = g.tags.join(" + "); groups.push(g);
+      }
+    });
+    if (trackers.length) {
+      var seenLabel = {};
+      trackers.forEach(function (r) { seenLabel[r.label] = (seenLabel[r.label] || 0) + 1; });
+      trackers.forEach(function (r) { if (seenLabel[r.label] > 1) r.label = r.label + " · " + r.tag; });
+      groups.push({ type: "trackers", key: "trackers", title: "RESOURCES", rows: trackers });
     }
-    groups = groups.concat(checklists, lines);
-    if (trackers.length) groups.push({ type: "trackers", title: "RESOURCES", rows: trackers });
-    if (values.length) groups.push({ type: "values", title: "CLASS VALUES", rows: values });
+    if (values.length) groups.push({ type: "values", key: "values", title: "CLASS VALUES", rows: values });
     return groups;
   }
 
-  /* Number of fillable marks a group must render (used by tests): circles for options, lines for write-ins. */
+  /* Fillable marks a group must render (used by tests): circles for options/trackers, lines for write-ins/fields. */
   function expectedMarks(g) {
     if (g.type === "style" || g.type === "checklist") return { circles: g.options.length, lines: 0 };
     if (g.type === "lines") return { circles: 0, lines: g.count };
@@ -100,5 +112,5 @@
   }
 
   window.DS = window.DS || {};
-  window.DS.specs = { build: build, expectedMarks: expectedMarks, unlockedItems: unlockedItems, scaleAt: scaleAt };
+  window.DS.specs = { build: build, expectedMarks: expectedMarks, scaleAt: scaleAt };
 })();

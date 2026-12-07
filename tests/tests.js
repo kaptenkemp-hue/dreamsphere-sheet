@@ -369,11 +369,126 @@
     clearAll(); app.update();
   }
 
+  /* ---- 8. single source of truth, both pages, consolidation, preserved entries ---- */
+  function testSingleSource() {
+    check("no separate specialization registry (DS_SPECS) exists", window.DS_SPECS === undefined);
+    var withSpecs = 0, bad = [];
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn);
+      withSpecs += (c.specializations || []).length;
+      c.subclasses.forEach(function (sc) { withSpecs += (sc.specializations || []).length; });
+      // gating: Page 1 features and Page 2 specializations use the same level rule
+      [null].concat(c.subclasses).forEach(function (sc) {
+        for (var l = 1; l <= 20; l++) {
+          var col = { cls: cn, level: l, sub: sc ? sc.name : "", optional: [] };
+          var model = rules.columnModel(col);
+          var locked = sc && sc.grantLevel > l;
+          model.specializations.forEach(function (u) {
+            if (u.item.level > l) bad.push(cn + "@" + l + " " + u.item.label + " above level");
+            if (u.tag !== cn && (locked || !sc || u.tag !== sc.name)) bad.push(cn + "@" + l + " subclass item while locked/unselected");
+          });
+          model.features.forEach(function (f) { if (f.level > l) bad.push(cn + "@" + l + " feature above level"); });
+          if (!rules.page1Features(cn, l, col.sub, []).length === !model.features.length) { /* same call */ } else bad.push("columnModel mismatch");
+        }
+      });
+    });
+    check("specializations are attached to class/subclass definitions (" + withSpecs + " items)", withSpecs >= 100, String(withSpecs));
+    check("one level rule governs features and specializations", bad.length === 0, bad.slice(0, 4).join("; "));
+    // a locked subclass contributes nothing to either page
+    var m = rules.columnModel({ cls: "Fighter", level: 2, sub: "Battle Master", optional: [] });
+    check("locked subclass adds nothing on either page", !m.features.some(function (f) { return f.origin === "subclass"; }) && !m.specializations.some(function (u) { return u.tag === "Battle Master"; }));
+  }
+
+  function p2text(key) { var e = p2svg().querySelector('.sp-val[data-key="' + key + '"]'); return e ? e.textContent : null; }
+  function p2tick(key) { var e = p2svg().querySelector('.sp-tick[data-key="' + key + '"]'); return e ? e.getAttribute("aria-checked") === "true" : null; }
+  function testBothPages() {
+    DS.entries.setPersist(false);
+    clearAll(); app.update();
+    app.onClass(0, "Warlock");                     // level 1: nothing unlocked on Page 2
+    check("Warlock 1: Page 1 column filled in, Page 2 box still empty (nothing unlocked)", colGroup(0).textContent.indexOf("Warlock") !== -1 && p2svg().querySelector("#dyn2").children.length === 0);
+    app.onLevel(0, "2");                            // one level change updates both pages
+    check("level change updates Page 1", featureTexts(0).indexOf("Eldritch Invocations (2)") !== -1 && colGroup(0).textContent.indexOf("Eldritch Invocations (2)") !== -1);
+    check("level change updates Page 2 (2 invocation lines)", p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 2);
+    app.onLevel(0, "5");
+    check("level 5: 3 invocation lines on Page 2 and (3) on Page 1", p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 3 && featureTexts(0).indexOf("Eldritch Invocations (3)") !== -1);
+    app.onClass(1, "Fighter"); app.onLevel(1, "3"); app.onSub(1, "Champion");
+    check("adding a class updates both pages", colGroup(1).textContent.indexOf("Fighter") !== -1 && p2svg().querySelector('.sp-tick[data-key^="style:"]') !== null);
+    app.onClass(1, "");
+    check("removing a class removes its Page 2 groups", p2svg().querySelector('.sp-tick[data-key^="style:"]') === null);
+    clearAll(); app.update();
+  }
+
+  function testConsolidation() {
+    var info = setP2([["Bard", 10, "College of Lore"], ["Rogue", 7, "Thief"]]);
+    var ex = info.groups.filter(function (g) { return g.type === "lines" && /expertise/i.test(g.title); });
+    check("Bard + Rogue share ONE Expertise group", ex.length === 1, ex.length + " groups");
+    check("shared group sums the lines and names both sources", ex.length === 1 && ex[0].count === 8 && /Bard/.test(ex[0].tag) && /Rogue/.test(ex[0].tag), ex[0] ? ex[0].count + " " + ex[0].tag : "none");
+    info = setP2([["Fighter", 4, ""], ["Paladin", 4, ""], ["Ranger", 4, ""]]);
+    var st = info.groups.filter(function (g) { return g.type === "style"; });
+    check("three style classes: one Fighting Style group, 3 picks, unique options", st.length === 1 && st[0].picks === 3 && new Set(st[0].options).size === st[0].options.length);
+    info = setP2([["Fighter", 10, "Psi Warrior"], ["Rogue", 9, "Soulknife"]]);
+    var rows = info.groups.filter(function (g) { return g.type === "trackers"; })[0].rows.filter(function (r) { return /Psionic Energy Dice/.test(r.label); });
+    check("same-named trackers from different sources stay separate and are labelled by source", rows.length === 2 && rows[0].label !== rows[1].label, rows.map(function (r) { return r.label; }).join("|"));
+  }
+
+  function testPreservation() {
+    DS.entries.setPersist(false); DS.entries.clear();
+    // typed lines survive level-ups
+    app.state.cols[0] = { cls: "Warlock", level: 5, sub: "The Fiend", optional: [] }; app.state.cols[1] = { cls: "", level: 0, sub: "", optional: [] }; app.state.cols[2] = { cls: "", level: 0, sub: "", optional: [] };
+    app.update();
+    DS.entries.set("lines:eldritch-invocations:0", "Agonizing Blast"); DS.entries.set("lines:eldritch-invocations:2", "Devil's Sight");
+    DS.entries.set("check:pact-boon:Chain", "1");
+    app.update();
+    check("typed entries render", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:2") === "Devil's Sight");
+    app.onLevel(0, "9");
+    check("entries preserved on level-up (now 5 lines)", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:2") === "Devil's Sight" && p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 5);
+    check("pact boon tick preserved on level-up", p2tick("check:pact-boon:Chain") === true);
+    app.onSub(0, "The Archfey");
+    check("entries preserved when the subclass changes (still applicable)", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2tick("check:pact-boon:Chain") === true);
+    DS.entries.set("lines:eldritch-invocations:4", "Eldritch Smite");
+    app.onLevel(0, "2");
+    check("level-down hides surplus lines, keeps the rest", p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 2 && p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:4") === null);
+    app.onLevel(0, "9");
+    check("level back up restores previously typed lines", p2text("lines:eldritch-invocations:4") === "Eldritch Smite");
+    // ticks survive adding another class and a style group merge
+    app.onClass(1, "Fighter"); app.onLevel(1, "3");
+    DS.entries.set("style:Archery", "1"); app.update();
+    app.onClass(2, "Paladin"); app.onLevel(2, "2");
+    check("fighting-style tick preserved when a second style class is added (merged group)", p2tick("style:Archery") === true && p2svg().querySelectorAll('.sp-tick[data-key^="style:"]').length >= 8);
+    app.onLevel(1, "10");
+    check("tick preserved through further level-up", p2tick("style:Archery") === true);
+    // resource trackers
+    app.onClass(0, "Monk"); app.onLevel(0, "5");
+    DS.entries.set("trk:ki-points:monk:0", "1"); DS.entries.set("trk:ki-points:monk:1", "1"); app.update();
+    app.onLevel(0, "6");
+    check("ki ticks preserved on level-up (capacity grows)", p2tick("trk:ki-points:monk:0") === true && p2tick("trk:ki-points:monk:1") === true && p2svg().querySelectorAll('.sp-tick[data-key^="trk:ki-points:monk:"]').length === 6);
+
+    // editing UI: click the line, type, blur -> committed
+    app.state.cols[1] = { cls: "", level: 0, sub: "", optional: [] }; app.state.cols[2] = { cls: "", level: 0, sub: "", optional: [] };
+    app.onClass(0, "Warlock"); app.onLevel(0, "5");
+    var hit = p2svg().querySelectorAll(".sp-edit")[0];
+    hit.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    var inp = p2svg().querySelector("input.sp-input");
+    check("clicking a write-in line opens an input", !!inp);
+    if (inp) {
+      inp.value = "Repelling Blast"; inp.dispatchEvent(new Event("blur"));
+      var k = hit.previousSibling && hit.previousSibling.getAttribute ? hit.previousSibling.getAttribute("data-key") : null;
+      check("leaving the input commits the typed value", k && DS.entries.get(k) === "Repelling Blast" && p2text(k) === "Repelling Blast" && !p2svg().querySelector("input.sp-input"), String(k));
+    }
+    var tickEl = p2svg().querySelector(".sp-tick");
+    var before = tickEl.getAttribute("aria-checked");
+    tickEl.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    check("clicking a circle toggles it", tickEl.getAttribute("aria-checked") !== before);
+    document.getElementById("reset").click();
+    check("Clear removes typed entries too", Object.keys(DS.entries.all()).length === 0 && p2svg().querySelector("#dyn2").children.length === 0);
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

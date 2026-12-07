@@ -90,10 +90,33 @@
     return items;
   }
 
+  /* Page 2 specializations unlocked for one column: [{item, tag}]. Same gating as page1Features: the class's own
+   * items at their `level`, the chosen subclass's items once the class level reaches both the subclass grant level
+   * and the item's level. Specializations live in the same class / subclass definitions as the Page 1 features. */
+  function specializations(className, level, subName) {
+    var c = getClass(className), out = [];
+    if (!c || !level) return out;
+    (c.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: className }); });
+    var sub = subName ? getSubclass(className, subName) : null;
+    if (sub && sub.grantLevel <= level) {
+      (sub.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: sub.name }); });
+    }
+    return out;
+  }
+
+  /* The single per-column model both pages are built from. */
+  function columnModel(col) {
+    return {
+      features: page1Features(col.cls, col.level, col.sub, col.optional),
+      specializations: specializations(col.cls, col.level, col.sub),
+    };
+  }
+
   window.DS = window.DS || {};
   window.DS.rules = {
     classNames: classNames, getClass: getClass, subclassesFor: subclassesFor, getSubclass: getSubclass,
     grantLevel: grantLevel, classGrantLevel: classGrantLevel, scaleValue: scaleValue,
     optionalGroups: optionalGroups, page1Features: page1Features,
+    specializations: specializations, columnModel: columnModel,
   };
 })();

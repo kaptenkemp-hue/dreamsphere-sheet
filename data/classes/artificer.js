@@ -26,11 +26,19 @@
   optional: [
     { level: 1, name: "Firearm Proficiency", replaces: null, group: "tcoe-artificer-firearms", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "lines", label: "Infusions Known", level: 2, count: { 2: 4, 6: 6, 10: 8, 14: 10, 18: 12 } },
+    { kind: "tracker", label: "Infused Items", level: 2, capacity: { 2: 2, 6: 3, 10: 4, 14: 5, 18: 6 } },
+    { kind: "tracker", label: "Flash of Genius", level: 7, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+  ],
   subclasses: [
     {
       name: "Alchemist",
       source: "TCoE p.14",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Restorative Reagents", level: 9, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Tool Proficiency", page1: true, source: "TCoE" },
         { level: 3, name: "Alchemist Spells", page1: true, source: "TCoE" },
@@ -44,6 +52,10 @@
       name: "Armorer",
       source: "TCoE p.15",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Defensive Field", level: 3, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Guardian Pull", level: 15, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Tools of the Trade", page1: true, source: "TCoE" },
         { level: 3, name: "Armorer Spells", page1: true, source: "TCoE" },
@@ -71,6 +83,9 @@
       name: "Battle Smith",
       source: "TCoE p.18",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Arcane Jolt", level: 9, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Tool Proficiency", page1: true, source: "TCoE" },
         { level: 3, name: "Battle Smith Spells", page1: true, source: "TCoE" },

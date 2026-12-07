@@ -25,6 +25,10 @@
   optional: [
     { level: 3, name: "Steady Aim", replaces: null, group: "tcoe-rogue-steady-aim", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "value", label: "Sneak Attack", level: 1, values: { 1: "1d6", 3: "2d6", 5: "3d6", 7: "4d6", 9: "5d6", 11: "6d6", 13: "7d6", 15: "8d6", 17: "9d6", 19: "10d6" } },
+    { kind: "lines", label: "Expertise", level: 1, count: { 1: 2, 6: 4 } },
+  ],
   subclasses: [
     {
       name: "Arcane Trickster",
@@ -79,6 +83,10 @@
       name: "Phantom",
       source: "TCoE p.62",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Wails from the Grave", level: 3, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Soul Trinkets", level: 9, capacity: { pb: true } },
+      ],
       features: [
         { level: 3, name: "Whispers of the Dead", page1: true, source: "TCoE" },
         { level: 3, name: "Wails from the Grave", page1: true, source: "TCoE" },
@@ -103,6 +111,9 @@
       name: "Soulknife",
       source: "TCoE p.63",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Psionic Power", page1: true, source: "TCoE" },
         { level: 3, name: "Psychic Blades", page1: true, source: "TCoE" },

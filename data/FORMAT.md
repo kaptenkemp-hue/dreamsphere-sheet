@@ -77,3 +77,5 @@ Each file is plain JavaScript that registers one class. No other code, no commen
 * `replaces` (optional features) may be a string or an array of strings, and may name BASE or SUBCLASS feature names (e.g. Blessed Strikes: `replaces: ["Divine Strike", "Potent Spellcasting"]`). The named features are hidden while the optional group is on.
 * A subclass may carry its own `optional: [ ... ]` array (same record format) for official optional subclass features, e.g. the Tasha's Beast Master "Primal Companion", which replaces "Ranger's Companion". They are shown in the same collapsed optional section when that subclass is chosen.
 * `page1` rules unchanged.
+
+* **Specializations (Page 2):** each class and each subclass may also carry `specializations: [...]` (schema in `data/FORMAT-SPECS.md`). They sit beside `features` and use the same `level` semantics, so one selection (class, subclass, level) drives both pages.

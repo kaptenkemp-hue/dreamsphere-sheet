@@ -1,6 +1,6 @@
 # Class-specialization data (Page 2 "CLASS SPECIALIZATIONS" box)
 
-One file per base class: `data/specializations/<slug>.js`, registering into `window.DS_SPECS`:
+Specialization items live **inside the class and subclass definitions** of `data/classes/<slug>.js`, next to the Page 1 `features`, and are governed by the same `level` rule. There is no separate registry. A class carries `specializations: [...]`; each subclass carries its own `specializations: [...]`. The block below is the former per-file layout, kept for the field reference:
 
 ```js
 (window.DS_SPECS = window.DS_SPECS || {})["Warlock"] = {

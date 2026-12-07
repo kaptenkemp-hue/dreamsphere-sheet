@@ -25,6 +25,7 @@ render p2-1-blank 2 ""
 render p2-2-bard4-warlock4 2 "$C2"
 render p2-3-fighter10-artificer4-bard6 2 "$C3"
 render p2-4-demanding-three-class 2 "$C4"
+render p2-5-filled-example "2&fill=1" "Warlock|9|The%20Fiend|;Fighter|10|Champion|;Rogue|7|Thief|"
 # a two-page PDF of the whole sheet (Page 1 + Page 2) for the Fighter/Artificer/Bard build
 "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/all-pages-fighter10-artificer4-bard6.pdf" "file:///$ROOT/index.html?sheet=all#$C3" >/dev/null 2>&1
 pdfinfo all-pages-fighter10-artificer4-bard6

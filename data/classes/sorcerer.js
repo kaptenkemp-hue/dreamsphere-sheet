@@ -18,11 +18,18 @@
     { level: 4, name: "Sorcerous Versatility", replaces: null, group: "tcoe-sorcerer-versatility", page1: true, source: "TCoE" },
     { level: 5, name: "Magical Guidance", replaces: null, group: "tcoe-sorcerer-guidance", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "tracker", label: "Sorcery Points", level: 2, capacity: "level", rest: "LR" },
+    { kind: "lines", label: "Metamagic", level: 3, count: { 3: 2, 10: 3, 17: 4 } },
+  ],
   subclasses: [
     {
       name: "Draconic Bloodline",
       source: "PHB p.102",
       grantLevel: 1,
+      specializations: [
+        { kind: "checklist", label: "Dragon Ancestor", level: 1, picks: 1, options: [{ n: "Black (acid)", s: "PHB" }, { n: "Blue (lightning)", s: "PHB" }, { n: "Brass (fire)", s: "PHB" }, { n: "Bronze (lightning)", s: "PHB" }, { n: "Copper (acid)", s: "PHB" }, { n: "Gold (fire)", s: "PHB" }, { n: "Green (poison)", s: "PHB" }, { n: "Red (fire)", s: "PHB" }, { n: "Silver (cold)", s: "PHB" }, { n: "White (cold)", s: "PHB" }] },
+      ],
       features: [
         { level: 1, name: "Dragon Ancestor", page1: true, source: "PHB" },
         { level: 1, name: "Draconic Resilience", page1: true, source: "PHB" },
@@ -47,6 +54,9 @@
       name: "Divine Soul",
       source: "XGtE p.50",
       grantLevel: 1,
+      specializations: [
+        { kind: "checklist", label: "Divine Magic Affinity", level: 1, picks: 1, options: [{ n: "Good", s: "XGtE" }, { n: "Evil", s: "XGtE" }, { n: "Law", s: "XGtE" }, { n: "Chaos", s: "XGtE" }, { n: "Neutrality", s: "XGtE" }] },
+      ],
       features: [
         { level: 1, name: "Divine Magic", page1: true, source: "XGtE" },
         { level: 1, name: "Favored by the Gods", page1: true, source: "XGtE" },
@@ -97,6 +107,9 @@
       name: "Clockwork Soul",
       source: "TCoE p.68",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Restore Balance", level: 1, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Clockwork Magic", page1: true, source: "TCoE" },
         { level: 1, name: "Restore Balance", page1: true, source: "TCoE" },

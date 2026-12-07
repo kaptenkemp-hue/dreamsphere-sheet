@@ -172,6 +172,17 @@
     window.print();
   }
 
+  /* Preview helper (?fill=1): fills sample entries so a rendered/printed preview shows typed text and ticks. */
+  var SAMPLES = ["Agonizing Blast", "Devil's Sight", "Mask of Many Faces", "Fire Bolt", "Insight", "Stealth", "Arcana", "Giant Killer"];
+  function fillDemo() {
+    DS.specs.build(state).forEach(function (g) {
+      var i;
+      if (g.type === "lines") for (i = 0; i < Math.ceil(g.count * 0.6); i++) DS.entries.set(g.key + ":" + i, SAMPLES[i % SAMPLES.length]);
+      else if (g.type === "style" || g.type === "checklist") DS.entries.set(g.key + ":" + g.options[0], "1");
+      else if (g.type === "trackers") g.rows.forEach(function (r) { if (r.type === "circles") for (i = 0; i < Math.min(2, r.count); i++) DS.entries.set(r.key + ":" + i, "1"); else if (r.type === "field") DS.entries.set(r.key + ":field", String(Math.round(r.total * 0.6))); });
+    });
+  }
+
   function init() {
     var sm = /[?&]sheet(?:=(\d|all))?(?:&|$)/.exec(location.search);
     if (sm) { document.body.classList.add("sheet-only"); if (sm[1] === "2") activePage = 2; }
@@ -200,9 +211,11 @@
     document.getElementById("print").addEventListener("click", function () { printPages(String(activePage)); });
     document.getElementById("print-all").addEventListener("click", function () { printPages("all"); });
     document.getElementById("reset").addEventListener("click", function () {
+      DS.entries.clear();
       state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
       update();
     });
+    if (/[?&]fill=1(&|$)/.test(location.search)) { DS.entries.setPersist(false); fillDemo(); }
     update();
     window.DS.app = { setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
   }

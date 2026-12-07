@@ -36,6 +36,11 @@
     { level: 4, name: "Quickened Healing", replaces: null, group: "tcoe-monk-quickened-healing", page1: true, source: "TCoE" },
     { level: 5, name: "Focused Aim", replaces: null, group: "tcoe-monk-focused-aim", page1: true, source: "TCoE" },
   ],
+  specializations: [
+    { kind: "tracker", label: "Ki Points", level: 2, capacity: "level", rest: "SR" },
+    { kind: "value", label: "Martial Arts Die", level: 1, values: { 1: "d4", 5: "d6", 11: "d8", 17: "d10" } },
+    { kind: "value", label: "Unarmored Movement", level: 2, values: { 2: "+10 ft.", 6: "+15 ft.", 10: "+20 ft.", 14: "+25 ft.", 18: "+30 ft." } },
+  ],
   subclasses: [
     {
       name: "Way of the Open Hand",
@@ -63,6 +68,9 @@
       name: "Way of the Four Elements",
       source: "PHB p.80",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Elemental Disciplines", level: 3, count: { 3: 1, 6: 2, 11: 3, 17: 4 } },
+      ],
       features: [
         { level: 3, name: "Disciple of the Elements", page1: true, source: "PHB" },
         { level: 6, name: "Extra Elemental Discipline", page1: true, source: "PHB" },
@@ -86,6 +94,9 @@
       name: "Way of the Kensei",
       source: "XGtE p.34",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Kensei Weapons", level: 3, count: { 3: 2, 6: 3, 11: 4, 17: 5 } },
+      ],
       features: [
         { level: 3, name: "Path of the Kensei", page1: true, source: "XGtE" },
         { level: 3, name: "Agile Parry", page1: true, source: "XGtE" },
