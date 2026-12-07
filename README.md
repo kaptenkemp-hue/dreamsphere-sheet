@@ -26,10 +26,8 @@ Adding Pages 2-4: add a new renderer next to `js/sheet.js` reusing `js/rules.js`
 - `sh tools/print-check.sh` prints sample configurations to PDF through headless Edge and checks 1 page at 612 x 792 pt.
 - `python tools/lint_rules.py data/classes` validates the data files.
 
-## Hosting (free, static) — prepared, NOT deployed
-GitHub Pages: push this folder to a GitHub repository, then Settings -> Pages -> Deploy from branch `main` / root. Cloudflare Pages: connect the repository, no build command, output directory `/`.
-
-Steps once deployment is authorised: create an empty GitHub repository, `git remote add origin <url>`, `git push -u origin main`, then repository Settings -> Pages -> "Deploy from a branch" -> `main` / `(root)`. The site is then served at `https://<account>.github.io/<repo>/`. `.nojekyll` is included so files are served as-is. All asset paths are relative, so project-page subpaths work. Nothing requires a build, secrets or paid service.
+## Hosting (free, static)
+Served by GitHub Pages from the `main` branch root (`.nojekyll` included, all asset paths relative, no build, no secrets, no accounts for players). Changes go live about a minute after each push.
 
 ## Review artefacts
 `previews/` (PNG preview + printable PDF for four review configurations), `screenshots/` (desktop and 360/390 px phone UI), regenerated with `tools/make-deliverables.sh` and `tools/make-screenshots.sh`.
