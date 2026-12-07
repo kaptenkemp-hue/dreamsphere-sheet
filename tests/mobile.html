@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>mobile running</title>
+<style>body{margin:0;background:#888;font:14px sans-serif}iframe{border:0;background:#fff;display:block;margin:6px}</style></head>
+<body>
+<pre id="result">running…</pre>
+<div style="display:flex;gap:8px;align-items:flex-start" id="frames"></div>
+<script>
+/* Loads the real app in iframes of true phone widths (the iframe viewport is what media queries see).
+ * Needs http(s) so the frame is same-origin: python -m http.server from the project root, then open /tests/mobile.html */
+var WIDTHS = [360, 390], HASH = location.hash || "#Fighter|20|Battle%20Master|;Wizard|20|School%20of%20Evocation|;Monk|20|Way%20of%20Mercy|";
+var failures = [], stats = [], pending = WIDTHS.length;
+WIDTHS.forEach(function (w) {
+  var f = document.createElement("iframe");
+  f.width = w; f.height = 1300; f.src = "../index.html" + HASH;
+  document.getElementById("frames").appendChild(f);
+  f.addEventListener("load", function () { setTimeout(function () { check(w, f); }, 400); });
+});
+function check(w, f) {
+  var d = f.contentDocument, root = d.documentElement;
+  function fail(m) { failures.push(w + "px: " + m); }
+  if (root.scrollWidth > w) fail("horizontal overflow: scrollWidth " + root.scrollWidth);
+  var selects = d.querySelectorAll("#grid select");
+  if (selects.length !== 9) fail("expected 9 dropdowns, found " + selects.length);
+  Array.prototype.forEach.call(selects, function (s, i) {
+    var r = s.getBoundingClientRect();
+    if (r.height < 44) fail("select " + i + " shorter than 44px (" + r.height + ")");
+    if (r.width < 60) fail("select " + i + " narrower than 60px (" + r.width + ")");
+    if (r.right > w + 0.5 || r.left < -0.5) fail("select " + i + " outside viewport");
+  });
+  var btn = d.getElementById("print").getBoundingClientRect();
+  if (btn.height < 44 || btn.right > w) fail("print button size/position " + btn.width + "x" + btn.height);
+  var sh = d.getElementById("sheet").getBoundingClientRect();
+  if (sh.right > w + 0.5 || sh.left < -0.5) fail("sheet outside viewport");
+  if (Math.abs(sh.width / sh.height - 8.5 / 11) > 0.01) fail("sheet aspect ratio " + (sh.width / sh.height));
+  var fs = parseFloat(getComputedStyle(selects[0]).fontSize);
+  if (fs < 16 - 0.01) stats.push(w + "px: select font " + fs + "px (iOS zooms inputs under 16px)");
+  stats.push(w + "px: scrollWidth=" + root.scrollWidth + " sheet=" + Math.round(sh.width) + "x" + Math.round(sh.height) + " selects ok=" + selects.length);
+  if (--pending === 0) {
+    document.title = failures.length ? "FAIL" : "PASS";
+    document.getElementById("result").textContent = JSON.stringify({ failures: failures, stats: stats }, null, 1);
+  }
+}
+</script></body></html>

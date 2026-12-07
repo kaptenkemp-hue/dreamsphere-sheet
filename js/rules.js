@@ -1,0 +1,99 @@
+/* Rules access layer. Knows nothing about presentation: reused by every future page.
+ * Data lives in data/classes/*.js (window.DS_RULES.classes). */
+(function () {
+  "use strict";
+  var CLASS_ORDER = ["Artificer", "Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk",
+    "Paladin", "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard"];
+
+  function classes() { return (window.DS_RULES && window.DS_RULES.classes) || {}; }
+  function getClass(name) { return classes()[name] || null; }
+  function classNames() { return CLASS_ORDER.filter(function (n) { return !!getClass(n); }); }
+
+  function subclassesFor(className) {
+    var c = getClass(className);
+    var allowed = window.DS_CONFIG && window.DS_CONFIG.allowedBooks;
+    return c ? c.subclasses.filter(function (s) {
+      return !allowed || allowed.indexOf(String(s.source).split(" ")[0]) !== -1;
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); }) : [];
+  }
+  function getSubclass(className, subName) {
+    var list = subclassesFor(className);
+    for (var i = 0; i < list.length; i++) if (list[i].name === subName) return list[i];
+    return null;
+  }
+  /* Class level at which subclasses of this class are chosen (1, 2 or 3). */
+  function grantLevel(subclass) { return subclass ? subclass.grantLevel : 3; }
+  function classGrantLevel(className) {
+    var subs = subclassesFor(className);
+    return subs.length ? Math.min.apply(null, subs.map(function (s) { return s.grantLevel; })) : 3;
+  }
+
+  function scaleValue(scale, level) {
+    var best = null, bestKey = -1;
+    for (var k in scale) {
+      var n = Number(k);
+      if (n <= level && n > bestKey) { bestKey = n; best = scale[k]; }
+    }
+    return best;
+  }
+
+  /* Optional features available to a column: the class's own, plus those of the chosen subclass.
+   * Grouped by `group`. Returns [{group, label, level, features:[...]}] */
+  function optionalList(className, subName, level) {
+    var c = getClass(className), list = [];
+    if (!c) return list;
+    list = list.concat(c.optional || []);
+    var sub = subName ? getSubclass(className, subName) : null;
+    if (sub && (!level || sub.grantLevel <= level)) list = list.concat(sub.optional || []);
+    return list;
+  }
+  function optionalGroups(className, subName, level) {
+    var groups = [], byId = {};
+    optionalList(className, subName, level).forEach(function (f) {
+      var id = f.group || f.name;
+      if (!byId[id]) { byId[id] = { group: id, label: f.name, level: f.level, features: [] }; groups.push(byId[id]); }
+      byId[id].features.push(f);
+      if (f.level < byId[id].level) { byId[id].level = f.level; byId[id].label = f.name; }
+    });
+    return groups;
+  }
+
+  /* Page-1 features for one class column.
+   * optionalOn: array of optional group ids switched on. Returns [{text, name, level, source, origin}] */
+  function page1Features(className, level, subName, optionalOn) {
+    var c = getClass(className);
+    if (!c || !level) return [];
+    optionalOn = optionalOn || [];
+    var sub = subName ? getSubclass(className, subName) : null;
+    if (sub && sub.grantLevel > level) sub = null;
+    var opts = optionalList(className, sub ? sub.name : "", level).filter(function (f) {
+      return optionalOn.indexOf(f.group || f.name) !== -1;
+    });
+    var replaced = {};
+    opts.forEach(function (f) {
+      [].concat(f.replaces || []).forEach(function (n) { replaced[n] = true; });
+    });
+    var items = [], order = 0;
+    function push(f, origin) {
+      if (!f.page1 || f.level > level || replaced[f.name]) return;
+      var text = f.name, v = f.scale ? scaleValue(f.scale, level) : null;
+      if (v !== null && v !== undefined && v !== "") text += " (" + v + ")";
+      items.push({ text: text, name: f.name, level: f.level, source: f.source, origin: origin, order: order++ });
+    }
+    c.features.forEach(function (f) { push(f, "base"); });
+    opts.forEach(function (f) { push(f, "optional"); });
+    if (sub) sub.features.forEach(function (f) { push(f, "subclass"); });
+    var rank = { base: 0, optional: 0, subclass: 1 };
+    items.sort(function (a, b) {
+      return a.level - b.level || rank[a.origin] - rank[b.origin] || a.order - b.order;
+    });
+    return items;
+  }
+
+  window.DS = window.DS || {};
+  window.DS.rules = {
+    classNames: classNames, getClass: getClass, subclassesFor: subclassesFor, getSubclass: getSubclass,
+    grantLevel: grantLevel, classGrantLevel: classGrantLevel, scaleValue: scaleValue,
+    optionalGroups: optionalGroups, page1Features: page1Features,
+  };
+})();

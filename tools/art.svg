@@ -1,0 +1,220 @@
+<path d="M14 10 L294 10 C296.2112 10 298 11.7888 298 14 L298 44 C298 46.2112 296.2112 48 294 48 L14 48 C11.7888 48 10 46.2112 10 44 L10 14 C10 11.7888 11.7888 10 14 10 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="16" y="21" font-size="9" fill="#222222">CHARACTER NAME</text>
+<path d="M308 10 L516 10 C518.2112 10 520 11.7888 520 14 L520 44 C520 46.2112 518.2112 48 516 48 L308 48 C305.7888 48 304 46.2112 304 44 L304 14 C304 11.7888 305.7888 10 308 10 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="310" y="21" font-size="9" fill="#222222">BACKGROUND</text>
+<path d="M530 10 L586 10 C588.2112 10 590 11.7888 590 14 L590 44 C590 46.2112 588.2112 48 586 48 L530 48 C527.7888 48 526 46.2112 526 44 L526 14 C526 11.7888 527.7888 10 530 10 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="532" y="21" font-size="9" fill="#222222">LEVEL</text>
+<path d="M14 54 L294 54 C296.2112 54 298 55.7888 298 58 L298 89 C298 91.2112 296.2112 93 294 93 L14 93 C11.7888 93 10 91.2112 10 89 L10 58 C10 55.7888 11.7888 54 14 54 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="16" y="65" font-size="9" fill="#222222">CLASSES</text>
+<path d="M308 54 L440 54 C442.2112 54 444 55.7888 444 58 L444 89 C444 91.2112 442.2112 93 440 93 L308 93 C305.7888 93 304 91.2112 304 89 L304 58 C304 55.7888 305.7888 54 308 54 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="310" y="65" font-size="9" fill="#222222">RACE</text>
+<path d="M454 54 L586 54 C588.2112 54 590 55.7888 590 58 L590 89 C590 91.2112 588.2112 93 586 93 L454 93 C451.7888 93 450 91.2112 450 89 L450 58 C450 55.7888 451.7888 54 454 54 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="456" y="65" font-size="9" fill="#222222">ALIGNMENT</text>
+<path d="M10 69 L298 69" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M106 69 L106 93" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M202 69 L202 93" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M145 105 L194 105 C197.3168 105 200 107.6832 200 111 L200 187 C200 190.3168 197.3168 193 194 193 L145 193 C141.6832 193 139 190.3168 139 187 L139 111 C139 107.6832 141.6832 105 145 105 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="157.5" y="119" font-size="12" fill="#222222">STR</text>
+<text x="156.1644" y="154" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M158 160 L181 160 C185.9752 160 190 164.0248 190 169 L190 178 C190 182.9752 185.9752 187 181 187 L158 187 C153.0248 187 149 182.9752 149 178 L149 169 C149 164.0248 153.0248 160 158 160 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="153.6118" y="184" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M18 115 C18 116.6569 16.6568 118 15 118 C13.3431 118 12 116.6569 12 115 C12 113.3431 13.3431 112 15 112 C16.6568 112 18 113.3431 18 115" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="118" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M111 118 L133 118" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M18 129 C18 130.6569 16.6568 132 15 132 C13.3431 132 12 130.6569 12 129 C12 127.3431 13.3431 126 15 126 C16.6568 126 18 127.3431 18 129" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="132" font-size="9" fill="#222222">Athletics</text>
+<path d="M111 132 L133 132" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M145 201 L194 201 C197.3168 201 200 203.6832 200 207 L200 283 C200 286.3168 197.3168 289 194 289 L145 289 C141.6832 289 139 286.3168 139 283 L139 207 C139 203.6832 141.6832 201 145 201 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="157.1631" y="215" font-size="12" fill="#222222">DEX</text>
+<text x="156.1644" y="250" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M158 256 L181 256 C185.9752 256 190 260.0248 190 265 L190 274 C190 278.9752 185.9752 283 181 283 L158 283 C153.0248 283 149 278.9752 149 274 L149 265 C149 260.0248 153.0248 256 158 256 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="153.6118" y="280" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M18 211 C18 212.6569 16.6568 214 15 214 C13.3431 214 12 212.6569 12 211 C12 209.3431 13.3431 208 15 208 C16.6568 208 18 209.3431 18 211" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="214" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M111 214 L133 214" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M18 225 C18 226.6569 16.6568 228 15 228 C13.3431 228 12 226.6569 12 225 C12 223.3431 13.3431 222 15 222 C16.6568 222 18 223.3431 18 225" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="228" font-size="9" fill="#222222">Acrobatics</text>
+<path d="M111 228 L133 228" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M18 239 C18 240.6569 16.6568 242 15 242 C13.3431 242 12 240.6569 12 239 C12 237.3431 13.3431 236 15 236 C16.6568 236 18 237.3431 18 239" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="242" font-size="9" fill="#222222">Sleight of Hand</text>
+<path d="M111 242 L133 242" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M18 253 C18 254.6569 16.6568 256 15 256 C13.3431 256 12 254.6569 12 253 C12 251.3431 13.3431 250 15 250 C16.6568 250 18 251.3431 18 253" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="256" font-size="9" fill="#222222">Stealth</text>
+<path d="M111 256 L133 256" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M145 297 L194 297 C197.3168 297 200 299.6832 200 303 L200 379 C200 382.3168 197.3168 385 194 385 L145 385 C141.6832 385 139 382.3168 139 379 L139 303 C139 299.6832 141.6832 297 145 297 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="156.167" y="311" font-size="12" fill="#222222">CON</text>
+<text x="156.1644" y="346" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M158 352 L181 352 C185.9752 352 190 356.0248 190 361 L190 370 C190 374.9752 185.9752 379 181 379 L158 379 C153.0248 379 149 374.9752 149 370 L149 361 C149 356.0248 153.0248 352 158 352 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="153.6118" y="376" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M18 307 C18 308.6569 16.6568 310 15 310 C13.3431 310 12 308.6569 12 307 C12 305.3431 13.3431 304 15 304 C16.6568 304 18 305.3431 18 307" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="23" y="310" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M111 310 L133 310" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M405 105 L454 105 C457.3168 105 460 107.6832 460 111 L460 187 C460 190.3168 457.3168 193 454 193 L405 193 C401.6832 193 399 190.3168 399 187 L399 111 C399 107.6832 401.6832 105 405 105 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="419.835" y="119" font-size="12" fill="#222222">INT</text>
+<text x="416.1644" y="154" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M418 160 L441 160 C445.9752 160 450 164.0248 450 169 L450 178 C450 182.9752 445.9752 187 441 187 L418 187 C413.0248 187 409 182.9752 409 178 L409 169 C409 164.0248 413.0248 160 418 160 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="413.6118" y="184" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M475 115 C475 116.6569 473.6569 118 472 118 C470.3431 118 469 116.6569 469 115 C469 113.3431 470.3431 112 472 112 C473.6569 112 475 113.3431 475 115" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="118" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M570 118 L590 118" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 129 C475 130.6569 473.6569 132 472 132 C470.3431 132 469 130.6569 469 129 C469 127.3431 470.3431 126 472 126 C473.6569 126 475 127.3431 475 129" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="132" font-size="9" fill="#222222">Arcana</text>
+<path d="M570 132 L590 132" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 143 C475 144.6569 473.6569 146 472 146 C470.3431 146 469 144.6569 469 143 C469 141.3431 470.3431 140 472 140 C473.6569 140 475 141.3431 475 143" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="146" font-size="9" fill="#222222">History</text>
+<path d="M570 146 L590 146" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 157 C475 158.6569 473.6569 160 472 160 C470.3431 160 469 158.6569 469 157 C469 155.3431 470.3431 154 472 154 C473.6569 154 475 155.3431 475 157" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="160" font-size="9" fill="#222222">Investigation</text>
+<path d="M570 160 L590 160" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 171 C475 172.6569 473.6569 174 472 174 C470.3431 174 469 172.6569 469 171 C469 169.3431 470.3431 168 472 168 C473.6569 168 475 169.3431 475 171" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="174" font-size="9" fill="#222222">Nature</text>
+<path d="M570 174 L590 174" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 185 C475 186.6569 473.6569 188 472 188 C470.3431 188 469 186.6569 469 185 C469 183.3431 470.3431 182 472 182 C473.6569 182 475 183.3431 475 185" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="188" font-size="9" fill="#222222">Religion</text>
+<path d="M570 188 L590 188" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M405 201 L454 201 C457.3168 201 460 203.6832 460 207 L460 283 C460 286.3168 457.3168 289 454 289 L405 289 C401.6832 289 399 286.3168 399 283 L399 207 C399 203.6832 401.6832 201 405 201 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="418.168" y="215" font-size="12" fill="#222222">WIS</text>
+<text x="416.1644" y="250" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M418 256 L441 256 C445.9752 256 450 260.0248 450 265 L450 274 C450 278.9752 445.9752 283 441 283 L418 283 C413.0248 283 409 278.9752 409 274 L409 265 C409 260.0248 413.0248 256 418 256 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="413.6118" y="280" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M475 211 C475 212.6569 473.6569 214 472 214 C470.3431 214 469 212.6569 469 211 C469 209.3431 470.3431 208 472 208 C473.6569 208 475 209.3431 475 211" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="214" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M570 214 L590 214" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 225 C475 226.6569 473.6569 228 472 228 C470.3431 228 469 226.6569 469 225 C469 223.3431 470.3431 222 472 222 C473.6569 222 475 223.3431 475 225" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="228" font-size="9" fill="#222222">Animal Handling</text>
+<path d="M570 228 L590 228" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 239 C475 240.6569 473.6569 242 472 242 C470.3431 242 469 240.6569 469 239 C469 237.3431 470.3431 236 472 236 C473.6569 236 475 237.3431 475 239" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="242" font-size="9" fill="#222222">Insight</text>
+<path d="M570 242 L590 242" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 253 C475 254.6569 473.6569 256 472 256 C470.3431 256 469 254.6569 469 253 C469 251.3431 470.3431 250 472 250 C473.6569 250 475 251.3431 475 253" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="256" font-size="9" fill="#222222">Medicine</text>
+<path d="M570 256 L590 256" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 267 C475 268.6569 473.6569 270 472 270 C470.3431 270 469 268.6569 469 267 C469 265.3431 470.3431 264 472 264 C473.6569 264 475 265.3431 475 267" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="270" font-size="9" fill="#222222">Perception</text>
+<path d="M570 270 L590 270" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 281 C475 282.6569 473.6569 284 472 284 C470.3431 284 469 282.6569 469 281 C469 279.3431 470.3431 278 472 278 C473.6569 278 475 279.3431 475 281" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="284" font-size="9" fill="#222222">Survival</text>
+<path d="M570 284 L590 284" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M405 297 L454 297 C457.3168 297 460 299.6832 460 303 L460 379 C460 382.3168 457.3168 385 454 385 L405 385 C401.6832 385 399 382.3168 399 379 L399 303 C399 299.6832 401.6832 297 405 297 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="416.832" y="311" font-size="12" fill="#222222">CHA</text>
+<text x="416.1644" y="346" font-size="7.5" fill="#222222">SCORE</text>
+<path d="M418 352 L441 352 C445.9752 352 450 356.0248 450 361 L450 370 C450 374.9752 445.9752 379 441 379 L418 379 C413.0248 379 409 374.9752 409 370 L409 361 C409 356.0248 413.0248 352 418 352 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="413.6118" y="376" font-size="6.5" fill="#222222">MODIFIER</text>
+<path d="M475 307 C475 308.6569 473.6569 310 472 310 C470.3431 310 469 308.6569 469 307 C469 305.3431 470.3431 304 472 304 C473.6569 304 475 305.3431 475 307" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="310" font-size="9" fill="#222222">Saving Throw</text>
+<path d="M570 310 L590 310" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 321 C475 322.6569 473.6569 324 472 324 C470.3431 324 469 322.6569 469 321 C469 319.3431 470.3431 318 472 318 C473.6569 318 475 319.3431 475 321" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="324" font-size="9" fill="#222222">Deception</text>
+<path d="M570 324 L590 324" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 335 C475 336.6569 473.6569 338 472 338 C470.3431 338 469 336.6569 469 335 C469 333.3431 470.3431 332 472 332 C473.6569 332 475 333.3431 475 335" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="338" font-size="9" fill="#222222">Intimidation</text>
+<path d="M570 338 L590 338" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 349 C475 350.6569 473.6569 352 472 352 C470.3431 352 469 350.6569 469 349 C469 347.3431 470.3431 346 472 346 C473.6569 346 475 347.3431 475 349" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="352" font-size="9" fill="#222222">Performance</text>
+<path d="M570 352 L590 352" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M475 363 C475 364.6569 473.6569 366 472 366 C470.3431 366 469 364.6569 469 363 C469 361.3431 470.3431 360 472 360 C473.6569 360 475 361.3431 475 363" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="480" y="366" font-size="9" fill="#222222">Persuasion</text>
+<path d="M570 366 L590 366" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M14 323 L129 323 C131.2112 323 133 324.7888 133 327 L133 381 C133 383.2112 131.2112 385 129 385 L14 385 C11.7888 385 10 383.2112 10 381 L10 327 C10 324.7888 11.7888 323 14 323 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="24.501" y="337" font-size="8.5" fill="#222222">PASSIVE PERCEPTION</text>
+<path d="M212 111 C240 103 268 103 296 111 L292 144 C288.6667 155.3333 276 165.6667 254 175 C232 165.6667 219.3333 155.3333 216 144 Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M300 199 C268 158 207 174 208 219 C209 263 262 299 300 329 C338 299 391 263 392 219 C393 174 332 158 300 199 Z" fill="none" stroke="#222222" stroke-width="1.5"/>
+<path d="M205 249 L395 249 M300 249 L300 329" fill="none" stroke="#333333" stroke-width="1"/>
+<path d="M208 268 L223 268 L260 305 L260 385 L208 385 Z M392 268 L377 268 L340 305 L340 385 L392 385 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<path d="M310 105 L385 105 C387.2112 105 389 106.7888 389 109 L389 166 C389 168.2112 387.2112 170 385 170 L310 170 C307.7888 170 306 168.2112 306 166 L306 109 C306 106.7888 307.7888 105 310 105 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<path d="M270 337 L330 337 C332.2112 337 334 338.7888 334 341 L334 381 C334 383.2112 332.2112 385 330 385 L270 385 C267.7888 385 266 383.2112 266 381 L266 341 C266 338.7888 267.7888 337 270 337 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="247.0542" y="122" font-size="10" fill="#222222">AC</text>
+<text x="323.4833" y="119" font-size="9.5" fill="#222222">INITIATIVE</text>
+<text x="265.5828" y="213" font-size="10.5" fill="#222222">CURRENT HP</text>
+<text x="253.7056" y="263" font-size="8.5" fill="#222222">MAX HP</text>
+<text x="311.1095" y="263" font-size="8.5" fill="#222222">TEMP HP</text>
+<text x="219.2906" y="305" font-size="7.5" fill="#222222">DEATH</text>
+<text x="219.4939" y="315" font-size="7.5" fill="#222222">SAVES</text>
+<text x="361.9594" y="305" font-size="7.5" fill="#222222">HIT</text>
+<text x="359.0406" y="315" font-size="7.5" fill="#222222">DICE</text>
+<text x="274.3726" y="348" font-size="7.5" fill="#222222">PROFICIENCY</text>
+<text x="286.6644" y="357" font-size="7.5" fill="#222222">BONUS</text>
+<text x="213.219" y="328" font-size="7" fill="#222222">Pass</text>
+<text x="241.3604" y="328" font-size="7" fill="#222222">Fail</text>
+<path d="M225.2 339 C225.2 341.3196 223.3196 343.2 221 343.2 C218.6804 343.2 216.8 341.3196 216.8 339 C216.8 336.6804 218.6804 334.8 221 334.8 C223.3196 334.8 225.2 336.6804 225.2 339" fill="none" stroke="#444444" stroke-width="0.7"/>
+<path d="M251.2 339 C251.2 341.3196 249.3196 343.2 247 343.2 C244.6804 343.2 242.8 341.3196 242.8 339 C242.8 336.6804 244.6804 334.8 247 334.8 C249.3196 334.8 251.2 336.6804 251.2 339" fill="none" stroke="#444444" stroke-width="0.7"/>
+<path d="M225.2 356 C225.2 358.3196 223.3196 360.2 221 360.2 C218.6804 360.2 216.8 358.3196 216.8 356 C216.8 353.6804 218.6804 351.8 221 351.8 C223.3196 351.8 225.2 353.6804 225.2 356" fill="none" stroke="#444444" stroke-width="0.7"/>
+<path d="M251.2 356 C251.2 358.3196 249.3196 360.2 247 360.2 C244.6804 360.2 242.8 358.3196 242.8 356 C242.8 353.6804 244.6804 351.8 247 351.8 C249.3196 351.8 251.2 353.6804 251.2 356" fill="none" stroke="#444444" stroke-width="0.7"/>
+<path d="M225.2 373 C225.2 375.3196 223.3196 377.2 221 377.2 C218.6804 377.2 216.8 375.3196 216.8 373 C216.8 370.6804 218.6804 368.8 221 368.8 C223.3196 368.8 225.2 370.6804 225.2 373" fill="none" stroke="#444444" stroke-width="0.7"/>
+<path d="M251.2 373 C251.2 375.3196 249.3196 377.2 247 377.2 C244.6804 377.2 242.8 375.3196 242.8 373 C242.8 370.6804 244.6804 368.8 247 368.8 C249.3196 368.8 251.2 370.6804 251.2 373" fill="none" stroke="#444444" stroke-width="0.7"/>
+<text x="357.6632" y="328" font-size="7.5" fill="#222222">Total</text>
+<text x="348.074" y="359" font-size="7.5" fill="#222222">Remaining</text>
+<path d="M346 346 L386 346" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M346 378 L386 378" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M14 397 L148 397 C150.2112 397 152 398.7888 152 401 L152 538 C152 540.2112 150.2112 542 148 542 L14 542 C11.7888 542 10 540.2112 10 538 L10 401 C10 398.7888 11.7888 397 14 397 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="64.8867" y="412" font-size="10" fill="#222222">FEATS</text>
+<path d="M20.5 425 C20.5 425.8284 19.8284 426.5 19 426.5 C18.1716 426.5 17.5 425.8284 17.5 425 C17.5 424.1716 18.1716 423.5 19 423.5 C19.8284 423.5 20.5 424.1716 20.5 425" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 428 L145 428" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 442 C20.5 442.8284 19.8284 443.5 19 443.5 C18.1716 443.5 17.5 442.8284 17.5 442 C17.5 441.1716 18.1716 440.5 19 440.5 C19.8284 440.5 20.5 441.1716 20.5 442" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 445 L145 445" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 459 C20.5 459.8284 19.8284 460.5 19 460.5 C18.1716 460.5 17.5 459.8284 17.5 459 C17.5 458.1716 18.1716 457.5 19 457.5 C19.8284 457.5 20.5 458.1716 20.5 459" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 462 L145 462" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 476 C20.5 476.8284 19.8284 477.5 19 477.5 C18.1716 477.5 17.5 476.8284 17.5 476 C17.5 475.1716 18.1716 474.5 19 474.5 C19.8284 474.5 20.5 475.1716 20.5 476" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 479 L145 479" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 493 C20.5 493.8284 19.8284 494.5 19 494.5 C18.1716 494.5 17.5 493.8284 17.5 493 C17.5 492.1716 18.1716 491.5 19 491.5 C19.8284 491.5 20.5 492.1716 20.5 493" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 496 L145 496" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 510 C20.5 510.8284 19.8284 511.5 19 511.5 C18.1716 511.5 17.5 510.8284 17.5 510 C17.5 509.1716 18.1716 508.5 19 508.5 C19.8284 508.5 20.5 509.1716 20.5 510" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 513 L145 513" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M20.5 527 C20.5 527.8284 19.8284 528.5 19 528.5 C18.1716 528.5 17.5 527.8284 17.5 527 C17.5 526.1716 18.1716 525.5 19 525.5 C19.8284 525.5 20.5 526.1716 20.5 527" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M25 530 L145 530" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M452 397 L586 397 C588.2112 397 590 398.7888 590 401 L590 538 C590 540.2112 588.2112 542 586 542 L452 542 C449.7888 542 448 540.2112 448 538 L448 401 C448 398.7888 449.7888 397 452 397 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="500.9409" y="412" font-size="10" fill="#222222">BOONS</text>
+<path d="M458.5 425 C458.5 425.8284 457.8284 426.5 457 426.5 C456.1716 426.5 455.5 425.8284 455.5 425 C455.5 424.1716 456.1716 423.5 457 423.5 C457.8284 423.5 458.5 424.1716 458.5 425" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 428 L583 428" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 442 C458.5 442.8284 457.8284 443.5 457 443.5 C456.1716 443.5 455.5 442.8284 455.5 442 C455.5 441.1716 456.1716 440.5 457 440.5 C457.8284 440.5 458.5 441.1716 458.5 442" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 445 L583 445" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 459 C458.5 459.8284 457.8284 460.5 457 460.5 C456.1716 460.5 455.5 459.8284 455.5 459 C455.5 458.1716 456.1716 457.5 457 457.5 C457.8284 457.5 458.5 458.1716 458.5 459" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 462 L583 462" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 476 C458.5 476.8284 457.8284 477.5 457 477.5 C456.1716 477.5 455.5 476.8284 455.5 476 C455.5 475.1716 456.1716 474.5 457 474.5 C457.8284 474.5 458.5 475.1716 458.5 476" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 479 L583 479" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 493 C458.5 493.8284 457.8284 494.5 457 494.5 C456.1716 494.5 455.5 493.8284 455.5 493 C455.5 492.1716 456.1716 491.5 457 491.5 C457.8284 491.5 458.5 492.1716 458.5 493" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 496 L583 496" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 510 C458.5 510.8284 457.8284 511.5 457 511.5 C456.1716 511.5 455.5 510.8284 455.5 510 C455.5 509.1716 456.1716 508.5 457 508.5 C457.8284 508.5 458.5 509.1716 458.5 510" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 513 L583 513" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M458.5 527 C458.5 527.8284 457.8284 528.5 457 528.5 C456.1716 528.5 455.5 527.8284 455.5 527 C455.5 526.1716 456.1716 525.5 457 525.5 C457.8284 525.5 458.5 526.1716 458.5 527" fill="#777777" stroke="#444444" stroke-width="0.7" fill-rule="evenodd"/>
+<path d="M463 530 L583 530" fill="none" stroke="#bbbbbb" stroke-width="0.7"/>
+<path d="M160 397 L440 397 C442.2112 397 444 398.7888 444 401 L444 538 C444 540.2112 442.2112 542 440 542 L160 542 C157.7888 542 156 540.2112 156 538 L156 401 C156 398.7888 157.7888 397 160 397 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="276.9409" y="412" font-size="10" fill="#222222">ATTACKS</text>
+<text x="161" y="426" font-size="7.5" fill="#222222">ATTACK</text>
+<text x="264" y="426" font-size="7.5" fill="#222222">+ HIT</text>
+<text x="306" y="426" font-size="7.5" fill="#222222">DAMAGE / TYPE</text>
+<text x="402" y="426" font-size="7.5" fill="#222222">RANGE</text>
+<path d="M156 417 L444 417" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M156 431 L444 431" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M156 458.75 L444 458.75" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M156 486.5 L444 486.5" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M156 514.25 L444 514.25" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M259 417 L259 542" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M301 417 L301 542" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M397 417 L397 542" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M14 548 L198 548 C200.2112 548 202 549.7888 202 552 L202 756 C202 758.2112 200.2112 760 198 760 L14 760 C11.7888 760 10 758.2112 10 756 L10 552 C10 549.7888 11.7888 548 14 548 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="16" y="560" font-size="8" fill="#222222">CLASS</text>
+<text x="169.5469" y="560" font-size="8" fill="#222222">LEVEL</text>
+<path d="M162 548 L162 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M10 582 L202 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="16" y="594" font-size="8" fill="#222222">SUBCLASS</text>
+<path d="M10 615 L202 615" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="65.99" y="628" font-size="9" fill="#222222">CLASS FEATURES</text>
+<path d="M208 548 L392 548 C394.2112 548 396 549.7888 396 552 L396 756 C396 758.2112 394.2112 760 392 760 L208 760 C205.7888 760 204 758.2112 204 756 L204 552 C204 549.7888 205.7888 548 208 548 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="210" y="560" font-size="8" fill="#222222">CLASS</text>
+<text x="363.5469" y="560" font-size="8" fill="#222222">LEVEL</text>
+<path d="M356 548 L356 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M204 582 L396 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="210" y="594" font-size="8" fill="#222222">SUBCLASS</text>
+<path d="M204 615 L396 615" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="259.99" y="628" font-size="9" fill="#222222">CLASS FEATURES</text>
+<path d="M402 548 L586 548 C588.2112 548 590 549.7888 590 552 L590 756 C590 758.2112 588.2112 760 586 760 L402 760 C399.7888 760 398 758.2112 398 756 L398 552 C398 549.7888 399.7888 548 402 548 Z" fill="none" stroke="#222222" stroke-width="1"/>
+<text x="404" y="560" font-size="8" fill="#222222">CLASS</text>
+<text x="557.5469" y="560" font-size="8" fill="#222222">LEVEL</text>
+<path d="M550 548 L550 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<path d="M398 582 L590 582" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="404" y="594" font-size="8" fill="#222222">SUBCLASS</text>
+<path d="M398 615 L590 615" fill="none" stroke="#777777" stroke-width="0.7"/>
+<text x="453.99" y="628" font-size="9" fill="#222222">CLASS FEATURES</text>
+<text x="10" y="774" font-size="8" fill="#222222">PLAYER: __________________________</text>
+<text x="581.1016" y="774" font-size="8" fill="#222222">01</text>

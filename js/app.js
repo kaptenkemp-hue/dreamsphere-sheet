@@ -1,0 +1,185 @@
+/* Configuration UI: nine dropdowns (3 x Class / Subclass / Class Level) driving the Page 1 preview. */
+(function () {
+  "use strict";
+  var rules = DS.rules;
+  var state = { cols: [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }) };
+  var els = [];   // per column: {cls, sub, level}
+  var svg;
+
+  function opt(value, label, extra) {
+    var o = document.createElement("option");
+    o.value = value; o.textContent = label;
+    if (extra && extra.disabled) o.disabled = true;
+    return o;
+  }
+
+  function fillClass(i) {
+    var sel = els[i].cls, cur = state.cols[i].cls;
+    sel.innerHTML = "";
+    sel.appendChild(opt("", "Class…"));
+    var taken = state.cols.map(function (c, j) { return j !== i ? c.cls : ""; });
+    rules.classNames().forEach(function (n) {
+      sel.appendChild(opt(n, n, { disabled: taken.indexOf(n) !== -1 }));
+    });
+    sel.value = cur;
+  }
+
+  function fillSub(i) {
+    var col = state.cols[i], sel = els[i].sub;
+    sel.innerHTML = "";
+    var subs = col.cls ? rules.subclassesFor(col.cls) : [];
+    var need = col.cls ? rules.classGrantLevel(col.cls) : 0;
+    if (!col.cls) { sel.appendChild(opt("", "Subclass")); sel.disabled = true; return; }
+    if (!col.level) { sel.appendChild(opt("", "Choose a level first")); sel.disabled = true; return; }
+    var unlocked = subs.filter(function (s) { return s.grantLevel <= col.level; });
+    if (!unlocked.length) {
+      sel.appendChild(opt("", "Unlocks at level " + need));
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.appendChild(opt("", "Subclass…"));
+    subs.forEach(function (s) {
+      var locked = s.grantLevel > col.level;
+      sel.appendChild(opt(s.name, s.name + (locked ? " (level " + s.grantLevel + ")" : ""), { disabled: locked }));
+    });
+    sel.value = col.sub;
+  }
+
+  function fillLevel(i) {
+    var col = state.cols[i], sel = els[i].level;
+    sel.innerHTML = "";
+    sel.appendChild(opt("", "Level"));
+    for (var l = 1; l <= 20; l++) sel.appendChild(opt(String(l), String(l)));
+    sel.disabled = !col.cls;
+    sel.value = col.level ? String(col.level) : "";
+  }
+
+  function renderOptional() {
+    var host = document.getElementById("optional-body"), any = false;
+    host.innerHTML = "";
+    state.cols.forEach(function (col, i) {
+      if (!col.cls) return;
+      var groups = rules.optionalGroups(col.cls, col.sub, col.level);
+      col.optional = col.optional.filter(function (id) { return groups.some(function (g) { return g.group === id; }); });
+      if (!groups.length) return;
+      any = true;
+      var fs = document.createElement("fieldset");
+      var lg = document.createElement("legend");
+      lg.textContent = col.cls;
+      fs.appendChild(lg);
+      groups.forEach(function (g) {
+        var lab = document.createElement("label");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = col.optional.indexOf(g.group) !== -1;
+        cb.addEventListener("change", function () {
+          var k = col.optional.indexOf(g.group);
+          if (cb.checked && k === -1) col.optional.push(g.group);
+          if (!cb.checked && k !== -1) col.optional.splice(k, 1);
+          update();
+        });
+        lab.appendChild(cb);
+        var names = g.features.map(function (f) { return f.name; }).join(" / ");
+        var rep = [];
+        g.features.forEach(function (f) { rep = rep.concat(f.replaces || []); });
+        lab.appendChild(document.createTextNode(" " + names + (rep.length ? " (replaces " + rep.join(", ") + ")" : "")));
+        fs.appendChild(lab);
+      });
+      host.appendChild(fs);
+    });
+    document.getElementById("optional").hidden = !any;
+  }
+
+  function update() {
+    state.cols.forEach(function (c, i) { fillClass(i); fillSub(i); fillLevel(i); });
+    renderOptional();
+    DS.sheet.render(svg, state);
+    saveHash();
+  }
+
+  function onClass(i, v) {
+    var col = state.cols[i];
+    if (col.cls === v) return;
+    col.cls = v; col.sub = ""; col.optional = [];
+    if (!v) col.level = 0; else if (!col.level) col.level = 1;
+    update();
+  }
+  function onLevel(i, v) {
+    var col = state.cols[i];
+    col.level = v ? Number(v) : 0;
+    if (col.sub) {
+      var s = rules.getSubclass(col.cls, col.sub);
+      if (!s || s.grantLevel > col.level) col.sub = "";
+    }
+    update();
+  }
+  function onSub(i, v) {
+    var col = state.cols[i];
+    var s = v ? rules.getSubclass(col.cls, v) : null;
+    col.sub = s && s.grantLevel <= col.level ? v : "";
+    update();
+  }
+
+  /* Shareable link: #c=Bard.3.4.College of Eloquence;... kept short and human readable. */
+  function saveHash() {
+    var parts = state.cols.map(function (c) {
+      return c.cls ? [c.cls, c.level, encodeURIComponent(c.sub), c.optional.map(encodeURIComponent).join("+")].join("|") : "";
+    });
+    var h = parts.some(Boolean) ? "#" + parts.join(";") : "";
+    if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
+  }
+  function loadHash() {
+    var h = location.hash.replace(/^#/, "");
+    if (!h) return;
+    h.split(";").slice(0, 3).forEach(function (p, i) {
+      var f = p.split("|");
+      if (!f[0] || !rules.getClass(f[0])) return;
+      var taken = state.cols.some(function (c, j) { return j !== i && c.cls === f[0]; });
+      if (taken) return;
+      var lvl = Math.max(1, Math.min(20, parseInt(f[1], 10) || 1));
+      var sub = f[2] ? decodeURIComponent(f[2]) : "";
+      var s = sub ? rules.getSubclass(f[0], sub) : null;
+      var groups = rules.optionalGroups(f[0], sub, lvl).map(function (g) { return g.group; });
+      var opts = f[3] ? f[3].split("+").map(decodeURIComponent).filter(function (g) { return groups.indexOf(g) !== -1; }) : [];
+      state.cols[i] = { cls: f[0], level: lvl, sub: s && s.grantLevel <= lvl ? sub : "", optional: opts };
+    });
+  }
+
+  function init() {
+    if (/[?&]sheet(&|=|$)/.test(location.search)) document.body.classList.add("sheet-only");
+    svg = DS.sheet.build(document.getElementById("sheet"));
+    var grid = document.getElementById("grid");
+    [0, 1, 2].forEach(function (i) {
+      var row = { cls: mk("Class " + (i + 1)), sub: mk("Subclass " + (i + 1)), level: mk("Level " + (i + 1)) };
+      els.push(row);
+      row.cls.addEventListener("change", function () { onClass(i, row.cls.value); });
+      row.sub.addEventListener("change", function () { onSub(i, row.sub.value); });
+      row.level.addEventListener("change", function () { onLevel(i, row.level.value); });
+      var wrap = document.createElement("div");
+      wrap.className = "row";
+      [row.cls, row.sub, row.level].forEach(function (s) { wrap.appendChild(s.parentNode); });
+      grid.appendChild(wrap);
+    });
+    loadHash();
+    document.getElementById("print").addEventListener("click", function () { window.print(); });
+    document.getElementById("reset").addEventListener("click", function () {
+      state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
+      update();
+    });
+    update();
+    window.DS.app = { state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
+  }
+  function mk(label) {
+    var wrap = document.createElement("label");
+    wrap.className = "field";
+    var span = document.createElement("span");
+    span.className = "sr";
+    span.textContent = label;
+    var sel = document.createElement("select");
+    sel.setAttribute("aria-label", label);
+    wrap.appendChild(span); wrap.appendChild(sel);
+    return sel;
+  }
+  window.addEventListener("DOMContentLoaded", init);
+})();
