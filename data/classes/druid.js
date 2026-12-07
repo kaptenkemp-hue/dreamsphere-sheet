@@ -27,7 +27,7 @@
       features: [
         { level: 2, name: "Bonus Cantrip", page1: true, source: "PHB" },
         { level: 2, name: "Natural Recovery", page1: true, source: "PHB" },
-        { level: 2, name: "Circle Spells", page1: true, source: "PHB" },
+        { level: 3, name: "Circle Spells", scale: { 3: "to 2nd lvl", 5: "to 3rd lvl", 7: "to 4th lvl", 9: "to 5th lvl" }, page1: true, source: "PHB" },
         { level: 6, name: "Land's Stride", page1: true, source: "PHB" },
         { level: 10, name: "Nature's Ward", page1: true, source: "PHB" },
         { level: 14, name: "Nature's Sanctuary", page1: true, source: "PHB" },

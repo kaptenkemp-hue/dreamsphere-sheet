@@ -65,6 +65,11 @@
     check("Bard 5 Bardic Inspiration d8", b.indexOf("Bardic Inspiration (d8)") !== -1, JSON.stringify(b));
     check("Bard 5 Song of Rest still d6", b.indexOf("Song of Rest (d6)") !== -1);
     check("Warlock unchanged by Bard level", featureTexts(1).length === 4);
+    // Circle of the Land: subclass chosen at 2 (Bonus Cantrip, Natural Recovery); circle spells arrive at 3, 5, 7, 9
+    function land(l) { setCol(0, "Druid", l, "Circle of the Land"); return featureTexts(0); }
+    check("Land 2: cantrip + recovery, no Circle Spells yet", land(2).indexOf("Bonus Cantrip") !== -1 && land(2).indexOf("Natural Recovery") !== -1 && !land(2).some(function (t) { return /Circle Spells/.test(t); }), land(2).join("|"));
+    check("Land 3: Circle Spells (to 2nd lvl)", land(3).indexOf("Circle Spells (to 2nd lvl)") !== -1, land(3).join("|"));
+    check("Land 5/7/9 tiers", land(5).indexOf("Circle Spells (to 3rd lvl)") !== -1 && land(7).indexOf("Circle Spells (to 4th lvl)") !== -1 && land(9).indexOf("Circle Spells (to 5th lvl)") !== -1);
   }
 
   /* ---- 3. UI logic ---- */
