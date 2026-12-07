@@ -4,7 +4,7 @@
   var rules = DS.rules;
   var state = { cols: [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }) };
   var els = [];   // per column: {cls, sub, level}
-  var svg;
+  var svg, svg2, activePage = 1;
 
   function opt(value, label, extra) {
     var o = document.createElement("option");
@@ -95,6 +95,7 @@
     state.cols.forEach(function (c, i) { fillClass(i); fillSub(i); fillLevel(i); });
     renderOptional();
     DS.sheet.render(svg, state);
+    if (svg2) DS.sheet2.render(svg2, state);
     saveHash();
   }
 
@@ -146,9 +147,43 @@
     });
   }
 
+  /* ---- page tabs and printing (Page 1 behaviour unchanged: it still prints as one US Letter page) ---- */
+  function setPage(n) {
+    activePage = n;
+    document.getElementById("sheet").classList.toggle("page-hidden", n !== 1);
+    document.getElementById("sheet2").classList.toggle("page-hidden", n !== 2);
+    [1, 2].forEach(function (i) {
+      var t = document.getElementById("tab" + i);
+      t.setAttribute("aria-selected", i === n ? "true" : "false");
+      t.tabIndex = i === n ? 0 : -1;
+    });
+    document.documentElement.setAttribute("data-print", String(n));
+  }
+  function initTabs() {
+    [1, 2].forEach(function (i) {
+      document.getElementById("tab" + i).addEventListener("click", function () { setPage(i); });
+    });
+    setPage(activePage);
+  }
+  function printPages(which) {
+    document.documentElement.setAttribute("data-print", which);
+    function restore() { document.documentElement.setAttribute("data-print", String(activePage)); window.removeEventListener("afterprint", restore); }
+    window.addEventListener("afterprint", restore);
+    window.print();
+  }
+
   function init() {
-    if (/[?&]sheet(&|=|$)/.test(location.search)) document.body.classList.add("sheet-only");
+    var sm = /[?&]sheet(?:=(\d|all))?(?:&|$)/.exec(location.search);
+    if (sm) { document.body.classList.add("sheet-only"); if (sm[1] === "2") activePage = 2; }
+    if (/[?&]page=2(&|$)/.test(location.search)) activePage = 2;
     svg = DS.sheet.build(document.getElementById("sheet"));
+    svg2 = DS.sheet2.build(document.getElementById("sheet2"));
+    initTabs();
+    if (sm && sm[1] === "all") {
+      document.getElementById("sheet").classList.remove("page-hidden");
+      document.getElementById("sheet2").classList.remove("page-hidden");
+      document.documentElement.setAttribute("data-print", "all");
+    }
     var grid = document.getElementById("grid");
     [0, 1, 2].forEach(function (i) {
       var row = { cls: mk("Class " + (i + 1)), sub: mk("Subclass " + (i + 1)), level: mk("Level " + (i + 1)) };
@@ -162,13 +197,14 @@
       grid.appendChild(wrap);
     });
     loadHash();
-    document.getElementById("print").addEventListener("click", function () { window.print(); });
+    document.getElementById("print").addEventListener("click", function () { printPages(String(activePage)); });
+    document.getElementById("print-all").addEventListener("click", function () { printPages("all"); });
     document.getElementById("reset").addEventListener("click", function () {
       state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
       update();
     });
     update();
-    window.DS.app = { state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
+    window.DS.app = { setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
   }
   function mk(label) {
     var wrap = document.createElement("label");

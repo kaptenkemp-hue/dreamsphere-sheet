@@ -11,3 +11,12 @@ import re,sys
 d=open('out/print_$i.pdf','rb').read()
 print('config $i: pages', len(re.findall(rb'/Type\s*/Page[^s]',d)), re.findall(rb'/MediaBox\s*\[[^\]]*\]',d)[:1])"
 done
+# Page 2 only and both pages
+for U in "index.html?sheet=2#Fighter|10|Battle%20Master|;Artificer|4|Armorer|;Bard|6|College%20of%20Lore|" "index.html?sheet=all#Fighter|10|Battle%20Master|;Artificer|4|Armorer|;Bard|6|College%20of%20Lore|"; do
+  i=$((i+1))
+  "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$(pwd -W)/out/print_$i.pdf" "file:///$(pwd -W)/$U" >/dev/null 2>&1
+  python -I -c "
+import re
+d=open('out/print_$i.pdf','rb').read()
+print('config $i: pages', len(re.findall(rb'/Type\s*/Page[^s]',d)), re.findall(rb'/MediaBox\s*\[[^\]]*\]',d)[:1])"
+done

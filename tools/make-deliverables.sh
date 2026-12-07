@@ -4,16 +4,27 @@
 EDGE="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 ROOT="$(pwd -W)"
 mkdir -p previews
-render() {  # name hash
-  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=816,1056 \
-    --screenshot="$ROOT/previews/$1.png" "file:///$ROOT/index.html?sheet#$2" >/dev/null 2>&1
-  "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/$1.pdf" "file:///$ROOT/index.html#$2" >/dev/null 2>&1
-  python -I -c "
+pdfinfo() { python -I -c "
 import re
 d=open(r'$ROOT/previews/$1.pdf','rb').read()
-print('$1: pdf pages', len(re.findall(rb'/Type\s*/Page[^s]',d)), re.findall(rb'/MediaBox\s*\[[^\]]*\]',d)[:1])"
+print('$1: pdf pages', len(re.findall(rb'/Type\s*/Page[^s]',d)), re.findall(rb'/MediaBox\s*\[[^\]]*\]',d)[:1])"; }
+render() {  # name page(1|2) hash
+  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=816,1056 \
+    --screenshot="$ROOT/previews/$1.png" "file:///$ROOT/index.html?sheet=$2#$3" >/dev/null 2>&1
+  "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/$1.pdf" "file:///$ROOT/index.html?sheet=$2#$3" >/dev/null 2>&1
+  pdfinfo "$1"
 }
-render 1-blank ""
-render 2-bard4-warlock4 "Bard|4|College%20of%20Eloquence|;Warlock|4|The%20Great%20Old%20One|"
-render 3-fighter10-artificer4-bard6 "Fighter|10|Battle%20Master|;Artificer|4|Armorer|;Bard|6|College%20of%20Lore|"
-render 4-demanding-three-class "Monk|20|Way%20of%20Mercy|;Paladin|20|Oath%20of%20Redemption|;Artificer|20|Battle%20Smith|"
+C2="Bard|4|College%20of%20Eloquence|;Warlock|4|The%20Great%20Old%20One|"
+C3="Fighter|10|Battle%20Master|;Artificer|4|Armorer|;Bard|6|College%20of%20Lore|"
+C4="Monk|20|Way%20of%20Mercy|;Paladin|20|Oath%20of%20Redemption|;Artificer|20|Battle%20Smith|"
+render 1-blank 1 ""
+render 2-bard4-warlock4 1 "$C2"
+render 3-fighter10-artificer4-bard6 1 "$C3"
+render 4-demanding-three-class 1 "$C4"
+render p2-1-blank 2 ""
+render p2-2-bard4-warlock4 2 "$C2"
+render p2-3-fighter10-artificer4-bard6 2 "$C3"
+render p2-4-demanding-three-class 2 "$C4"
+# a two-page PDF of the whole sheet (Page 1 + Page 2) for the Fighter/Artificer/Bard build
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/all-pages-fighter10-artificer4-bard6.pdf" "file:///$ROOT/index.html?sheet=all#$C3" >/dev/null 2>&1
+pdfinfo all-pages-fighter10-artificer4-bard6

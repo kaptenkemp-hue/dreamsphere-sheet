@@ -53,15 +53,27 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
   .row .field:nth-child(1) { grid-area: c; } .row .field:nth-child(2) { grid-area: s; } .row .field:nth-child(3) { grid-area: l; }
 }
 
+/* page tabs */
+.tabs { display: flex; gap: 6px; justify-content: center; margin: 0 auto 10px; max-width: 820px; }
+.tabs button { flex: 1; min-height: 44px; border: 1.5px solid #cfc9e4; background: #fff; color: var(--muted); font-weight: 600; font-size: 16px; border-radius: 10px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.page-hidden { position: absolute; left: -10000px; top: 0; width: 820px; max-width: none; visibility: hidden; }
+.actions button.ghost { white-space: nowrap; }
+
 /* ?sheet : the sheet alone at exactly Letter size (used for preview images) */
 .sheet-only { background: #fff; }
 .sheet-only .no-print { display: none !important; }
+.sheet-only .page-hidden { display: none; }
 .sheet-only main { display: block; padding: 0; max-width: none; }
 .sheet-only .sheet { width: 8.5in; height: 11in; max-width: none; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
 
 /* ---- Printing: exactly one US Letter page containing only the sheet ---- */
 @page { size: 8.5in 11in; margin: 0; }
 @media print {
+  .page-hidden { position: static; left: auto; visibility: visible; width: 8.5in; }
+  html[data-print="1"] #sheet2, html[data-print="2"] #sheet { display: none !important; }
+  html[data-print="all"] #sheet { break-after: page; page-break-after: always; }
+  html[data-print="all"], html[data-print="all"] body { height: auto; overflow: visible; }
   html, body { width: 8.5in; height: 11in; margin: 0; padding: 0; background: #fff !important; overflow: hidden; }
   .no-print { display: none !important; }
   main { display: block; padding: 0; margin: 0; max-width: none; }

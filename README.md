@@ -1,4 +1,4 @@
-# Dreamsphere Character Sheet Generator — Page 1
+# Dreamsphere Character Sheet Generator — Pages 1 and 2
 
 A static, client-side web app (plain HTML/CSS/JS, no build step, no dependencies, no backend, no accounts).
 Pick up to three classes, subclasses and class levels; the Page 1 sheet fills in its class columns and prints on one US Letter page.
@@ -14,6 +14,8 @@ Open `index.html` in a browser, or serve the folder with any static host. State 
 | `js/config.js` | Campaign settings, e.g. `allowedBooks` to restrict sourcebooks |
 | `js/rules.js` | Rules access layer (feature filtering, scaling, optional features). Reusable by Pages 2-4. |
 | `js/sheet.js` | Page 1 renderer: dynamic class columns and auto-fitting of long feature lists |
+| `js/sheet2.js`, `js/sheet2-art.js` | Page 2 renderer (fixed static template art; dynamic CLASS SPECIALIZATIONS box only) |
+| `js/specs.js`, `data/specializations/*.js` | Specialization engine and per-class data (schema: `data/specializations/FORMAT-SPECS.md`) |
 | `js/sheet-art.js` | **Generated** static sheet art, converted from the supplied PDF by `tools/pdf2svg.py` |
 | `tools/` | `pdf2svg.py`, `lint_rules.py`, `run-tests.ps1`, `print-check.sh` |
 | `tests/` | Browser test page (`tests/test.html`); run headless with `tools/run-tests.ps1` |

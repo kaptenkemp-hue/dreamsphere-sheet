@@ -241,11 +241,139 @@
     check("allowedBooks restored to null", window.DS_CONFIG.allowedBooks === saved);
   }
 
+  /* ---- 7. Page 2: class specializations ---- */
+  function p2svg() { return DS.app.getSvg2(); }
+  function setP2(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2], c[3]); }); return DS.sheet2.render(p2svg(), app.state); }
+  var BOX = null;
+  function validateP2(tag, info, problems) {
+    var svg2 = p2svg(), B = DS.sheet2.BOX, dyn = svg2.querySelector("#dyn2");
+    if (info.overflow) problems.push(tag + " overflow flag");
+    var groups = dyn.querySelectorAll("g.sp-group"), rects = [], circles = 0, lines = 0;
+    if (groups.length !== info.groups.length) problems.push(tag + " group count " + groups.length + "/" + info.groups.length);
+    Array.prototype.forEach.call(groups, function (g) {
+      var b = g.getBBox();
+      // hard bounds: the template box is x 24..588, y 610..754; keep every glyph at least 3pt inside it
+      if (b.x < 27 || b.x + b.width > 585 || b.y < 613 || b.y + b.height > 751)
+        problems.push(tag + " outside box: " + g.getAttribute("data-title") + " " + [b.x, b.y, b.width, b.height].map(Math.round).join(","));
+      rects.push({ t: g.getAttribute("data-title"), x: b.x, y: b.y, w: b.width, h: b.height });
+      circles += g.querySelectorAll(".sp-circle").length; lines += g.querySelectorAll(".sp-line").length;
+    });
+    for (var i = 0; i < rects.length; i++) for (var j = i + 1; j < rects.length; j++) {
+      var a = rects[i], c = rects[j];
+      if (a.x < c.x + c.w - 0.2 && c.x < a.x + a.w - 0.2 && a.y < c.y + c.h - 0.2 && c.y < a.y + a.h - 0.2) problems.push(tag + " overlap " + a.t + " / " + c.t);
+    }
+    var ec = 0, el = 0;
+    info.groups.forEach(function (g) { var m = DS.specs.expectedMarks(g); ec += m.circles; el += m.lines; });
+    if (circles !== ec || lines !== el) problems.push(tag + " marks " + circles + "c/" + lines + "l expected " + ec + "c/" + el + "l");
+  }
+  function heaviest(cn) {
+    var best = null, bestN = -1;
+    [null].concat(rules.subclassesFor(cn)).forEach(function (s) {
+      var info = setP2([[cn, 20, s ? s.name : ""]]); var n = 0;
+      info.groups.forEach(function (g) { var m = DS.specs.expectedMarks(g); n += m.circles + m.lines * 1.5 + (g.rows ? g.rows.length : 0); });
+      if (n > bestN) { bestN = n; best = s ? s.name : ""; }
+    });
+    return best;
+  }
+  function testPage2() {
+    var svg2 = p2svg(), art0 = svg2.querySelector("#art2").innerHTML;
+    check("Page 2 static art present", art0.length > 10000 && /CLASS SPECIALIZATIONS/.test(art0));
+    setP2([]);
+    check("blank build leaves specialization box empty", svg2.querySelector("#dyn2").children.length === 0);
+    // examples
+    var info = setP2([["Warlock", 1, ""]]);
+    check("Warlock 1: nothing unlocked yet", info.groups.length === 0);
+    info = setP2([["Warlock", 2, ""]]);
+    check("Warlock 2: 2 invocation lines, no Pact Boon", info.groups.some(function (g) { return g.title === "Eldritch Invocations" && g.count === 2; }) && !info.groups.some(function (g) { return g.title === "Pact Boon"; }));
+    info = setP2([["Warlock", 3, ""]]);
+    check("Warlock 3: Pact Boon checklist", info.groups.some(function (g) { return g.title === "Pact Boon" && g.options.length >= 3; }));
+    info = setP2([["Sorcerer", 1, ""]]);
+    check("Sorcerer 1: no Sorcery Points yet", !info.groups.some(function (g) { return g.type === "trackers"; }));
+    info = setP2([["Sorcerer", 2, ""]]);
+    var sp = info.groups.filter(function (g) { return g.type === "trackers"; })[0];
+    check("Sorcerer 2: Sorcery Points = 2 circles", sp && sp.rows[0].label === "Sorcery Points" && sp.rows[0].count === 2);
+    info = setP2([["Paladin", 7, ""]]);
+    sp = info.groups.filter(function (g) { return g.type === "trackers"; })[0];
+    check("Paladin 7: Lay on Hands pool 35", sp && sp.rows.some(function (r) { return r.label === "Lay on Hands" && r.type === "field" && r.total === 35; }));
+    info = setP2([["Rogue", 11, ""]]);
+    check("Rogue 11: Sneak Attack 6d6", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })[0].rows) .indexOf("6d6") !== -1);
+    // fighting styles merge
+    info = setP2([["Fighter", 5, ""], ["Paladin", 5, ""]]);
+    var st = info.groups.filter(function (g) { return g.type === "style"; });
+    check("Fighter + Paladin: ONE merged Fighting Style group, picks 2", st.length === 1 && st[0].picks === 2, JSON.stringify(st.map(function (g) { return g.picks; })));
+    check("merged style options have no duplicates", st.length === 1 && new Set(st[0].options).size === st[0].options.length);
+    check("merged style includes Blessed Warrior and Superior Technique", st[0].options.indexOf("Blessed Warrior") !== -1 && st[0].options.indexOf("Superior Technique") !== -1);
+    info = setP2([["Fighter", 10, "Champion"]]);
+    st = info.groups.filter(function (g) { return g.type === "style"; });
+    check("Champion 10: two style picks from one list", st.length === 1 && st[0].picks === 2);
+    info = setP2([["Fighter", 9, "Champion"]]);
+    check("Champion 9: one style pick", info.groups.filter(function (g) { return g.type === "style"; })[0].picks === 1);
+    // sourcebook restriction applies to options
+    var saved = window.DS_CONFIG.allowedBooks;
+    window.DS_CONFIG.allowedBooks = ["PHB"];
+    info = setP2([["Fighter", 3, ""]]);
+    st = info.groups.filter(function (g) { return g.type === "style"; })[0];
+    check("allowedBooks=PHB: TCoE styles hidden", st && st.options.indexOf("Blind Fighting") === -1 && st.options.indexOf("Archery") !== -1, st ? st.options.join(",") : "none");
+    window.DS_CONFIG.allowedBooks = saved;
+    // no duplication of ordinary Page 1 features
+    var banned = /second wind|action surge|indomitable|extra attack|cunning action|arcane recovery/i, dup = [];
+    rules.classNames().forEach(function (cn) { for (var l = 1; l <= 20; l++) {
+      var gi = setP2([[cn, l, ""]]).groups;
+      if (banned.test(JSON.stringify(gi))) dup.push(cn + "@" + l);
+    } });
+    check("no ordinary-feature duplicates (Second Wind, Action Surge, ...)", dup.length === 0, dup.slice(0, 4).join(","));
+
+    // exhaustive single class
+    var problems = [], cases = 0, minScale = 1, minCase = "", compact = 0;
+    rules.classNames().forEach(function (cn) {
+      [null].concat(rules.subclassesFor(cn)).forEach(function (s) {
+        for (var l = 1; l <= 20; l++) {
+          if (s && s.grantLevel > l) continue;
+          var inf = setP2([[cn, l, s ? s.name : ""]]); cases++;
+          validateP2(cn + "/" + (s ? s.name : "-") + "@" + l, inf, problems);
+          if (inf.scale !== null && inf.scale < minScale) { minScale = inf.scale; minCase = cn + "/" + (s ? s.name : "-") + "@" + l; }
+          if (inf.scale !== null && inf.scale < 0.999) compact++;
+        }
+      });
+    });
+    check("Page 2 single-class: no overflow/overlap/missing marks (" + cases + " cases)", problems.length === 0, problems.length + ": " + problems.slice(0, 4).join("; "));
+    results.push({ name: "STAT p2 single cases=" + cases + " minScale=" + minScale.toFixed(2) + " (" + minCase + ") scaledCases=" + compact, ok: true });
+
+    // three-class stress: every class triple at level 20 with each class's heaviest subclass, plus random builds
+    var heavy = {}, names = rules.classNames();
+    names.forEach(function (cn) { heavy[cn] = heaviest(cn); });
+    var p3 = [], n3 = 0, min3 = 1, min3c = "";
+    for (var a = 0; a < names.length; a++) for (var b = a + 1; b < names.length; b++) for (var c = b + 1; c < names.length; c++) {
+      var cols = [a, b, c].map(function (i) { return [names[i], 20, heavy[names[i]]]; });
+      var inf3 = setP2(cols); n3++;
+      validateP2("3x " + cols.map(function (x) { return x[0] + "/" + x[2]; }).join("+"), inf3, p3);
+      if (inf3.scale !== null && inf3.scale < min3) { min3 = inf3.scale; min3c = cols.map(function (x) { return x[0]; }).join("+"); }
+    }
+    var seed = 12345; function rnd(n) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; }
+    var nr = 0;
+    for (var r = 0; r < 600; r++) {
+      var pick = []; while (pick.length < 3) { var x = names[rnd(names.length)]; if (pick.indexOf(x) === -1) pick.push(x); }
+      var colsR = pick.map(function (cn) {
+        var lv = 1 + rnd(20), subs = rules.subclassesFor(cn).filter(function (s) { return s.grantLevel <= lv; });
+        var sub = subs.length && rnd(10) < 8 ? subs[rnd(subs.length)].name : "";
+        return [cn, lv, sub];
+      });
+      var infR = setP2(colsR); nr++;
+      validateP2("rand " + JSON.stringify(colsR), infR, p3);
+      if (infR.scale !== null && infR.scale < min3) { min3 = infR.scale; min3c = "random " + JSON.stringify(colsR); }
+    }
+    check("Page 2 three-class stress (" + n3 + " level-20 triples + " + nr + " random builds): no overflow/overlap/missing marks", p3.length === 0, p3.length + ": " + p3.slice(0, 4).join("; "));
+    results.push({ name: "STAT p2 three-class minScale=" + min3.toFixed(2) + " (" + min3c.slice(0, 120) + ")", ok: true });
+    // static art untouched by all of the above
+    check("Page 2 static sections never changed", svg2.querySelector("#art2").innerHTML === art0);
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };
