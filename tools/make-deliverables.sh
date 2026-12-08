@@ -33,3 +33,28 @@ pdfinfo all-pages-fighter10-artificer4-bard6
 # actual-size close-up (3x, ~288 dpi) of the Page 1 skills area, for judging how comfortable the concentric marks are
 "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=3 --window-size=816,1056 --screenshot="$ROOT/out/p1-3x.png" "file:///$ROOT/index.html?sheet=1#$C2" >/dev/null 2>&1
 python -I tools/crop_png.py out/p1-3x.png previews/p1-skills-closeup.png 14 128 598 332
+
+# ---- Page 3 review set (previews/page3/) ----
+mkdir -p previews/page3
+render3() {  # name hash [extra query]
+  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=816,1056 --screenshot="$ROOT/previews/page3/$1.png" "file:///$ROOT/index.html?sheet=3$3#$2" >/dev/null 2>&1
+  "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/page3/$1.pdf" "file:///$ROOT/index.html?sheet=3$3#$2" >/dev/null 2>&1
+  python -I -c "
+import re
+d=open(r'$ROOT/previews/page3/$1.pdf','rb').read()
+print('page3/$1: pdf pages', len(re.findall(rb'/Type\s*/Page[^s]',d)), re.findall(rb'/MediaBox\s*\[[^\]]*\]',d)[:1])"
+}
+render3 1-blank ""
+render3 2-bard4-warlock4 "$C2" "&fill=1"
+render3 3-fighter10-artificer4-bard6 "$C3"
+render3 4-rogue7-monk5-paladin6 "Rogue|7|Thief|;Monk|5|Way%20of%20the%20Open%20Hand|;Paladin|6|Oath%20of%20Devotion|"
+render3 5-three-casters-INT-WIS-CHA "Wizard|5|School%20of%20Evocation|;Cleric|5|Life%20Domain|;Bard|5|College%20of%20Lore|"
+render3 6-subclass-caster-eldritch-knight "Fighter|5|Eldritch%20Knight|"
+render3 7-no-spellcasting "Fighter|10|Champion|;Barbarian|5|Path%20of%20the%20Berserker|;Monk|8|Way%20of%20the%20Open%20Hand|"
+# the whole sheet as one 3-page PDF (what the Print button produces for three casters)
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/page3/full-sheet-3-casters.pdf" "file:///$ROOT/index.html#Wizard|5|School%20of%20Evocation|;Cleric|5|Life%20Domain|;Bard|5|College%20of%20Lore|" >/dev/null 2>&1
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/page3/full-sheet-non-caster.pdf" "file:///$ROOT/index.html#Fighter|10|Champion|;Barbarian|5|Path%20of%20the%20Berserker|;Monk|8|Way%20of%20the%20Open%20Hand|" >/dev/null 2>&1
+# actual-size close-ups (3x, about 288 dpi): casting boxes + cantrips, and a levelled box with MAX / USED
+"$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=3 --window-size=816,1056 --screenshot="$ROOT/out/p3-3x.png" "file:///$ROOT/index.html?sheet=3&fill=1#$C2" >/dev/null 2>&1
+python -I tools/crop_png.py out/p3-3x.png previews/page3/closeup-top-and-cantrips.png 14 14 310 352
+python -I tools/crop_png.py out/p3-3x.png previews/page3/closeup-levelled-boxes.png 300 200 598 450

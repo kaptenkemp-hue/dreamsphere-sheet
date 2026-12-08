@@ -1,6 +1,7 @@
 (window.DS_RULES = window.DS_RULES || { classes: {} }).classes["Artificer"] = {
   name: "Artificer",
   hitDie: 8,
+  spellcasting: { ability: "INT", level: 1 },
   features: [
     { level: 1, name: "Magical Tinkering", page1: true, source: "TCoE" },
     { level: 1, name: "Spellcasting", page1: false, source: "TCoE" },

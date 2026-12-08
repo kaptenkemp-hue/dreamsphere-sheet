@@ -33,6 +33,7 @@
       name: "Arcane Trickster",
       source: "PHB p.97",
       grantLevel: 3,
+      spellcasting: { ability: "INT", level: 3 },
       features: [
         { level: 3, name: "Spellcasting", page1: false, source: "PHB" },
         { level: 3, name: "Mage Hand Legerdemain", page1: true, source: "PHB" },

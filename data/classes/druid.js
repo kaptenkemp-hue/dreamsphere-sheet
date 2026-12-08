@@ -1,6 +1,7 @@
 (window.DS_RULES = window.DS_RULES || { classes: {} }).classes["Druid"] = {
   name: "Druid",
   hitDie: 8,
+  spellcasting: { ability: "WIS", level: 1 },
   features: [
     { level: 1, name: "Druidic", page1: true, source: "PHB" },
     { level: 1, name: "Spellcasting", page1: false, source: "PHB" },

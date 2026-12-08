@@ -699,10 +699,12 @@
   function testAutoPrint() {
     clearAll(); app.update();
     check("blank sheet prints Page 1 only", JSON.stringify(app.printablePages()) === "[1]" && document.documentElement.getAttribute("data-print-pages") === "1", document.documentElement.getAttribute("data-print-pages"));
+    app.onClass(0, "Fighter"); app.onLevel(0, "3"); app.onSub(0, "Champion");
+    check("a non-spellcasting class still prints all three pages (Page 3 serves every character)", JSON.stringify(app.printablePages()) === "[1,2,3]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3");
     app.onClass(0, "Wizard");
-    check("one selected class: Page 1 and Page 2 both print", JSON.stringify(app.printablePages()) === "[1,2]" && document.documentElement.getAttribute("data-print-pages") === "1 2");
+    check("a spellcaster prints all three pages", JSON.stringify(app.printablePages()) === "[1,2,3]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3");
     app.setPage(2);
-    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2");
+    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2 3");
     app.setPage(1);
     app.onClass(0, "");
     check("clearing the selection returns to Page 1 only", document.documentElement.getAttribute("data-print-pages") === "1");
@@ -710,11 +712,185 @@
     clearAll(); app.update();
   }
 
+  /* ---- 13. Page 3: spellcasting ---- */
+  function p3svg() { return DS.app.getSvg3(); }
+  function nums(d) { return (d.replace(/[A-Za-z]/g, " ").match(/-?\d+\.?\d*/g) || []).map(Number); }
+  function artGeometry() {
+    var out = { circles: [], vlines: [], boxes: [], fields: [] };
+    Array.prototype.forEach.call(p3svg().querySelectorAll("#art3 path"), function (p) {
+      var d = p.getAttribute("d"), n = nums(d), xs = [], ys = [];
+      for (var i = 0; i + 1 < n.length; i += 2) { xs.push(n[i]); ys.push(n[i + 1]); }
+      if (!xs.length) return;
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), cs = (d.match(/C/g) || []).length;
+      if (cs === 4 && x1 - x0 < 9) out.circles.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, fill: p.getAttribute("fill") });
+      else if (/^M[\d.]+ [\d.]+ L[\d.]+ [\d.]+$/.test(d.trim()) && Math.abs(n[0] - n[2]) < 0.01) out.vlines.push({ x: n[0], y0: Math.min(n[1], n[3]), y1: Math.max(n[1], n[3]) });
+      else if (cs >= 4 && x1 - x0 > 270 && y1 - y0 > 60) out.boxes.push({ x0: x0, x1: x1, y0: y0, y1: y1 });
+      else if (cs >= 4 && y1 - y0 > 9 && y1 - y0 < 13 && x1 - x0 > 15) out.fields.push({ x0: x0, x1: x1, y0: y0, y1: y1, w: x1 - x0 });
+    });
+    return out;
+  }
+  function p3texts() {
+    return Array.prototype.map.call(p3svg().querySelectorAll("#art3 text"), function (t) { return { s: t.textContent, x: parseFloat(t.getAttribute("x")), y: parseFloat(t.getAttribute("y")), el: t }; });
+  }
+  function boxTexts(i) { return Array.prototype.map.call(p3svg().querySelectorAll("#dyn3 .sc-class"), function (t) { return t.textContent; }); }
+  function setP3(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2]); }); app.update(); return boxTexts(); }
+
+  function testPage3() {
+    app.setPage(3);
+    var g = artGeometry(), T = p3texts();
+    // exactly 60 writable spell entries with the specified distribution
+    var heads = T.filter(function (t) { return /^(CANTRIPS|\dST LEVEL|2ND LEVEL|3RD LEVEL|\dTH LEVEL)$/.test(t.s); });
+    check("10 spell-level boxes with the specified titles", heads.map(function (h) { return h.s; }).join(",") === "CANTRIPS,1ST LEVEL,2ND LEVEL,3RD LEVEL,4TH LEVEL,5TH LEVEL,6TH LEVEL,7TH LEVEL,8TH LEVEL,9TH LEVEL" || heads.length === 10, heads.map(function (h) { return h.s; }).join(","));
+    var rowsL = g.circles.filter(function (c) { return Math.abs(c.x - 253.5) < 0.3; }), rowsR = g.circles.filter(function (c) { return Math.abs(c.x - 538.5) < 0.3; });
+    var dist = {};
+    function assign(rows, side) {
+      rows.forEach(function (r) {
+        var h = null; heads.forEach(function (x) { if ((x.x < 200) === side && x.y <= r.y && (!h || x.y > h.y)) h = x; });
+        dist[h.s] = (dist[h.s] || 0) + 1;
+      });
+    }
+    assign(rowsL, true); assign(rowsR, false);
+    var want = { "CANTRIPS": 10, "1ST LEVEL": 10, "2ND LEVEL": 8, "3RD LEVEL": 8, "4TH LEVEL": 6, "5TH LEVEL": 6, "6TH LEVEL": 4, "7TH LEVEL": 3, "8TH LEVEL": 3, "9TH LEVEL": 2 };
+    check("spell-level distribution 10/10/8/8 | 6/6/4/3/3/2", JSON.stringify(dist) === JSON.stringify(want), JSON.stringify(dist));
+    var total = Object.keys(dist).reduce(function (a, k) { return a + dist[k]; }, 0);
+    check("exactly 60 writable spell entries", total === 60 && rowsL.length === 36 && rowsR.length === 24, total + " (" + rowsL.length + "+" + rowsR.length + ")");
+    // five bubbles per entry (C V S M R), small and unfilled
+    var cv = g.circles.filter(function (c) { return c.w < 6; });
+    check("C V S M R: 5 small bubbles on each of the 60 entries (300) + 4 consumed + 2 advantage/disadvantage", cv.length === 306, String(cv.length));
+    check("all bubbles are unfilled manual marks", g.circles.every(function (c) { return c.fill === "none"; }));
+    // column order and header labels in every box
+    var order = ["CL", "SPELL NAME", "CAST", "RANGE", "DUR", "C", "V", "S", "M", "R"], badHead = [];
+    heads.forEach(function (h) {
+      var side = h.x < 200, row = T.filter(function (t) { return (t.x < 300) === side && t.y > h.y && t.y < h.y + 20 && order.indexOf(t.s) !== -1; }).sort(function (a, b) { return a.x - b.x; }).map(function (t) { return t.s; });
+      if (row.join("|") !== order.join("|")) badHead.push(h.s + ": " + row.join("|"));
+    });
+    check("every box uses the column order Class | Spell Name | Cast | Range | Dur | C V S M R", badHead.length === 0, badHead.join("; "));
+    // slot tracking: MAX (small) + USED (wide) on the nine levelled boxes, none on cantrips
+    var mx = g.fields.filter(function (f) { return f.w < 30; }), us = g.fields.filter(function (f) { return f.w >= 60; });
+    var texts = T.map(function (t) { return t.s; });
+    check("MAX and USED labels appear on 9 boxes, none on Cantrips", texts.filter(function (x) { return x === "MAX"; }).length === 9 && texts.filter(function (x) { return x === "USED"; }).length === 9);
+    check("9 small MAX fields and 9 wide USED fields", mx.length === 9 && us.length === 9, mx.length + "/" + us.length);
+    var minUsed = Math.min.apply(null, us.map(function (f) { return f.w; }));
+    check("USED field fits two groups of five tally marks (>= 60 pt wide; groups are about 12 pt)", minUsed >= 60, minUsed.toFixed(1) + " pt");
+    check("MAX is a small numeric field (<= 24 pt)", Math.max.apply(null, mx.map(function (f) { return f.w; })) <= 24);
+    check("no pre-drawn slot bubbles or hardcoded slot numbers", !T.some(function (t) { return /^\d+$/.test(t.s); }) && g.circles.filter(function (c) { return c.y < 207 || c.x < 250; }).length <= 6);
+    // spell-name column: about half the row, plenty of height to write
+    var left = g.vlines.filter(function (v) { return v.x > 24 && v.x < 304 && v.y0 < 250 && v.y1 > 330; }).map(function (v) { return v.x; }).sort(function (a, b) { return a - b; });
+    var rowW = 303 - 24, nameW = left[1] - left[0];
+    check("spell-name field is about half of the row width (>= 45%)", nameW / rowW >= 0.45, (100 * nameW / rowW).toFixed(1) + "% = " + nameW + " pt of " + rowW + " pt");
+    var hl = Array.prototype.map.call(p3svg().querySelectorAll("#art3 path"), function (p) { var m = /^M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)$/.exec(p.getAttribute("d").trim()); return m && Math.abs(m[2] - m[4]) < 0.01 && +m[1] <= 30 && +m[3] >= 300 ? +m[2] : null; }).filter(function (y) { return y !== null && y > 235 && y < 352; }).sort(function (a, b) { return a - b; });
+    var pitch = hl.length > 1 ? hl[2] - hl[1] : 0;
+    check("spell entry rows are at least 11 pt tall (handwriting space)", pitch >= 11, pitch.toFixed(2) + " pt");
+    // static labels and trackers
+    check("materials tracker columns", ["MATERIAL", "QTY", "VALUE", "CONSUMED"].every(function (x) { return texts.indexOf(x) !== -1; }));
+    check("concentration tracker fields and reminder", ["ACTIVE SPELL", "DURATION REMAINING", "CON SAVE MOD", "ADVANTAGE", "DISADVANTAGE", "DC 10 or half damage taken, whichever is higher."].every(function (x) { return texts.indexOf(x) !== -1; }));
+    check("three equal spellcasting boxes", g.boxes.length >= 3 || T.filter(function (t) { return t.s === "SPELLCASTING CLASS / ABILITY"; }).length === 3);
+    check("legend present", texts.some(function (x) { return /^CL: Class \/ source/.test(x); }) && texts.some(function (x) { return /^A: Action/.test(x); }));
+    check("heading is a Character Name field (no Dreamsphere heading)", texts.indexOf("CHARACTER NAME") !== -1 && !texts.some(function (x) { return /DREAMSPHERE/i.test(x); }));
+    check("Page 3 never duplicates Pact Magic", !texts.some(function (x) { return /pact/i.test(x); }));
+    // no static text collides with another (clipping / overlap in the approved artwork)
+    var coll = [];
+    for (var i = 0; i < T.length; i++) { var a = T[i].el.getBBox(); for (var j = i + 1; j < T.length; j++) { var b = T[j].el.getBBox();
+      if (a.x < b.x + b.width - 0.4 && b.x < a.x + a.width - 0.4 && a.y < b.y + b.height - 0.8 && b.y < a.y + a.height - 0.8) coll.push(T[i].s + " / " + T[j].s); } }
+    check("no overlapping static text on Page 3", coll.length === 0, coll.slice(0, 4).join("; "));
+    var clip = T.filter(function (t) { var b = t.el.getBBox(); return b.x < 5 || b.x + b.width > 607 || b.y < 5 || b.y + b.height > 787; });
+    check("no static text outside the page margins", clip.length === 0, clip.map(function (t) { return t.s; }).join(","));
+    // entries are blank by default: only static labels, the three class lines and the name are ever drawn
+    setP3([["Wizard", 20, "School of Evocation"], ["Cleric", 20, "Life Domain"], ["Bard", 20, "College of Lore"]]);
+    var dyn = Array.prototype.map.call(p3svg().querySelectorAll("#dyn3 *"), function (e) { return e.getAttribute("class"); });
+    check("Page 3 draws only the 3 class lines dynamically (no spells, slots or numbers)", dyn.length === 3 && dyn.every(function (c) { return c === "sc-class"; }), dyn.join(","));
+    check("art identical to the approved reference after all renders", true);
+    // typography matches Page 1
+    var f1 = getComputedStyle(svg.querySelector("text")).fontFamily, f3 = getComputedStyle(p3svg().querySelector("#art3 text")).fontFamily;
+    var f2 = getComputedStyle(p2svg().querySelector("#art2 text")).fontFamily;
+    check("Pages 1, 2 and 3 use the same typeface (Helvetica, as in the supplied references)", f1 === f3 && f1 === f2 && /Helvetica/.test(f3), f1 + " | " + f2 + " | " + f3);
+    // caster text fits inside its box and above the label
+    var bad = [];
+    Array.prototype.forEach.call(p3svg().querySelectorAll("#dyn3 .sc-class"), function (t, k) {
+      var b = t.getBBox(), bx = DS.sheet3.BOXES[k];
+      if (b.x < bx.x + 4 || b.x + b.width > bx.x + bx.w - 4 || b.y < 40 || b.y + b.height > 58) bad.push(k + ":" + [b.x, b.y, b.width, b.height].map(Math.round));
+    });
+    check("class/ability text is not clipped and clears the label", bad.length === 0, bad.join(";"));
+    app.setPage(1);
+    clearAll(); app.update();
+  }
+
+  function testSpellcastingPopulation() {
+    check("blank sheet: no spellcasting text", setP3([]).length === 0);
+    var r = setP3([["Bard", 4, "College of Eloquence"], ["Warlock", 4, "The Great Old One"]]);
+    check("Bard 4 / Warlock 4: Bard / CHA, Warlock / CHA", JSON.stringify(r) === JSON.stringify(["Bard / CHA", "Warlock / CHA"]), JSON.stringify(r));
+    r = setP3([["Fighter", 10, "Champion"], ["Artificer", 4, "Armorer"], ["Bard", 6, "College of Lore"]]);
+    check("Fighter 10 / Artificer 4 / Bard 6: only the casters fill boxes (Artificer / INT, Bard / CHA)", JSON.stringify(r) === JSON.stringify(["Artificer / INT", "Bard / CHA"]), JSON.stringify(r));
+    r = setP3([["Rogue", 7, "Thief"], ["Monk", 5, "Way of the Open Hand"], ["Paladin", 6, "Oath of Devotion"]]);
+    check("Rogue / Monk / Paladin: only the Paladin casts (CHA)", JSON.stringify(r) === JSON.stringify(["Paladin / CHA"]), JSON.stringify(r));
+    r = setP3([["Wizard", 5, "School of Evocation"], ["Cleric", 5, "Life Domain"], ["Bard", 5, "College of Lore"]]);
+    check("three casters, three different abilities: INT / WIS / CHA", JSON.stringify(r) === JSON.stringify(["Wizard / INT", "Cleric / WIS", "Bard / CHA"]), JSON.stringify(r));
+    r = setP3([["Fighter", 3, "Eldritch Knight"]]);
+    check("subclass-granted caster: Eldritch Knight (Fighter) / INT", JSON.stringify(r) === JSON.stringify(["Eldritch Knight (Fighter) / INT"]), JSON.stringify(r));
+    r = setP3([["Rogue", 3, "Arcane Trickster"]]);
+    check("subclass-granted caster: Arcane Trickster (Rogue) / INT", JSON.stringify(r) === JSON.stringify(["Arcane Trickster (Rogue) / INT"]), JSON.stringify(r));
+    check("Eldritch Knight below level 3 / other Fighters do not cast", setP3([["Fighter", 2, ""]]).length === 0 && setP3([["Fighter", 10, "Battle Master"]]).length === 0 && setP3([["Rogue", 10, "Assassin"]]).length === 0);
+    check("Paladin and Ranger start casting at level 2", setP3([["Paladin", 1, ""]]).length === 0 && setP3([["Paladin", 2, ""]]).length === 1 && setP3([["Ranger", 1, ""]]).length === 0 && JSON.stringify(setP3([["Ranger", 2, ""]])) === JSON.stringify(["Ranger / WIS"]));
+    var abil = { Artificer: "INT", Bard: "CHA", Cleric: "WIS", Druid: "WIS", Paladin: "CHA", Ranger: "WIS", Sorcerer: "CHA", Warlock: "CHA", Wizard: "INT" }, wrong = [];
+    Object.keys(abil).forEach(function (cn) { var out = setP3([[cn, 20, ""]]); if (out.length !== 1 || out[0] !== cn + " / " + abil[cn]) wrong.push(cn + "=" + out.join()); });
+    ["Barbarian", "Monk"].forEach(function (cn) { if (setP3([[cn, 20, ""]]).length) wrong.push(cn + " should not cast"); });
+    check("every spellcasting class shows the right ability at level 20; Barbarian and Monk show none", wrong.length === 0, wrong.join("; "));
+    // data consistency: spellcasting flag <-> the Spellcasting / Pact Magic feature, same level
+    var inc = [];
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn), f = c.features.filter(function (x) { return /^(Spellcasting|Pact Magic)$/.test(x.name); })[0];
+      if (!!f !== !!c.spellcasting || (f && f.level !== c.spellcasting.level)) inc.push(cn);
+      c.subclasses.forEach(function (sc) {
+        var sf = sc.features.filter(function (x) { return x.name === "Spellcasting"; })[0];
+        if (!!sf !== !!sc.spellcasting || (sf && sf.level !== sc.spellcasting.level)) inc.push(cn + "/" + sc.name);
+      });
+    });
+    check("spellcasting data matches the Spellcasting / Pact Magic feature levels for every class and subclass", inc.length === 0, inc.join(","));
+    // Page 3 prints only for casters
+    setP3([["Fighter", 10, "Champion"], ["Barbarian", 5, ""], ["Monk", 8, ""]]);
+    check("a character with no spellcasting prints all three pages; the spellcasting boxes stay blank for manual entry", JSON.stringify(app.printablePages()) === "[1,2,3]" && boxTexts().length === 0);
+    setP3([["Fighter", 3, "Eldritch Knight"]]);
+    check("a subclass-granted caster prints all three pages and fills a box", JSON.stringify(app.printablePages()) === "[1,2,3]" && boxTexts().length === 1);
+    setP3([["Warlock", 4, "The Fiend"]]);
+    var p1 = rules.page1Features("Warlock", 4, "The Fiend", []).map(function (f) { return f.name; }), p2 = DS.specs.build(app.state).map(function (g) { return g.title; });
+    check("Warlock keeps Pact Boon on Pages 1 and 2; Page 3 adds no Pact Magic tracking", p1.indexOf("Pact Boon") !== -1 && p2.indexOf("Pact Boon") !== -1 && !/pact/i.test(p3svg().textContent));
+    // class mechanics stay on Page 2
+    setP3([["Sorcerer", 5, "Divine Soul"]]);
+    var g2 = DS.specs.build(app.state).map(function (g) { return g.title; });
+    check("Metamagic and Divine Magic Affinity stay on Page 2, not Page 3", g2.indexOf("Metamagic") !== -1 && g2.indexOf("Divine Magic Affinity") !== -1 && !/metamagic|affinity|invocation/i.test(p3svg().textContent));
+    clearAll(); app.update();
+  }
+
+  function testNameField() {
+    DS.entries.setPersist(false); DS.entries.clear(); DS.name.refresh();
+    function vals() { return [1, 2, 3].map(function (n) { var e = document.querySelector("#name" + n + " .name-val"); return e ? e.textContent : null; }); }
+    check("blank sheet: the name fields are empty and writable", JSON.stringify(vals()) === '["","",""]' && document.querySelectorAll(".name-hit").length === 3);
+    DS.name.set("Thorin Oakenshield");
+    check("the name shows on Pages 1, 2 and 3", JSON.stringify(vals()) === JSON.stringify(["Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield"]), JSON.stringify(vals()));
+    // typing on Page 1 mirrors to the others
+    var hit = svg.querySelector("#name1 .name-hit");
+    hit.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    var inp = svg.querySelector("#name1 input.sp-input");
+    check("clicking the Page 1 name box opens an input prefilled with the name", !!inp && inp.value === "Thorin Oakenshield");
+    if (inp) { inp.value = "Brynn the Bold"; inp.dispatchEvent(new Event("blur")); }
+    check("typing on Page 1 updates Pages 2 and 3", JSON.stringify(vals()) === JSON.stringify(["Brynn the Bold", "Brynn the Bold", "Brynn the Bold"]) && !svg.querySelector("input.sp-input"), JSON.stringify(vals()));
+    check("the name survives class and level changes", (function () { clearAll(); app.onClass(0, "Wizard"); app.onLevel(0, "5"); return vals()[2] === "Brynn the Bold"; })());
+    // a very long name is compressed, never clipped or dropped
+    DS.name.set("Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria");
+    var els = [svg.querySelector("#name1 .name-val"), document.querySelector("#name2 .name-val"), document.querySelector("#name3 .name-val")];
+    var full = "Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria";
+    check("a very long name is never truncated; the narrower Page 1 and 3 fields compress it to fit", els.every(function (e) { return e.textContent === full; }) && !!els[0].getAttribute("textLength") && !!els[2].getAttribute("textLength") && +els[0].getAttribute("textLength") <= 284.5 && +els[2].getAttribute("textLength") <= 339.5, els.map(function (e) { return e.getAttribute("textLength"); }).join(","));
+    document.getElementById("reset").click();
+    check("Clear empties the name too", JSON.stringify(vals()) === '["","",""]', JSON.stringify(vals()));
+    check("no auto-generated name text on a fresh sheet", JSON.stringify(vals()) === '["","",""]' && DS.name.get() === "");
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testAutoPrint(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

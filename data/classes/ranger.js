@@ -1,6 +1,7 @@
 (window.DS_RULES = window.DS_RULES || { classes: {} }).classes["Ranger"] = {
   name: "Ranger",
   hitDie: 10,
+  spellcasting: { ability: "WIS", level: 2 },
   features: [
     { level: 1, name: "Favored Enemy", scale: { 1: "1 type", 6: "2 types", 14: "3 types" }, page1: true, source: "PHB" },
     { level: 1, name: "Natural Explorer", scale: { 1: "1 terrain", 6: "2 terrain", 10: "3 terrain" }, page1: true, source: "PHB" },

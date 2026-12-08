@@ -1,6 +1,7 @@
 (window.DS_RULES = window.DS_RULES || { classes: {} }).classes["Warlock"] = {
   name: "Warlock",
   hitDie: 8,
+  spellcasting: { ability: "CHA", level: 1 },
   features: [
     { level: 1, name: "Otherworldly Patron", page1: false, source: "PHB" },
     { level: 1, name: "Pact Magic", page1: false, source: "PHB" },

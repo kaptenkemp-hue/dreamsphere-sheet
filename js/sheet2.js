@@ -15,6 +15,7 @@
   ];
   var S_MIN = LEVELS[LEVELS.length - 1].s;
 
+  var P2_FONT = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';   // same typeface as Pages 1 and 3 (the supplied references are Helvetica)
   var measureEl = null, cache = {};
   function el(name, attrs, text) {
     var e = document.createElementNS(NS, name);
@@ -26,7 +27,7 @@
   function w10(text, bold) {
     var key = (bold ? "b|" : "n|") + text;
     if (cache[key] !== undefined) return cache[key];
-    measureEl.style.fontFamily = "";
+    measureEl.style.fontFamily = P2_FONT;
     measureEl.setAttribute("font-size", 10);
     measureEl.setAttribute("font-weight", bold ? "bold" : "normal");
     measureEl.textContent = text;
@@ -366,6 +367,9 @@
     svg.appendChild(art);
     svg.appendChild(el("g", { id: "dyn2" }));
     measureEl = DS.measureEl();
+    var nameLayer = el("g", { id: "name2" });
+    svg.appendChild(nameLayer);
+    DS.name.bind(nameLayer, { x: 32, y: 36, w: 548, h: 14, baseline: 47, size: 10, font: '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif', label: "Character name (Page 2)" });
     container.appendChild(svg);
     return svg;
   }

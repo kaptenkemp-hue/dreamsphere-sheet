@@ -92,6 +92,20 @@
     return items.filter(function (it) { return seen[it.text] ? false : (seen[it.text] = true); });
   }
 
+  /* Spellcasting statistics for one column (Page 3): the class's own spellcasting, or the chosen subclass's when the
+   * subclass grants it (Eldritch Knight, Arcane Trickster). Gated by the same class level as the "Spellcasting" /
+   * "Pact Magic" feature. Returns null when the column casts nothing. Spell lists themselves are never populated. */
+  function spellcasting(col) {
+    var c = col && col.cls ? getClass(col.cls) : null;
+    if (!c || !col.level) return null;
+    if (c.spellcasting && col.level >= c.spellcasting.level) return { cls: col.cls, sub: "", ability: c.spellcasting.ability, label: col.cls };
+    var sub = col.sub ? getSubclass(col.cls, col.sub) : null;
+    if (sub && sub.spellcasting && col.level >= sub.grantLevel && col.level >= sub.spellcasting.level)
+      return { cls: col.cls, sub: sub.name, ability: sub.spellcasting.ability, label: sub.name + " (" + col.cls + ")" };
+    return null;
+  }
+  function spellcasters(cols) { return cols.map(spellcasting).filter(Boolean); }
+
   /* Page 2 specializations unlocked for one column: [{item, tag}]. Same gating as page1Features: the class's own
    * items at their `level`, the chosen subclass's items once the class level reaches both the subclass grant level
    * and the item's level. Specializations live in the same class / subclass definitions as the Page 1 features. */
@@ -119,6 +133,6 @@
     classNames: classNames, getClass: getClass, subclassesFor: subclassesFor, getSubclass: getSubclass,
     grantLevel: grantLevel, classGrantLevel: classGrantLevel, scaleValue: scaleValue,
     optionalGroups: optionalGroups, page1Features: page1Features,
-    specializations: specializations, columnModel: columnModel,
+    specializations: specializations, columnModel: columnModel, spellcasting: spellcasting, spellcasters: spellcasters,
   };
 })();

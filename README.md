@@ -14,6 +14,7 @@ Open `index.html` in a browser, or serve the folder with any static host. State 
 | `js/config.js` | Campaign settings, e.g. `allowedBooks` to restrict sourcebooks |
 | `js/rules.js` | Rules access layer (feature filtering, scaling, optional features). Reusable by Pages 2-4. |
 | `js/sheet.js` | Page 1 renderer: dynamic class columns and auto-fitting of long feature lists |
+| `js/sheet3.js`, `js/sheet3-art.js`, `js/namefield.js`, `js/measure.js` | Page 3 (Spellcasting) renderer and static art; shared character-name field; shared text measurement |
 | `js/sheet2.js`, `js/sheet2-art.js` | Page 2 renderer (fixed static template art; dynamic CLASS SPECIALIZATIONS box only) |
 | `js/specs.js`, `data/specializations/*.js` | Specialization engine and per-class data (schema: `data/specializations/FORMAT-SPECS.md`) |
 | `js/sheet-art.js` | **Generated** static sheet art, converted from the supplied PDF by `tools/pdf2svg.py` |

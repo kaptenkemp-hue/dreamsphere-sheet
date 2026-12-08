@@ -35,6 +35,8 @@ for f in sorted(glob.glob(os.path.join(d, "*.js"))):
             if keys[0] != feat["level"]: errors.append("%s %s: scale must start at level: %s" % (name, where, feat["name"]))
             if show_scales: print("SCALE", name, where, feat["name"], sc)
         if minlvl and feat["level"] < minlvl: errors.append("%s %s: level %d < grant %d: %s" % (name, where, feat["level"], minlvl, feat["name"]))
+    sf = [f for f in c["features"] if f["name"] in ("Spellcasting", "Pact Magic")]
+    if bool(sf) != bool(c.get("spellcasting")) or (sf and sf[0]["level"] != c["spellcasting"]["level"]): errors.append(name + ": spellcasting data does not match the Spellcasting/Pact Magic feature")
     for ft in c["features"]: chk(ft, "base"); total_feat += 1
     for ft in c.get("optional", []): chk(ft, "optional")
     seen = set()
@@ -46,6 +48,8 @@ for f in sorted(glob.glob(os.path.join(d, "*.js"))):
         if not sc["features"]: errors.append("%s %s: no features" % (name, sc["name"]))
         for ft in sc["features"]: chk(ft, sc["name"], sc["grantLevel"]); total_feat += 1
         for ft in sc.get("optional", []): chk(ft, sc["name"] + " (optional)", sc["grantLevel"])
+        ssf = [f for f in sc["features"] if f["name"] == "Spellcasting"]
+        if bool(ssf) != bool(sc.get("spellcasting")) or (ssf and ssf[0]["level"] != sc["spellcasting"]["level"]): errors.append("%s %s: subclass spellcasting data does not match its Spellcasting feature" % (name, sc["name"]))
         if sum(1 for ft in sc["features"] if ft["page1"]) == 0: errors.append("%s %s: no page-1 features" % (name, sc["name"]))
         total_sub += 1
     stats.append("%-10s subclasses=%2d base=%2d optional=%d" % (name, len(c["subclasses"]), len(c["features"]), len(c.get("optional", []))))

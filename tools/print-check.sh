@@ -13,8 +13,12 @@ d=open('out/pc.pdf','rb').read(); n=len(re.findall(rb'/Type\s*/Page[^s]',d)); mb
 print(('PASS ' if n==$3 and mb==[b'/MediaBox [0 0 612 792]'] else 'FAIL ')+'$1'.ljust(46), 'pages', n, 'expected $3', mb)"
 }
 check "blank sheet (Page 1 only)"                  "index.html#" 1
-check "three classes: both pages"                  "index.html#$C3" 2
-check "one class (Bard 1): both pages"             "index.html#Bard|1||" 2
+check "Fighter/Artificer/Bard: casters, 3 pages"   "index.html#$C3" 3
+check "Fighter Champion only (non-caster): 3 pages" "index.html#Fighter|10|Champion|" 3
+check "Bard 1: casts, 3 pages"                     "index.html#Bard|1||" 3
+check "Paladin 1: not yet casting, still 3 pages"  "index.html#Paladin|1||" 3
+check "Barbarian/Monk/Rogue: no casting, 3 pages"  "index.html#Barbarian|5||;Monk|8||;Rogue|7||" 3
 check "preview mode ?sheet=1 (Page 1 only)"        "index.html?sheet=1#$C3" 1
 check "preview mode ?sheet=2 (Page 2 only)"        "index.html?sheet=2#$C3" 1
-check "preview mode ?sheet=all"                    "index.html?sheet=all#$C3" 2
+check "preview mode ?sheet=3 (Page 3 only)"        "index.html?sheet=3#$C3" 1
+check "preview mode ?sheet=all"                    "index.html?sheet=all#$C3" 3

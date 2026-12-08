@@ -157,6 +157,10 @@
     frame.appendChild(el("g", { id: "dyn" }));
     svg.appendChild(frame);
     measureEl = DS.measureEl();
+    var nameLayer = el("g", { id: "name1" });
+    frame.appendChild(nameLayer);
+    // character name (typed on-screen, mirrored to Pages 2 and 3): sits in the existing CHARACTER NAME box, below its label
+    DS.name.bind(nameLayer, { x: 14, y: 22, w: 282, h: 26, baseline: 41, size: 14, font: P1_FONT, label: "Character name (Page 1)" });
     container.appendChild(svg);
     return svg;
   }

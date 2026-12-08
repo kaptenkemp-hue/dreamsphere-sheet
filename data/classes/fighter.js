@@ -62,6 +62,7 @@
       name: "Eldritch Knight",
       source: "PHB p.74",
       grantLevel: 3,
+      spellcasting: { ability: "INT", level: 3 },
       features: [
         { level: 3, name: "Spellcasting", page1: false, source: "PHB" },
         { level: 3, name: "Weapon Bond", page1: true, source: "PHB" },

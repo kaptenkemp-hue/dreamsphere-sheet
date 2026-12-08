@@ -4,7 +4,7 @@
   var rules = DS.rules;
   var state = { cols: [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }) };
   var els = [];   // per column: {cls, sub, level}
-  var svg, svg2, activePage = 1;
+  var svg, svg2, svg3, activePage = 1;
 
   function opt(value, label, extra) {
     var o = document.createElement("option");
@@ -96,6 +96,7 @@
     renderOptional();
     DS.sheet.render(svg, state);
     if (svg2) DS.sheet2.render(svg2, state);
+    if (svg3) DS.sheet3.render(svg3, state);
     saveHash();
     syncPrint();
   }
@@ -149,26 +150,27 @@
   }
 
   /* ---- page tabs and printing (Page 1 behaviour unchanged: it still prints as one US Letter page) ---- */
+  var PAGE_IDS = { 1: "sheet", 2: "sheet2", 3: "sheet3" };
   function setPage(n) {
     activePage = n;
-    document.getElementById("sheet").classList.toggle("page-hidden", n !== 1);
-    document.getElementById("sheet2").classList.toggle("page-hidden", n !== 2);
-    [1, 2].forEach(function (i) {
+    [1, 2, 3].forEach(function (i) {
+      document.getElementById(PAGE_IDS[i]).classList.toggle("page-hidden", i !== n);
       var t = document.getElementById("tab" + i);
       t.setAttribute("aria-selected", i === n ? "true" : "false");
       t.tabIndex = i === n ? 0 : -1;
     });
   }
   function initTabs() {
-    [1, 2].forEach(function (i) {
+    [1, 2, 3].forEach(function (i) {
       document.getElementById("tab" + i).addEventListener("click", function () { setPage(i); });
     });
     setPage(activePage);
   }
+
   /* What prints is decided automatically: every page that has content for the current selection, whichever tab is showing.
    * A page is "filled" when its predicate says so (add a page = add an entry). The blank sheet still prints Page 1. */
   function anyClass() { return state.cols.some(function (c) { return !!c.cls && c.level > 0; }); }
-  var PAGES = [{ n: 1, filled: anyClass }, { n: 2, filled: anyClass }];
+  var PAGES = [{ n: 1, filled: anyClass }, { n: 2, filled: anyClass }, { n: 3, filled: anyClass }];   // Page 3 serves every character (racial, feat, item or boon spells), not only class casters
   var forcedPages = null;   // preview modes (?sheet=...) pin the printed pages
   function printablePages() {
     var l = PAGES.filter(function (p) { return p.filled(); }).map(function (p) { return p.n; });
@@ -181,6 +183,7 @@
   /* Preview helper (?fill=1): fills sample entries so a rendered/printed preview shows typed text and ticks. */
   var SAMPLES = ["Agonizing Blast", "Devil's Sight", "Mask of Many Faces", "Fire Bolt", "Insight", "Stealth", "Arcana", "Giant Killer"];
   function fillDemo() {
+    DS.name.set("Aldric Stormwind");
     DS.specs.build(state).forEach(function (g) {
       var i;
       if (g.type === "lines") for (i = 0; i < Math.ceil(g.count * 0.6); i++) DS.entries.set(g.lineKeys[i], SAMPLES[i % SAMPLES.length]);
@@ -190,16 +193,18 @@
   }
 
   function init() {
-    var sm = /[?&]sheet(?:=(\d|all))?(?:&|$)/.exec(location.search);
-    if (sm) { document.body.classList.add("sheet-only"); if (sm[1] === "2") activePage = 2; }
-    if (/[?&]page=2(&|$)/.test(location.search)) activePage = 2;
+    var sm = /[?&]sheet(?:=([123]|all))?(?:&|$)/.exec(location.search);
+    if (sm) { document.body.classList.add("sheet-only"); if (sm[1] === "2" || sm[1] === "3") activePage = Number(sm[1]); }
+    var pm = /[?&]page=([123])(&|$)/.exec(location.search); if (pm) activePage = Number(pm[1]);
     svg = DS.sheet.build(document.getElementById("sheet"));
     svg2 = DS.sheet2.build(document.getElementById("sheet2"));
+    svg3 = DS.sheet3.build(document.getElementById("sheet3"));
     initTabs();
-    if (sm) forcedPages = sm[1] === "all" ? [1, 2] : (sm[1] === "2" ? [2] : [1]);
+    if (sm) forcedPages = sm[1] === "all" ? [1, 2, 3] : [Number(sm[1] || 1)];
     if (sm && sm[1] === "all") {
       document.getElementById("sheet").classList.remove("page-hidden");
       document.getElementById("sheet2").classList.remove("page-hidden");
+      document.getElementById("sheet3").classList.remove("page-hidden");
     }
     window.addEventListener("beforeprint", syncPrint);
     var grid = document.getElementById("grid");
@@ -217,13 +222,13 @@
     loadHash();
     document.getElementById("print").addEventListener("click", function () { syncPrint(); window.print(); });
     document.getElementById("reset").addEventListener("click", function () {
-      DS.entries.clear();
+      DS.entries.clear(); DS.name.refresh();
       state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
       update();
     });
     if (/[?&]fill=1(&|$)/.test(location.search)) { DS.entries.setPersist(false); fillDemo(); }
     update();
-    window.DS.app = { printablePages: printablePages, setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
+    window.DS.app = { getSvg3: function () { return svg3; }, printablePages: printablePages, setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
   }
   function mk(label) {
     var wrap = document.createElement("label");
