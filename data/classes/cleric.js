@@ -100,7 +100,6 @@
       grantLevel: 1,
       specializations: [
         { kind: "lines", label: "Blessings: Languages", level: 1, count: 2 },
-        { kind: "checklist", label: "Blessings: Skills", level: 1, picks: 2, options: [{ n: "Arcana", s: "PHB" }, { n: "History", s: "PHB" }, { n: "Nature", s: "PHB" }, { n: "Religion", s: "PHB" }] },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },

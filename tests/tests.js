@@ -430,10 +430,16 @@
   }
 
   function testConsolidation() {
-    var info = setP2([["Bard", 10, "College of Lore"], ["Rogue", 7, "Thief"]]);
-    var ex = info.groups.filter(function (g) { return g.type === "lines" && /expertise/i.test(g.title); });
-    check("Bard + Rogue share ONE Expertise group", ex.length === 1, ex.length + " groups");
-    check("shared group sums the lines and names both sources", ex.length === 1 && ex[0].count === 8 && /Bard/.test(ex[0].tag) && /Rogue/.test(ex[0].tag), ex[0] ? ex[0].count + " " + ex[0].tag : "none");
+    // synthetic shared category: two classes granting the same-labelled write-in list merge into one group, lines stay per class
+    var bard = rules.getClass("Bard"), rogue = rules.getClass("Rogue"), probe = { kind: "lines", label: "Shared Picks", level: 1, count: 2 };
+    var b0 = bard.specializations, r0 = rogue.specializations;
+    bard.specializations = (b0 || []).concat([probe]); rogue.specializations = (r0 || []).concat([{ kind: "lines", label: "Shared Picks", level: 1, count: 3 }]);
+    try {
+      var info = setP2([["Bard", 3, ""], ["Rogue", 3, ""]]);
+      var sg = info.groups.filter(function (g) { return g.type === "lines" && g.title === "Shared Picks"; });
+      check("same-labelled write-in lists from two classes merge into ONE group", sg.length === 1, sg.length + " groups");
+      check("merged group sums lines, names both sources, keeps per-class keys", sg.length === 1 && sg[0].count === 5 && /Bard/.test(sg[0].tag) && /Rogue/.test(sg[0].tag) && sg[0].lineKeys.filter(function (k) { return /:bard:/.test(k); }).length === 2 && sg[0].lineKeys.filter(function (k) { return /:rogue:/.test(k); }).length === 3, sg[0] ? sg[0].lineKeys.join(",") : "none");
+    } finally { bard.specializations = b0; rogue.specializations = r0; }
     info = setP2([["Fighter", 4, ""], ["Paladin", 4, ""], ["Ranger", 4, ""]]);
     var st = info.groups.filter(function (g) { return g.type === "style"; });
     check("three style classes: one Fighting Style group, 3 picks, unique options", st.length === 1 && st[0].picks === 3 && new Set(st[0].options).size === st[0].options.length);
@@ -515,52 +521,58 @@
 
   function testOwnership() {
     DS.entries.setPersist(false); DS.entries.clear();
-    app.state.cols[0] = { cls: "Bard", level: 10, sub: "College of Lore", optional: [] };
+    app.state.cols[0] = { cls: "Fighter", level: 10, sub: "Battle Master", optional: [] };
     app.state.cols[1] = { cls: "Rogue", level: 7, sub: "Thief", optional: [] };
     app.state.cols[2] = { cls: "Warlock", level: 5, sub: "The Fiend", optional: [] };
     app.update();
-    var keys = Array.prototype.map.call(p2svg().querySelectorAll('.sp-val[data-key^="lines:expertise:"]'), function (e) { return e.getAttribute("data-key"); });
-    check("Expertise lines are keyed by the class that granted them", keys.length === 8 && keys.filter(function (k) { return /:bard:/.test(k); }).length === 4 && keys.filter(function (k) { return /:rogue:/.test(k); }).length === 4, keys.join(","));
-    DS.entries.set("lines:expertise:bard:0", "Persuasion"); DS.entries.set("lines:expertise:rogue:0", "Stealth");
-    DS.entries.set("lines:eldritch-invocations:warlock:0", "Agonizing Blast".slice(0, 6) + "");
-    DS.entries.set("trk:sorcery-points:sorcerer:0", "1");
+    var keys = Array.prototype.map.call(p2svg().querySelectorAll('.sp-val[data-key^="lines:"]'), function (e) { return e.getAttribute("data-key"); });
+    check("write-in lines are keyed by the class/subclass that granted them", keys.some(function (k) { return /^lines:maneuvers-known:battle-master:/.test(k); }) && keys.some(function (k) { return /^lines:eldritch-invocations:warlock:/.test(k); }) && keys.some(function (k) { return /^lines:tool-expertise:rogue:/.test(k); }), keys.slice(0, 4).join(","));
+    DS.entries.set("lines:maneuvers-known:battle-master:0", "Riposte"); DS.entries.set("lines:tool-expertise:rogue:0", "Thieves' tools");
+    DS.entries.set("lines:eldritch-invocations:warlock:0", "Agoniz");
     DS.entries.set("check:pact-boon:Chain", "1");
     app.update();
-    app.onClass(0, "");                                  // remove the Bard
-    check("removing Bard leaves the Rogue's typed Expertise exactly in place", p2text("lines:expertise:rogue:0") === "Stealth" && p2svg().querySelectorAll('.sp-val[data-key^="lines:expertise:"]').length === 4);
-    check("removing Bard leaves the Warlock's entries untouched", p2text("lines:eldritch-invocations:warlock:0") === "Agonizi".slice(0, 6) + "" || DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz");
-    check("removing Bard leaves the Pact Boon tick untouched", p2tick("check:pact-boon:Chain") === true);
-    app.onClass(0, "Bard"); app.onLevel(0, "10");
-    check("re-adding Bard restores its own entry", p2text("lines:expertise:bard:0") === "Persuasion" && p2text("lines:expertise:rogue:0") === "Stealth");
-    app.onClass(1, "Fighter"); app.onLevel(1, "3");      // swap Rogue -> Fighter
-    check("changing Rogue to Fighter does not touch Bard's or Warlock's entries", p2text("lines:expertise:bard:0") === "Persuasion" && DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz");
+    app.onClass(0, "");                                  // remove the Fighter
+    check("removing Fighter leaves the Rogue's typed entry in place", p2text("lines:tool-expertise:rogue:0") === "Thieves' tools");
+    check("removing Fighter leaves the Warlock's entries and Pact Boon tick untouched", DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz" && p2tick("check:pact-boon:Chain") === true);
+    app.onClass(0, "Fighter"); app.onLevel(0, "10"); app.onSub(0, "Battle Master");
+    check("re-adding Fighter restores its own entry", p2text("lines:maneuvers-known:battle-master:0") === "Riposte" && p2text("lines:tool-expertise:rogue:0") === "Thieves' tools");
+    app.onClass(1, "Monk"); app.onLevel(1, "3");        // swap Rogue -> Monk
+    check("changing Rogue to Monk does not touch Fighter's or Warlock's entries", p2text("lines:maneuvers-known:battle-master:0") === "Riposte" && DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz");
     app.onClass(1, "Rogue"); app.onLevel(1, "7");
-    check("switching back restores the Rogue's entry", p2text("lines:expertise:rogue:0") === "Stealth");
+    check("switching back restores the Rogue's entry", p2text("lines:tool-expertise:rogue:0") === "Thieves' tools");
     app.onLevel(2, "9");
-    check("levelling the Warlock leaves Bard/Rogue entries alone", p2text("lines:expertise:bard:0") === "Persuasion" && p2text("lines:expertise:rogue:0") === "Stealth");
+    check("levelling the Warlock leaves the other classes' entries alone", p2text("lines:maneuvers-known:battle-master:0") === "Riposte" && p2text("lines:tool-expertise:rogue:0") === "Thieves' tools");
     clearAll(); DS.entries.clear(); app.update();
   }
 
   function testExpertiseNoDup() {
-    var cases = [["Bard", 10, "College of Lore"], ["Rogue", 6, "Thief"]], bad = [];
+    var cases = [["Bard", 10, "College of Lore"], ["Rogue", 6, "Thief"], ["Artificer", 6, "Armorer"]], bad = [];
     cases.forEach(function (c) {
       var p1 = rules.page1Features(c[0], c[1], c[2], []).map(function (f) { return f.text; });
-      var exp = p1.filter(function (t) { return /^Expertise/.test(t); });
-      if (exp.length !== 1 || exp[0] !== "Expertise") bad.push(c[0] + " page1 " + exp.join("/"));
+      var exp = p1.filter(function (t) { return /Expertise/.test(t); });
+      if (exp.length !== 1) bad.push(c[0] + " page1 " + exp.join("/"));
     });
-    check("Page 1 names Expertise only; Page 2 holds the chosen skills (no duplicated counts)", bad.length === 0, bad.join("; "));
-    var info = setP2([["Rogue", 6, "Thief"]]);
-    var g = info.groups.filter(function (x) { return /expertise/i.test(x.title); })[0];
-    check("Page 2 Expertise = 4 write-in lines for a level-6 Rogue", g && g.count === 4);
-    // Page 2 never restates a Page 1 feature as text beyond scaling values the owner asked for
+    check("Expertise stays on Page 1 as an acquired class feature (listed once)", bad.length === 0, bad.join("; "));
+    // Page 2 carries no skill-Expertise lists or skill pickers
+    var offenders = [];
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn), all = (c.specializations || []).slice();
+      c.subclasses.forEach(function (sc) { all = all.concat(sc.specializations || []); });
+      all.forEach(function (it) {
+        var label = String(it.label || "");
+        if (/^expertise$/i.test(label) || /blessings: skills/i.test(label) || (/expertise/i.test(label) && !/tool/i.test(label))) offenders.push(cn + ":" + label);
+      });
+    });
+    check("Page 2 has no skill Expertise lists", offenders.length === 0, offenders.join(","));
+    var info = setP2([["Bard", 10, "College of Lore"], ["Rogue", 6, "Thief"]]);
+    check("Bard + Rogue: no Expertise group on Page 2 except the Rogue's manual Tool Expertise line", !info.groups.some(function (g) { return /expertise/i.test(g.title) && g.title !== "Tool Expertise"; }) && info.groups.some(function (g) { return g.title === "Tool Expertise" && g.count === 1; }));
+    info = setP2([["Bard", 20, "College of Lore"]]);
+    check("a Bard has nothing Expertise-related on Page 2", !info.groups.some(function (g) { return /expertise/i.test(g.title); }));
     var restated = [];
     rules.classNames().forEach(function (cn) {
       var c = rules.getClass(cn);
       [null].concat(c.subclasses).forEach(function (sc) {
-        var l = 20, col = { cls: cn, level: l, sub: sc ? sc.name : "", optional: [] }, m = rules.columnModel(col);
-        var p1names = m.features.map(function (f) { return f.name.toLowerCase(); });
-        m.specializations.forEach(function (u) {
-          if (u.item.kind === "lines" && p1names.indexOf(String(u.item.label).toLowerCase()) !== -1 && !/\(/.test("")) { /* a write-in list for a named Page 1 feature is the point of the list */ }
+        rules.columnModel({ cls: cn, level: 20, sub: sc ? sc.name : "", optional: [] }).specializations.forEach(function (u) {
           if (u.item.kind === "value" && /second wind|action surge|indomitable/i.test(u.item.label)) restated.push(cn + ":" + u.item.label);
         });
       });
@@ -568,11 +580,62 @@
     check("no ordinary-feature values on Page 2", restated.length === 0, restated.join(","));
   }
 
+  /* ---- 10. Page 1 skill marks: concentric circles for skills only, plain bubbles for saving throws ---- */
+  function testSkillMarks() {
+    var art = svg.querySelector("#frame");
+    var rings = art.querySelectorAll("circle.sk-ring"), dots = art.querySelectorAll("circle.sk-dot");
+    check("18 skills have concentric marks", rings.length === 18 && dots.length === 18, rings.length + "/" + dots.length);
+    var ok = true, minGap = 99, minOuterPt = 99, minInnerPt = 99, pairs = [];
+    Array.prototype.forEach.call(rings, function (r, i) {
+      var d = dots[i];
+      if (r.getAttribute("cx") !== d.getAttribute("cx") || r.getAttribute("cy") !== d.getAttribute("cy")) ok = false;
+      var R = parseFloat(r.getAttribute("r")), rr = parseFloat(d.getAttribute("r"));
+      minOuterPt = Math.min(minOuterPt, 2 * R * 0.98); minInnerPt = Math.min(minInnerPt, 2 * rr * 0.98);
+      pairs.push({ x: parseFloat(r.getAttribute("cx")), y: parseFloat(r.getAttribute("cy")), R: R });
+    });
+    check("each ring and inner circle are concentric", ok);
+    check("both marks are empty by default (no auto-fill)", Array.prototype.every.call(art.querySelectorAll("circle.sk-ring, circle.sk-dot"), function (c) { return c.getAttribute("fill") === "none"; }));
+    // spacing: rings in a column never touch (>= 1 pt) 
+    pairs.forEach(function (a) { pairs.forEach(function (b) {
+      if (a !== b && Math.abs(a.x - b.x) < 1) { var gap = (Math.abs(a.y - b.y) - a.R - b.R) * 0.98; if (gap < minGap) minGap = gap; }
+    }); });
+    check("outer ring >= 12 pt across, inner circle >= 6.5 pt across (comfortable to mark at actual size)", minOuterPt >= 12 && minInnerPt >= 6.5, minOuterPt.toFixed(1) + " / " + minInnerPt.toFixed(1));
+    check("neighbouring rings keep >= 1 pt clearance", minGap >= 1, minGap.toFixed(2));
+    // saving-throw bubbles are the original simple paths, untouched
+    var saves = Array.prototype.filter.call(art.querySelectorAll("path"), function (p) {
+      var b = p.getBBox(); return Math.abs(b.width - 6) < 0.3 && Math.abs(b.height - 6) < 0.3 && p.getAttribute("fill") === "none";
+    });
+    check("6 saving-throw bubbles remain the original single circles", saves.length === 6, String(saves.length));
+    // skill label text must not collide with its ring
+    var texts = {}; Array.prototype.forEach.call(art.querySelectorAll("text"), function (t) { texts[t.textContent] = t.getBBox(); });
+    var clash = [];
+    pairs.forEach(function (c) {
+      ["Athletics", "Acrobatics", "Sleight of Hand", "Stealth", "Arcana", "History", "Investigation", "Nature", "Religion", "Animal Handling", "Insight", "Medicine", "Perception", "Survival", "Deception", "Intimidation", "Performance", "Persuasion"].forEach(function (n) {
+        var b = texts[n]; if (!b) return;
+        if (Math.abs((b.y + b.height / 2) - c.y) < 7 && c.x + c.R > b.x - 0.3 && c.x - c.R < b.x + b.width) clash.push(n);
+      });
+    });
+    check("rings do not overlap skill names", clash.length === 0, clash.join(","));
+    var legend = art.querySelector(".sk-legend") ? Array.prototype.map.call(art.querySelectorAll(".sk-legend text"), function (t) { return t.textContent; }) : [];
+    check("legend explains the three states", legend.join("|") === "Not proficient|Proficient|Expertise", legend.join("|"));
+    // legend sits in free space: no overlap with other static art
+    var lb = art.querySelector(".sk-legend").getBBox(), overlap = [];
+    Array.prototype.forEach.call(art.querySelectorAll("path, text, circle"), function (e) {
+      if (e.closest(".sk-legend")) return;
+      var b = e.getBBox();
+      if (b.width < 2 && b.height < 2) return;
+      if (b.x < lb.x + lb.width + 1 && lb.x < b.x + b.width + 1 && b.y < lb.y + lb.height + 1 && lb.y < b.y + b.height + 1) overlap.push(e.tagName + ":" + (e.textContent || "").slice(0, 12));
+    });
+    check("legend does not overlap any other Page 1 element", overlap.length === 0, overlap.join(","));
+    // nothing computes or selects proficiency
+    check("no proficiency/modifier automation: no skill element is clickable or filled", Array.prototype.every.call(art.querySelectorAll("circle.sk-ring, circle.sk-dot"), function (c) { return !c.onclick && c.getAttribute("fill") === "none"; }));
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

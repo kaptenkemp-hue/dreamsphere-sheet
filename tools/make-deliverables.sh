@@ -29,3 +29,7 @@ render p2-5-filled-example "2&fill=1" "Warlock|9|The%20Fiend|;Fighter|10|Champio
 # a two-page PDF of the whole sheet (Page 1 + Page 2) for the Fighter/Artificer/Bard build
 "$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/all-pages-fighter10-artificer4-bard6.pdf" "file:///$ROOT/index.html?sheet=all#$C3" >/dev/null 2>&1
 pdfinfo all-pages-fighter10-artificer4-bard6
+
+# actual-size close-up (3x, ~288 dpi) of the Page 1 skills area, for judging how comfortable the concentric marks are
+"$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=3 --window-size=816,1056 --screenshot="$ROOT/out/p1-3x.png" "file:///$ROOT/index.html?sheet=1#$C2" >/dev/null 2>&1
+python -I tools/crop_png.py out/p1-3x.png previews/p1-skills-closeup.png 14 128 598 332

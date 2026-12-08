@@ -29,6 +29,9 @@ def col(v):
     return "#%02x%02x%02x" % tuple(round(float(x) * 255) for x in v)
 
 
+SAVE_CY = {115.0, 211.0, 307.0}      # saving-throw bubbles (unchanged)
+RING_R, DOT_R, LEFT_CX = 6.2, 3.4, 14.6  # skill marks: outer ring / inner circle radii (sheet units), left-column centre
+SKILL_BUBBLES = []
 state = {"fill": "#000000", "stroke": "#000000", "lw": 1.0}
 stack = []
 # Frame matrix maps PDF user space -> sheet frame (y down): undo .98 scale/offset and the 780 flip.
@@ -126,6 +129,19 @@ for t in tokens:
         if min(ys) >= 639 and max(ys) <= 750:
             path, pts = [], []  # class-feature rules are drawn dynamically (js/columns.js)
             continue
+        w6 = abs((max(xs) - min(xs)) - 6) < 0.01 and abs((max(ys) - min(ys)) - 6) < 0.01 and d.count("C") == 4 and op == "S"
+        cy = (min(ys) + max(ys)) / 2
+        if w6 and cy not in SAVE_CY:
+            # skill proficiency bubble -> concentric marks: outer ring (expertise) + inner circle (proficient). Saving throws keep the original bubble.
+            cx = (min(xs) + max(xs)) / 2
+            if cx < 100:
+                cx = LEFT_CX
+            sw = num(state["lw"])
+            out.append('<circle class="sk-ring" cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (num(cx), num(cy), num(RING_R), state["stroke"], sw))
+            out.append('<circle class="sk-dot" cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (num(cx), num(cy), num(DOT_R), state["stroke"], sw))
+            SKILL_BUBBLES.append((cx, cy))
+            path, pts = [], []
+            continue
         out.append("<path %s/>" % attrs)
         summary.append("PATH %-2s x=%.1f..%.1f y=%.1f..%.1f lw=%s %s" % (
             op, min(xs), max(xs), min(ys), max(ys), state["lw"], d[:70]))
@@ -133,6 +149,20 @@ for t in tokens:
         continue
     print("unhandled op", op, a[:3])
 
+# small legend for the three manual marks, in the free space under Athletics (left column)
+LEG = []
+def legend_row(cy, label, inner_filled, all_filled):
+    cx = 18.0
+    ring_fill = "#222222" if all_filled else "none"
+    dot_fill = "#222222" if (inner_filled or all_filled) else "none"
+    LEG.append('<circle cx="%s" cy="%s" r="4.6" fill="%s" stroke="#444444" stroke-width="0.6"/>' % (num(cx), num(cy), ring_fill)
+               + '<circle cx="%s" cy="%s" r="2.5" fill="%s" stroke="#444444" stroke-width="0.6"/>' % (num(cx), num(cy), dot_fill)
+               + '<text x="%s" y="%s" font-size="6.5" fill="#555555">%s</text>' % (num(cx + 8), num(cy + 2.2), label))
+legend_row(156, "Not proficient", False, False)
+legend_row(168, "Proficient", True, False)
+legend_row(180, "Expertise", True, True)
+out.append('<g class="sk-legend">' + "".join(LEG) + "</g>")
+
 open(sys.argv[2], "w", encoding="utf-8").write("\n".join(out))
 open(sys.argv[3], "w", encoding="utf-8").write("\n".join(summary))
-print(len(out), "elements")
+print(len(out), "elements;", len(SKILL_BUBBLES), "skill bubbles made concentric")

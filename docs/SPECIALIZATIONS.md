@@ -24,8 +24,9 @@ Fixed outer rectangle (x 24..588, y 610..754 pt). Inside, a flexible 3-column gr
 
 ## Shared categories keep their distinctions
 - A merged Fighting Style group labels every option with the classes that may take it (`Ftr`, `Pal`, `Rgr`, `Brd`...) and the header shows picks per class (`choose 2 (Ftr 1, Pal 1)`). Archery is Fighter/Ranger, Blessed Warrior is Paladin-only, College of Swords offers only Dueling and Two-Weapon Fighting. Eligibility is shown, not enforced.
-- Write-in lines are stored per granting class (`lines:expertise:bard:0`, `lines:expertise:rogue:0`), so removing, swapping or levelling one class never moves or deletes another class's typed entries.
-- Page 1 lists "Expertise" by name only; Page 2 holds the chosen skills. Page 1 also no longer lists a feature twice when the same printed name recurs at higher levels (Rogue Expertise at 1 and 6, Monk Extra Elemental Discipline at 6/11/17).
+- Write-in lines are stored per granting class (`lines:maneuvers-known:battle-master:0`, `lines:tool-expertise:rogue:0`), so removing, swapping or levelling one class never moves or deletes another class's typed entries.
+- Skill Expertise is no longer a Page 2 list: Page 1 shows "Expertise" as a class feature and the skills are marked with the concentric proficiency circles on Page 1. The Rogue keeps one manual "Tool Expertise" write-in line on Page 2.
+- (previous note) Page 1 lists "Expertise" by name only; Page 2 holds the chosen skills. Page 1 also no longer lists a feature twice when the same printed name recurs at higher levels (Rogue Expertise at 1 and 6, Monk Extra Elemental Discipline at 6/11/17).
 
 ## Data notes and judgement calls
 - Authored per class from complete 5e.tools data (class tables, optional-feature lists) and checked by lint (`tools/lint_specs.py`); official 2014 sources only.

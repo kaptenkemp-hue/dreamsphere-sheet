@@ -21,7 +21,8 @@
 <path d="M18 115 C18 116.6569 16.6568 118 15 118 C13.3431 118 12 116.6569 12 115 C12 113.3431 13.3431 112 15 112 C16.6568 112 18 113.3431 18 115" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="118" font-size="9" fill="#222222">Saving Throw</text>
 <path d="M111 118 L133 118" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M18 129 C18 130.6569 16.6568 132 15 132 C13.3431 132 12 130.6569 12 129 C12 127.3431 13.3431 126 15 126 C16.6568 126 18 127.3431 18 129" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="14.6" cy="129" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="14.6" cy="129" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="132" font-size="9" fill="#222222">Athletics</text>
 <path d="M111 132 L133 132" fill="none" stroke="#777777" stroke-width="0.7"/>
 <path d="M145 201 L194 201 C197.3168 201 200 203.6832 200 207 L200 283 C200 286.3168 197.3168 289 194 289 L145 289 C141.6832 289 139 286.3168 139 283 L139 207 C139 203.6832 141.6832 201 145 201 Z" fill="none" stroke="#222222" stroke-width="1"/>
@@ -32,13 +33,16 @@
 <path d="M18 211 C18 212.6569 16.6568 214 15 214 C13.3431 214 12 212.6569 12 211 C12 209.3431 13.3431 208 15 208 C16.6568 208 18 209.3431 18 211" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="214" font-size="9" fill="#222222">Saving Throw</text>
 <path d="M111 214 L133 214" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M18 225 C18 226.6569 16.6568 228 15 228 C13.3431 228 12 226.6569 12 225 C12 223.3431 13.3431 222 15 222 C16.6568 222 18 223.3431 18 225" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="14.6" cy="225" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="14.6" cy="225" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="228" font-size="9" fill="#222222">Acrobatics</text>
 <path d="M111 228 L133 228" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M18 239 C18 240.6569 16.6568 242 15 242 C13.3431 242 12 240.6569 12 239 C12 237.3431 13.3431 236 15 236 C16.6568 236 18 237.3431 18 239" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="14.6" cy="239" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="14.6" cy="239" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="242" font-size="9" fill="#222222">Sleight of Hand</text>
 <path d="M111 242 L133 242" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M18 253 C18 254.6569 16.6568 256 15 256 C13.3431 256 12 254.6569 12 253 C12 251.3431 13.3431 250 15 250 C16.6568 250 18 251.3431 18 253" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="14.6" cy="253" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="14.6" cy="253" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="23" y="256" font-size="9" fill="#222222">Stealth</text>
 <path d="M111 256 L133 256" fill="none" stroke="#777777" stroke-width="0.7"/>
 <path d="M145 297 L194 297 C197.3168 297 200 299.6832 200 303 L200 379 C200 382.3168 197.3168 385 194 385 L145 385 C141.6832 385 139 382.3168 139 379 L139 303 C139 299.6832 141.6832 297 145 297 Z" fill="none" stroke="#222222" stroke-width="1"/>
@@ -57,19 +61,24 @@
 <path d="M475 115 C475 116.6569 473.6569 118 472 118 C470.3431 118 469 116.6569 469 115 C469 113.3431 470.3431 112 472 112 C473.6569 112 475 113.3431 475 115" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="118" font-size="9" fill="#222222">Saving Throw</text>
 <path d="M570 118 L590 118" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 129 C475 130.6569 473.6569 132 472 132 C470.3431 132 469 130.6569 469 129 C469 127.3431 470.3431 126 472 126 C473.6569 126 475 127.3431 475 129" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="129" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="129" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="132" font-size="9" fill="#222222">Arcana</text>
 <path d="M570 132 L590 132" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 143 C475 144.6569 473.6569 146 472 146 C470.3431 146 469 144.6569 469 143 C469 141.3431 470.3431 140 472 140 C473.6569 140 475 141.3431 475 143" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="143" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="143" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="146" font-size="9" fill="#222222">History</text>
 <path d="M570 146 L590 146" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 157 C475 158.6569 473.6569 160 472 160 C470.3431 160 469 158.6569 469 157 C469 155.3431 470.3431 154 472 154 C473.6569 154 475 155.3431 475 157" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="157" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="157" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="160" font-size="9" fill="#222222">Investigation</text>
 <path d="M570 160 L590 160" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 171 C475 172.6569 473.6569 174 472 174 C470.3431 174 469 172.6569 469 171 C469 169.3431 470.3431 168 472 168 C473.6569 168 475 169.3431 475 171" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="171" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="171" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="174" font-size="9" fill="#222222">Nature</text>
 <path d="M570 174 L590 174" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 185 C475 186.6569 473.6569 188 472 188 C470.3431 188 469 186.6569 469 185 C469 183.3431 470.3431 182 472 182 C473.6569 182 475 183.3431 475 185" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="185" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="185" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="188" font-size="9" fill="#222222">Religion</text>
 <path d="M570 188 L590 188" fill="none" stroke="#777777" stroke-width="0.7"/>
 <path d="M405 201 L454 201 C457.3168 201 460 203.6832 460 207 L460 283 C460 286.3168 457.3168 289 454 289 L405 289 C401.6832 289 399 286.3168 399 283 L399 207 C399 203.6832 401.6832 201 405 201 Z" fill="none" stroke="#222222" stroke-width="1"/>
@@ -80,19 +89,24 @@
 <path d="M475 211 C475 212.6569 473.6569 214 472 214 C470.3431 214 469 212.6569 469 211 C469 209.3431 470.3431 208 472 208 C473.6569 208 475 209.3431 475 211" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="214" font-size="9" fill="#222222">Saving Throw</text>
 <path d="M570 214 L590 214" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 225 C475 226.6569 473.6569 228 472 228 C470.3431 228 469 226.6569 469 225 C469 223.3431 470.3431 222 472 222 C473.6569 222 475 223.3431 475 225" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="225" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="225" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="228" font-size="9" fill="#222222">Animal Handling</text>
 <path d="M570 228 L590 228" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 239 C475 240.6569 473.6569 242 472 242 C470.3431 242 469 240.6569 469 239 C469 237.3431 470.3431 236 472 236 C473.6569 236 475 237.3431 475 239" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="239" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="239" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="242" font-size="9" fill="#222222">Insight</text>
 <path d="M570 242 L590 242" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 253 C475 254.6569 473.6569 256 472 256 C470.3431 256 469 254.6569 469 253 C469 251.3431 470.3431 250 472 250 C473.6569 250 475 251.3431 475 253" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="253" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="253" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="256" font-size="9" fill="#222222">Medicine</text>
 <path d="M570 256 L590 256" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 267 C475 268.6569 473.6569 270 472 270 C470.3431 270 469 268.6569 469 267 C469 265.3431 470.3431 264 472 264 C473.6569 264 475 265.3431 475 267" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="267" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="267" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="270" font-size="9" fill="#222222">Perception</text>
 <path d="M570 270 L590 270" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 281 C475 282.6569 473.6569 284 472 284 C470.3431 284 469 282.6569 469 281 C469 279.3431 470.3431 278 472 278 C473.6569 278 475 279.3431 475 281" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="281" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="281" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="284" font-size="9" fill="#222222">Survival</text>
 <path d="M570 284 L590 284" fill="none" stroke="#777777" stroke-width="0.7"/>
 <path d="M405 297 L454 297 C457.3168 297 460 299.6832 460 303 L460 379 C460 382.3168 457.3168 385 454 385 L405 385 C401.6832 385 399 382.3168 399 379 L399 303 C399 299.6832 401.6832 297 405 297 Z" fill="none" stroke="#222222" stroke-width="1"/>
@@ -103,16 +117,20 @@
 <path d="M475 307 C475 308.6569 473.6569 310 472 310 C470.3431 310 469 308.6569 469 307 C469 305.3431 470.3431 304 472 304 C473.6569 304 475 305.3431 475 307" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="310" font-size="9" fill="#222222">Saving Throw</text>
 <path d="M570 310 L590 310" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 321 C475 322.6569 473.6569 324 472 324 C470.3431 324 469 322.6569 469 321 C469 319.3431 470.3431 318 472 318 C473.6569 318 475 319.3431 475 321" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="321" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="321" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="324" font-size="9" fill="#222222">Deception</text>
 <path d="M570 324 L590 324" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 335 C475 336.6569 473.6569 338 472 338 C470.3431 338 469 336.6569 469 335 C469 333.3431 470.3431 332 472 332 C473.6569 332 475 333.3431 475 335" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="335" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="335" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="338" font-size="9" fill="#222222">Intimidation</text>
 <path d="M570 338 L590 338" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 349 C475 350.6569 473.6569 352 472 352 C470.3431 352 469 350.6569 469 349 C469 347.3431 470.3431 346 472 346 C473.6569 346 475 347.3431 475 349" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="349" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="349" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="352" font-size="9" fill="#222222">Performance</text>
 <path d="M570 352 L590 352" fill="none" stroke="#777777" stroke-width="0.7"/>
-<path d="M475 363 C475 364.6569 473.6569 366 472 366 C470.3431 366 469 364.6569 469 363 C469 361.3431 470.3431 360 472 360 C473.6569 360 475 361.3431 475 363" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-ring" cx="472" cy="363" r="6.2" fill="none" stroke="#444444" stroke-width="0.7"/>
+<circle class="sk-dot" cx="472" cy="363" r="3.4" fill="none" stroke="#444444" stroke-width="0.7"/>
 <text x="480" y="366" font-size="9" fill="#222222">Persuasion</text>
 <path d="M570 366 L590 366" fill="none" stroke="#777777" stroke-width="0.7"/>
 <path d="M14 323 L129 323 C131.2112 323 133 324.7888 133 327 L133 381 C133 383.2112 131.2112 385 129 385 L14 385 C11.7888 385 10 383.2112 10 381 L10 327 C10 324.7888 11.7888 323 14 323 Z" fill="none" stroke="#222222" stroke-width="1"/>
@@ -218,3 +236,4 @@
 <text x="453.99" y="628" font-size="9" fill="#222222">CLASS FEATURES</text>
 <text x="10" y="774" font-size="8" fill="#222222">PLAYER: __________________________</text>
 <text x="581.1016" y="774" font-size="8" fill="#222222">01</text>
+<g class="sk-legend"><circle cx="18" cy="156" r="4.6" fill="none" stroke="#444444" stroke-width="0.6"/><circle cx="18" cy="156" r="2.5" fill="none" stroke="#444444" stroke-width="0.6"/><text x="26" y="158.2" font-size="6.5" fill="#555555">Not proficient</text><circle cx="18" cy="168" r="4.6" fill="none" stroke="#444444" stroke-width="0.6"/><circle cx="18" cy="168" r="2.5" fill="#222222" stroke="#444444" stroke-width="0.6"/><text x="26" y="170.2" font-size="6.5" fill="#555555">Proficient</text><circle cx="18" cy="180" r="4.6" fill="#222222" stroke="#444444" stroke-width="0.6"/><circle cx="18" cy="180" r="2.5" fill="#222222" stroke="#444444" stroke-width="0.6"/><text x="26" y="182.2" font-size="6.5" fill="#555555">Expertise</text></g>
