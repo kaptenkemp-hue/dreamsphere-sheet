@@ -29,6 +29,9 @@
   function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function addTag(list, t) { if (t && list.indexOf(t) === -1) list.push(t); }
 
+  var ABBR = { Artificer: "Art", Barbarian: "Bbn", Bard: "Brd", Cleric: "Clr", Druid: "Drd", Fighter: "Ftr", Monk: "Mnk", Paladin: "Pal",
+    Ranger: "Rgr", Rogue: "Rog", Sorcerer: "Sor", Warlock: "Wlk", Wizard: "Wiz" };
+
   function trackerRow(it, level) {
     var cap = it.capacity, row = { label: it.label, rest: it.rest || "", die: it.die ? scaleAt(it.die, level) : null };
     if (cap === "level") { row.type = "circles"; row.count = Math.min(20, level); return row; }
@@ -54,8 +57,13 @@
         var it = u.item, lvl = col.level, cat = norm(it.category || it.label || "");
         if (it.kind === "style") {
           var picks = scaleAt(it.picks, lvl) || 0;
-          if (!style) { style = { type: "style", key: "style", title: "FIGHTING STYLE", picks: 0, opts: [] }; order.push(style); }
+          if (!style) { style = { type: "style", key: "style", title: "FIGHTING STYLE", picks: 0, srcs: [], elig: {}, opts: [] }; order.push(style); }
           style.picks += picks; style.opts = style.opts.concat(it.options);
+          var sr = null;
+          style.srcs.forEach(function (x) { if (x.cls === u.cls) sr = x; });
+          if (!sr) { sr = { cls: u.cls, abbr: ABBR[u.cls] || u.cls.slice(0, 3), picks: 0 }; style.srcs.push(sr); }
+          sr.picks += picks;
+          pickOptions(it.options).forEach(function (n) { (style.elig[n] = style.elig[n] || []); if (style.elig[n].indexOf(sr.abbr) === -1) style.elig[n].push(sr.abbr); });
         } else if (it.kind === "checklist") {
           var o = pickOptions(it.options);
           if (!o.length) return;
@@ -66,8 +74,8 @@
           var n = scaleAt(it.count, lvl) || 0;
           if (n <= 0) return;
           var lk = "lines:" + cat, l = lines[lk];
-          if (!l) { l = lines[lk] = { type: "lines", key: lk, title: it.category || it.label, tags: [], count: 0 }; order.push(l); }
-          l.count += n; addTag(l.tags, u.tag);
+          if (!l) { l = lines[lk] = { type: "lines", key: lk, title: it.category || it.label, tags: [], count: 0, parts: [] }; order.push(l); }
+          l.count += n; addTag(l.tags, u.tag); l.parts.push({ src: norm(u.tag), n: n });
         } else if (it.kind === "value") {
           var v = scaleAt(it.values, lvl);
           if (v !== null && v !== "") values.push({ key: "val:" + norm(it.label) + ":" + norm(u.tag), label: it.label, value: String(v), tag: u.tag });
@@ -81,12 +89,21 @@
     order.forEach(function (g) {
       if (g.type === "style") {
         g.options = pickOptions(g.opts); delete g.opts;
+        // eligibility is shown only when classes with different lists share the group
+        g.multi = g.srcs.length > 1;
+        g.suffix = {};
+        if (g.multi) g.options.forEach(function (n) { g.suffix[n] = g.elig[n].join(" "); });
+        g.tag = g.multi ? "choose " + g.picks + " (" + g.srcs.map(function (x) { return x.abbr + " " + x.picks; }).join(", ") + ")" : "choose " + g.picks;
         if (g.options.length && g.picks > 0) groups.push(g);
       } else if (g.type === "checklist") {
         var seen = {}; g.options = g.opts.map(function (x) { return x.n; }).filter(function (n) { return seen[n] ? false : (seen[n] = true); });
         delete g.opts; g.tag = g.tags.join(" + "); groups.push(g);
       } else {
-        g.tag = g.tags.join(" + "); groups.push(g);
+        g.tag = g.tags.join(" + ");
+        // each write-in line belongs to the class/subclass that granted it, so its text stays with that class
+        g.lineKeys = [];
+        g.parts.forEach(function (pt) { for (var j = 0; j < pt.n; j++) g.lineKeys.push(g.key + ":" + pt.src + ":" + j); });
+        groups.push(g);
       }
     });
     if (trackers.length) {

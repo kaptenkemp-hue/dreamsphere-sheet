@@ -177,7 +177,7 @@
   function fillDemo() {
     DS.specs.build(state).forEach(function (g) {
       var i;
-      if (g.type === "lines") for (i = 0; i < Math.ceil(g.count * 0.6); i++) DS.entries.set(g.key + ":" + i, SAMPLES[i % SAMPLES.length]);
+      if (g.type === "lines") for (i = 0; i < Math.ceil(g.count * 0.6); i++) DS.entries.set(g.lineKeys[i], SAMPLES[i % SAMPLES.length]);
       else if (g.type === "style" || g.type === "checklist") DS.entries.set(g.key + ":" + g.options[0], "1");
       else if (g.type === "trackers") g.rows.forEach(function (r) { if (r.type === "circles") for (i = 0; i < Math.min(2, r.count); i++) DS.entries.set(r.key + ":" + i, "1"); else if (r.type === "field") DS.entries.set(r.key + ":field", String(Math.round(r.total * 0.6))); });
     });
@@ -190,6 +190,7 @@
     svg = DS.sheet.build(document.getElementById("sheet"));
     svg2 = DS.sheet2.build(document.getElementById("sheet2"));
     initTabs();
+    if (/[?&]page=all(&|$)/.test(location.search)) document.documentElement.setAttribute("data-print", "all");   // same state the "All pages" button sets before printing
     if (sm && sm[1] === "all") {
       document.getElementById("sheet").classList.remove("page-hidden");
       document.getElementById("sheet2").classList.remove("page-hidden");

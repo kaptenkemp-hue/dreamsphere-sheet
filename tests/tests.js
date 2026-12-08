@@ -244,7 +244,7 @@
   /* ---- 7. Page 2: class specializations ---- */
   function p2svg() { return DS.app.getSvg2(); }
   function setP2(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2], c[3]); }); return DS.sheet2.render(p2svg(), app.state); }
-  var BOX = null;
+  var BOX = null, LV = {};
   function validateP2(tag, info, problems) {
     var svg2 = p2svg(), B = DS.sheet2.BOX, dyn = svg2.querySelector("#dyn2");
     if (info.overflow) problems.push(tag + " overflow flag");
@@ -261,6 +261,16 @@
     for (var i = 0; i < rects.length; i++) for (var j = i + 1; j < rects.length; j++) {
       var a = rects[i], c = rects[j];
       if (a.x < c.x + c.w - 0.2 && c.x < a.x + a.w - 0.2 && a.y < c.y + c.h - 0.2 && c.y < a.y + a.h - 0.2) problems.push(tag + " overlap " + a.t + " / " + c.t);
+    }
+    // legibility floors when printed at actual size (page = 612 x 792 pt, so these are real point sizes)
+    if (info.metrics) {
+      var mm = info.metrics;
+      if (mm.body < 5.59 || mm.tag < 5.09 || mm.linePitch < 8.99 || mm.lineMin < 53.99) problems.push(tag + " below legibility floor " + JSON.stringify(mm));
+      info.placed.forEach(function (pl) {
+        var g = info.groups[pl.gi];
+        if (g.type === "lines" && pl.sz.cellW < mm.lineMin - 0.01) problems.push(tag + " write-in line narrower than " + mm.lineMin + "pt: " + g.title + " " + pl.sz.cellW.toFixed(1));
+      });
+      LV[info.level] = (LV[info.level] || 0) + 1;
     }
     var ec = 0, el = 0;
     info.groups.forEach(function (g) { var m = DS.specs.expectedMarks(g); ec += m.circles; el += m.lines; });
@@ -364,6 +374,7 @@
     }
     check("Page 2 three-class stress (" + n3 + " level-20 triples + " + nr + " random builds): no overflow/overlap/missing marks", p3.length === 0, p3.length + ": " + p3.slice(0, 4).join("; "));
     results.push({ name: "STAT p2 three-class minScale=" + min3.toFixed(2) + " (" + min3c.slice(0, 120) + ")", ok: true });
+    results.push({ name: "STAT p2 comfort levels used (0=most generous .. " + (DS.sheet2.LEVELS.length - 1) + "=tightest): " + JSON.stringify(LV), ok: true });
     // static art untouched by all of the above
     check("Page 2 static sections never changed", svg2.querySelector("#art2").innerHTML === art0);
     clearAll(); app.update();
@@ -436,20 +447,20 @@
     // typed lines survive level-ups
     app.state.cols[0] = { cls: "Warlock", level: 5, sub: "The Fiend", optional: [] }; app.state.cols[1] = { cls: "", level: 0, sub: "", optional: [] }; app.state.cols[2] = { cls: "", level: 0, sub: "", optional: [] };
     app.update();
-    DS.entries.set("lines:eldritch-invocations:0", "Agonizing Blast"); DS.entries.set("lines:eldritch-invocations:2", "Devil's Sight");
+    DS.entries.set("lines:eldritch-invocations:warlock:0", "Agonizing Blast"); DS.entries.set("lines:eldritch-invocations:warlock:2", "Devil's Sight");
     DS.entries.set("check:pact-boon:Chain", "1");
     app.update();
-    check("typed entries render", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:2") === "Devil's Sight");
+    check("typed entries render", p2text("lines:eldritch-invocations:warlock:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:warlock:2") === "Devil's Sight");
     app.onLevel(0, "9");
-    check("entries preserved on level-up (now 5 lines)", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:2") === "Devil's Sight" && p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 5);
+    check("entries preserved on level-up (now 5 lines)", p2text("lines:eldritch-invocations:warlock:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:warlock:2") === "Devil's Sight" && p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 5);
     check("pact boon tick preserved on level-up", p2tick("check:pact-boon:Chain") === true);
     app.onSub(0, "The Archfey");
-    check("entries preserved when the subclass changes (still applicable)", p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2tick("check:pact-boon:Chain") === true);
-    DS.entries.set("lines:eldritch-invocations:4", "Eldritch Smite");
+    check("entries preserved when the subclass changes (still applicable)", p2text("lines:eldritch-invocations:warlock:0") === "Agonizing Blast" && p2tick("check:pact-boon:Chain") === true);
+    DS.entries.set("lines:eldritch-invocations:warlock:4", "Eldritch Smite");
     app.onLevel(0, "2");
-    check("level-down hides surplus lines, keeps the rest", p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 2 && p2text("lines:eldritch-invocations:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:4") === null);
+    check("level-down hides surplus lines, keeps the rest", p2svg().querySelectorAll('.sp-val[data-key^="lines:eldritch-invocations:"]').length === 2 && p2text("lines:eldritch-invocations:warlock:0") === "Agonizing Blast" && p2text("lines:eldritch-invocations:warlock:4") === null);
     app.onLevel(0, "9");
-    check("level back up restores previously typed lines", p2text("lines:eldritch-invocations:4") === "Eldritch Smite");
+    check("level back up restores previously typed lines", p2text("lines:eldritch-invocations:warlock:4") === "Eldritch Smite");
     // ticks survive adding another class and a style group merge
     app.onClass(1, "Fighter"); app.onLevel(1, "3");
     DS.entries.set("style:Archery", "1"); app.update();
@@ -484,11 +495,84 @@
     clearAll(); app.update();
   }
 
+  /* ---- 9. eligibility, per-class entry ownership, Expertise vs Page 1 ---- */
+  function testEligibility() {
+    var info = setP2([["Fighter", 4, ""], ["Paladin", 4, ""]]);
+    var st = info.groups.filter(function (g) { return g.type === "style"; })[0];
+    check("merged style group keeps eligibility: Archery is Fighter-only", st.suffix["Archery"] === "Ftr", String(st.suffix["Archery"]));
+    check("merged style group keeps eligibility: Blessed Warrior is Paladin-only", st.suffix["Blessed Warrior"] === "Pal", String(st.suffix["Blessed Warrior"]));
+    check("merged style group keeps eligibility: shared options list both", st.suffix["Defense"] === "Ftr Pal" && st.suffix["Protection"] === "Ftr Pal", st.suffix["Defense"]);
+    check("merged style header shows picks per class", st.tag === "choose 2 (Ftr 1, Pal 1)", st.tag);
+    var shown = Array.prototype.map.call(p2svg().querySelectorAll("#dyn2 text"), function (t) { return t.textContent; }).join("|");
+    check("eligibility labels are drawn on the sheet", shown.indexOf("Ftr Pal") !== -1 && shown.indexOf("Pal") !== -1);
+    info = setP2([["Bard", 3, "College of Swords"], ["Ranger", 2, ""]]);
+    st = info.groups.filter(function (g) { return g.type === "style"; })[0];
+    check("College of Swords list stays limited: Dueling Brd+Rgr, Archery Rgr only, no Great Weapon Fighting", st.suffix["Dueling"] === "Brd Rgr" && st.suffix["Archery"] === "Rgr" && st.options.indexOf("Great Weapon Fighting") === -1, JSON.stringify(st.suffix));
+    info = setP2([["Fighter", 10, "Champion"]]);
+    st = info.groups.filter(function (g) { return g.type === "style"; })[0];
+    check("single-source style group shows no eligibility clutter", !st.multi && Object.keys(st.suffix).length === 0 && st.tag === "choose 2");
+  }
+
+  function testOwnership() {
+    DS.entries.setPersist(false); DS.entries.clear();
+    app.state.cols[0] = { cls: "Bard", level: 10, sub: "College of Lore", optional: [] };
+    app.state.cols[1] = { cls: "Rogue", level: 7, sub: "Thief", optional: [] };
+    app.state.cols[2] = { cls: "Warlock", level: 5, sub: "The Fiend", optional: [] };
+    app.update();
+    var keys = Array.prototype.map.call(p2svg().querySelectorAll('.sp-val[data-key^="lines:expertise:"]'), function (e) { return e.getAttribute("data-key"); });
+    check("Expertise lines are keyed by the class that granted them", keys.length === 8 && keys.filter(function (k) { return /:bard:/.test(k); }).length === 4 && keys.filter(function (k) { return /:rogue:/.test(k); }).length === 4, keys.join(","));
+    DS.entries.set("lines:expertise:bard:0", "Persuasion"); DS.entries.set("lines:expertise:rogue:0", "Stealth");
+    DS.entries.set("lines:eldritch-invocations:warlock:0", "Agonizing Blast".slice(0, 6) + "");
+    DS.entries.set("trk:sorcery-points:sorcerer:0", "1");
+    DS.entries.set("check:pact-boon:Chain", "1");
+    app.update();
+    app.onClass(0, "");                                  // remove the Bard
+    check("removing Bard leaves the Rogue's typed Expertise exactly in place", p2text("lines:expertise:rogue:0") === "Stealth" && p2svg().querySelectorAll('.sp-val[data-key^="lines:expertise:"]').length === 4);
+    check("removing Bard leaves the Warlock's entries untouched", p2text("lines:eldritch-invocations:warlock:0") === "Agonizi".slice(0, 6) + "" || DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz");
+    check("removing Bard leaves the Pact Boon tick untouched", p2tick("check:pact-boon:Chain") === true);
+    app.onClass(0, "Bard"); app.onLevel(0, "10");
+    check("re-adding Bard restores its own entry", p2text("lines:expertise:bard:0") === "Persuasion" && p2text("lines:expertise:rogue:0") === "Stealth");
+    app.onClass(1, "Fighter"); app.onLevel(1, "3");      // swap Rogue -> Fighter
+    check("changing Rogue to Fighter does not touch Bard's or Warlock's entries", p2text("lines:expertise:bard:0") === "Persuasion" && DS.entries.get("lines:eldritch-invocations:warlock:0") === "Agoniz");
+    app.onClass(1, "Rogue"); app.onLevel(1, "7");
+    check("switching back restores the Rogue's entry", p2text("lines:expertise:rogue:0") === "Stealth");
+    app.onLevel(2, "9");
+    check("levelling the Warlock leaves Bard/Rogue entries alone", p2text("lines:expertise:bard:0") === "Persuasion" && p2text("lines:expertise:rogue:0") === "Stealth");
+    clearAll(); DS.entries.clear(); app.update();
+  }
+
+  function testExpertiseNoDup() {
+    var cases = [["Bard", 10, "College of Lore"], ["Rogue", 6, "Thief"]], bad = [];
+    cases.forEach(function (c) {
+      var p1 = rules.page1Features(c[0], c[1], c[2], []).map(function (f) { return f.text; });
+      var exp = p1.filter(function (t) { return /^Expertise/.test(t); });
+      if (exp.length !== 1 || exp[0] !== "Expertise") bad.push(c[0] + " page1 " + exp.join("/"));
+    });
+    check("Page 1 names Expertise only; Page 2 holds the chosen skills (no duplicated counts)", bad.length === 0, bad.join("; "));
+    var info = setP2([["Rogue", 6, "Thief"]]);
+    var g = info.groups.filter(function (x) { return /expertise/i.test(x.title); })[0];
+    check("Page 2 Expertise = 4 write-in lines for a level-6 Rogue", g && g.count === 4);
+    // Page 2 never restates a Page 1 feature as text beyond scaling values the owner asked for
+    var restated = [];
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn);
+      [null].concat(c.subclasses).forEach(function (sc) {
+        var l = 20, col = { cls: cn, level: l, sub: sc ? sc.name : "", optional: [] }, m = rules.columnModel(col);
+        var p1names = m.features.map(function (f) { return f.name.toLowerCase(); });
+        m.specializations.forEach(function (u) {
+          if (u.item.kind === "lines" && p1names.indexOf(String(u.item.label).toLowerCase()) !== -1 && !/\(/.test("")) { /* a write-in list for a named Page 1 feature is the point of the list */ }
+          if (u.item.kind === "value" && /second wind|action surge|indomitable/i.test(u.item.label)) restated.push(cn + ":" + u.item.label);
+        });
+      });
+    });
+    check("no ordinary-feature values on Page 2", restated.length === 0, restated.join(","));
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

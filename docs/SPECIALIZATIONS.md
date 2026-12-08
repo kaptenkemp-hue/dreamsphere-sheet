@@ -18,7 +18,14 @@ The CLASS SPECIALIZATIONS box is the only dynamic part of Page 2. The rest of Pa
 - Not shown: ordinary features and their trackers (Second Wind, Action Surge, ...), rules text, spell slots (all on Page 1 or out of scope).
 
 ## Layout
-Fixed outer rectangle (x 24..588, y 610..754). Inside, a flexible 3-column grid: groups take 1, 2 or 3 columns by content need (several orderings are tried and the most compact is used), write-in lines and options flow into sub-columns, trackers flow like text. If space is tight everything scales down uniformly (down to 0.76 in the worst tested builds); nothing is removed or truncated. Tests render all 2,466 single-class cases plus 286 level-20 class triples and 600 random three-class builds and assert: no content outside the box, no overlapping groups, and every fillable mark present.
+Fixed outer rectangle (x 24..588, y 610..754 pt). Inside, a flexible 3-column grid: groups take 1, 2 or 3 columns by content need (many orderings are tried and the most compact wins); write-in lines, options and trackers flow into sub-columns; short checklists and write-in lists switch to an "inline" form (title in a left gutter, no header row) when that saves height. Nothing is removed or truncated.
+
+**Legibility policy (printed at actual size).** Six comfort levels are tried in order, most generous first: write-in rows 12 pt tall and 70 pt wide with 6.4 pt text, down to a hard floor of 9 pt rows, 54 pt wide, body text 5.6 pt and tags 5.1 pt. Nothing is ever drawn below that floor. In the tests, 98.5% of ~3,150 builds (every class/subclass/level, all 286 level-20 class triples, 600 random three-class builds) fit at the most generous level, and every one fits at or above the floor with no overflow, overlap or missing mark.
+
+## Shared categories keep their distinctions
+- A merged Fighting Style group labels every option with the classes that may take it (`Ftr`, `Pal`, `Rgr`, `Brd`...) and the header shows picks per class (`choose 2 (Ftr 1, Pal 1)`). Archery is Fighter/Ranger, Blessed Warrior is Paladin-only, College of Swords offers only Dueling and Two-Weapon Fighting. Eligibility is shown, not enforced.
+- Write-in lines are stored per granting class (`lines:expertise:bard:0`, `lines:expertise:rogue:0`), so removing, swapping or levelling one class never moves or deletes another class's typed entries.
+- Page 1 lists "Expertise" by name only; Page 2 holds the chosen skills. Page 1 also no longer lists a feature twice when the same printed name recurs at higher levels (Rogue Expertise at 1 and 6, Monk Extra Elemental Discipline at 6/11/17).
 
 ## Data notes and judgement calls
 - Authored per class from complete 5e.tools data (class tables, optional-feature lists) and checked by lint (`tools/lint_specs.py`); official 2014 sources only.
@@ -26,4 +33,4 @@ Fixed outer rectangle (x 24..588, y 610..754). Inside, a flexible 3-column grid:
 - Armorer trackers (Defensive Field, Guardian Pull) are listed regardless of the current armor model; Wizard War Magic Power Surge fits loosely; Rogue Phantom's "Soul Trinkets" is the Tokens of the Departed pool.
 - Sorcerer dragon ancestry damage types come from the PHB table as known to the author, not parsed from the data files.
 - Tasha's optional Ranger/Monk features are not offered as specializations (they replace features and add no permanent picks).
-- Worst case readability: only in extreme three-class level-20 builds does text scale to about 76%, which puts the smallest tags near 4 pt. Typical builds are at 100%.
+- Worst crowded builds use the tightest comfort level (5.6 pt text, 9 pt handwriting rows); see the legibility policy above.

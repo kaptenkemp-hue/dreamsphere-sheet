@@ -4,10 +4,16 @@
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var BOX = { x: 31, y: 616, w: 550, h: 132, cols: 3, gap: 10 };   // interior of the CLASS SPECIALIZATIONS box
+  var BOX = { x: 29, y: 614.5, w: 554, h: 136, cols: 3, gap: 10 };   // interior of the CLASS SPECIALIZATIONS box
   BOX.colW = (BOX.w - (BOX.cols - 1) * BOX.gap) / BOX.cols;
   var GAPV = 3;
-  var S_MAX = 1.0, S_MIN = 0.72, S_STEP = 0.02;
+  /* Legibility policy, tried in order (most comfortable first). Nothing below the last level is ever used: body text >= 5.6 pt,
+   tags >= 5.1 pt, write-in rows >= 9 pt tall and >= 54 pt wide. Units are points (the page is 612 x 792 pt). */
+  var LEVELS = [
+    { s: 1.00, lp: 12.0, lw: 70 }, { s: 1.00, lp: 11.0, lw: 66 }, { s: 1.00, lp: 10.0, lw: 62 }, { s: 0.96, lp: 9.6, lw: 58 },
+    { s: 0.92, lp: 9.2, lw: 56 }, { s: 0.88, lp: 9.0, lw: 54 },
+  ];
+  var S_MIN = LEVELS[LEVELS.length - 1].s;
 
   var measureEl = null, cache = {};
   function el(name, attrs, text) {
@@ -32,16 +38,17 @@
   function tw(text, size, bold) { return w10(text, bold) * size / 10; }
 
   /* ---- sizes at scale s ---- */
-  function M(s) {
+  function M(lv) {
+    var s = lv.s;
     return {
-      s: s, title: 6.6 * s, tag: 5.4 * s, body: 6.4 * s, head: 8.6 * s,
-      optPitch: 8 * s, optR: 2.3 * s, linePitch: Math.max(8.4, 10.2 * s), lineMin: s >= 0.92 ? 66 : (s >= 0.82 ? 58 : 52),
+      s: s, title: 6.6 * s, tag: 5.8 * s, body: 6.4 * s, head: 8.6 * s,
+      optPitch: 8 * s, optR: 2.3 * s, linePitch: lv.lp, lineMin: lv.lw,
       trkPitch: 8.6 * s, trkR: 2.4 * s, trkStep: 6.6 * s, valPitch: 8 * s, gapV: GAPV * s,
     };
   }
   function titleText(g) { return g.title.toUpperCase(); }
   function tagText(g) {
-    if (g.type === "style") return "choose " + g.picks;
+    if (g.type === "style") return g.tag;
     if (g.type === "checklist") return g.picks > 1 ? g.tag + " · choose " + g.picks : g.tag;
     return g.tag || "";
   }
@@ -61,22 +68,44 @@
     return w;
   }
 
+  /* width of the left gutter that carries an inline group's title (and, when it spans 2+ rows, its source tag under it) */
+  function inlineGutter(g, m, n) {
+    var gw = tw(titleText(g), m.title, true) + 5;
+    if (g.tag && n > 3 && g.type !== "style") gw = Math.max(gw, tw(g.tag, m.tag) + 5);
+    return gw;
+  }
+
   /* Layout of one group at width w: returns {h, k, rows, cellW} */
   function sizeGroup(g, m, w) {
     var hh = headHeight(g, m, w), k, rows, i;
     if (g.type === "style" || g.type === "checklist") {
       var cw = 0;
-      g.options.forEach(function (o) { cw = Math.max(cw, tw(o, m.body)); });
+      g.options.forEach(function (o) { cw = Math.max(cw, tw(o, m.body) + (g.suffix && g.suffix[o] ? tw(g.suffix[o], m.tag) + 3 : 0)); });
       cw += m.optR * 2 + 7;
       k = Math.max(1, Math.min(g.options.length, Math.floor((w + 4) / (cw + 4))));
       if (cw > w) return { h: Infinity };
       rows = Math.ceil(g.options.length / k);
-      return { h: hh + rows * m.optPitch + 1, k: k, rows: rows, cellW: (w - 0) / k };
+      var stdC = { h: hh + rows * m.optPitch + 1, k: k, rows: rows, cellW: (w - 0) / k };
+      if (g.type === "checklist") {   // inline variant: the title sits in a left gutter, no header row
+        var gw = inlineGutter(g, m, g.options.length), wc = w - gw, k2 = Math.floor((wc + 4) / (cw + 4));
+        if (k2 >= 1) {
+          var rows2 = Math.ceil(g.options.length / Math.min(k2, g.options.length)), kk = Math.min(k2, g.options.length);
+          var inC = { h: rows2 * m.optPitch + 1, k: kk, rows: rows2, cellW: wc / kk, inline: true, gw: gw };
+          if (inC.h <= stdC.h - 2) return inC;
+        }
+      }
+      return stdC;
     }
     if (g.type === "lines") {
       k = Math.max(1, Math.min(g.count, Math.floor((w + 8) / (m.lineMin + 8))));
       rows = Math.ceil(g.count / k);
-      return { h: hh + rows * m.linePitch + 1, k: k, rows: rows, cellW: (w - (k - 1) * 8) / k };
+      var stdL = { h: hh + rows * m.linePitch + 1, k: k, rows: rows, cellW: (w - (k - 1) * 8) / k };
+      var gwL = inlineGutter(g, m, g.count), wcL = w - gwL, kL = Math.min(g.count, Math.floor((wcL + 8) / (m.lineMin + 8)));
+      if (kL >= 1) {
+        var rowsL = Math.ceil(g.count / kL), inL = { h: rowsL * m.linePitch + 1, k: kL, rows: rowsL, cellW: (wcL - (kL - 1) * 8) / kL, inline: true, gw: gwL };
+        if (inL.h <= stdL.h - 2) return inL;
+      }
+      return stdL;
     }
     if (g.type === "trackers" || g.type === "values") {
       var widths = g.rows.map(function (r) { return g.type === "trackers" ? trackerRowWidth(r, m) : tw(r.label, m.body) + 6 + tw(r.value, m.body, true); });
@@ -110,6 +139,13 @@
       idx.slice().sort(function (a, b) { return finite(b, 2) * 2 - finite(a, 2) * 2 || a - b; }),
       idx.slice().sort(function (a, b) { return a - b; }),
     ];
+    var seed = 7;
+    function rnd(n) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; }
+    for (var sh = 0; sh < 40 && idx.length > 2; sh++) {
+      var ord = idx.slice();
+      for (var q = ord.length - 1; q > 0; q--) { var z = rnd(q + 1), tmp = ord[q]; ord[q] = ord[z]; ord[z] = tmp; }
+      orders.push(ord);
+    }
     var bestPlaced = null, bestBottom = Infinity;
     for (var o = 0; o < orders.length; o++) {
       var res = packOrder(sizes, orders[o], m);
@@ -203,10 +239,36 @@
   }
 
   /* ---- drawing ---- */
+  /* inline group: title in a left gutter on the first row, content to its right, no header rule */
+  function drawInline(grp, g, x, y, w, sz, m) {
+    var cx0 = x + sz.gw, i;
+    var rowPitch = g.type === "lines" ? m.linePitch : m.optPitch;
+    var base = g.type === "lines" ? y + m.linePitch - 1.6 : y + m.optPitch * 0.55 + m.body * 0.35;
+    grp.appendChild(el("text", { x: x, y: base, "font-size": m.title, "font-weight": "bold", fill: "#1b1b1b" }, titleText(g)));
+    if (g.tag && sz.rows >= 2 && (g.type === "lines" ? g.count : g.options.length) > 3)
+      grp.appendChild(el("text", { x: x, y: base + rowPitch * 0.95, "font-size": m.tag, fill: "#666" }, g.tag));
+    if (g.type === "checklist") {
+      g.options.forEach(function (o, idx) {
+        var r = Math.floor(idx / sz.k), c = idx % sz.k;
+        var cx = cx0 + c * sz.cellW + m.optR + 0.6, cy = y + r * m.optPitch + m.optPitch * 0.55;
+        tickCircle(grp, cx, cy, m.optR, g.key + ":" + o, g.title + ": " + o);
+        grp.appendChild(el("text", { x: cx + m.optR + 2.4, y: cy + m.body * 0.35, "font-size": m.body, fill: "#111", "class": "sp-text", "pointer-events": "none" }, o));
+      });
+    } else {
+      for (i = 0; i < g.count; i++) {
+        var r2 = Math.floor(i / sz.k), c2 = i % sz.k;
+        var lx = cx0 + c2 * (sz.cellW + 8), ly = y + (r2 + 1) * m.linePitch - 1.6;
+        writeLine(grp, lx, lx + sz.cellW, ly, m.linePitch, g.lineKeys[i], g.title + " entry " + (i + 1), Math.min(7.4, m.linePitch * 0.72));
+      }
+    }
+  }
+
+
   function drawGroup(parent, g, p, m) {
     var x = BOX.x + p.start * (BOX.colW + BOX.gap), y = BOX.y + p.y, w = spanWidth(p.span), sz = p.sz;
     var grp = el("g", { "class": "sp-group", "data-type": g.type, "data-title": g.title });
     parent.appendChild(grp);
+    if (sz.inline) { drawInline(grp, g, x, y, w, sz, m); return; }
     var tags = tagText(g), title = titleText(g);
     var needTwo = tw(title, m.title, true) + (tags ? tw(tags, m.tag) + 8 : 0) > w;
     grp.appendChild(el("text", { x: x, y: y + m.title, "font-size": m.title, "font-weight": "bold", fill: "#1b1b1b" }, title));
@@ -223,12 +285,13 @@
         var cx = x + c * sz.cellW + m.optR + 0.6, cy = top + r * m.optPitch + m.optPitch * 0.55;
         tickCircle(grp, cx, cy, m.optR, g.key + ":" + o, g.title + ": " + o);
         grp.appendChild(el("text", { x: cx + m.optR + 2.4, y: cy + m.body * 0.35, "font-size": m.body, fill: "#111", "class": "sp-text", "pointer-events": "none" }, o));
+        if (g.suffix && g.suffix[o]) grp.appendChild(el("text", { x: cx + m.optR + 2.4 + tw(o, m.body) + 3, y: cy + m.tag * 0.35, "font-size": m.tag, fill: "#666", "pointer-events": "none" }, g.suffix[o]));
       });
     } else if (g.type === "lines") {
       for (i = 0; i < g.count; i++) {
         var r2 = Math.floor(i / sz.k), c2 = i % sz.k;
         var lx = x + c2 * (sz.cellW + 8), ly = top + (r2 + 1) * m.linePitch - 1.6;
-        writeLine(grp, lx, lx + sz.cellW, ly, m.linePitch, g.key + ":" + i, g.title + " entry " + (i + 1), Math.min(7.4, m.linePitch * 0.72));
+        writeLine(grp, lx, lx + sz.cellW, ly, m.linePitch, g.lineKeys[i], g.title + " entry " + (i + 1), Math.min(7.4, m.linePitch * 0.72));
       }
     } else if (g.type === "trackers") {
       sz.flow.forEach(function (rowIdx, li) {
@@ -273,13 +336,13 @@
     var info = { groups: groups, scale: null, overflow: false, placed: [] };
     if (!groups.length) return info;
     var placed = null, m = null;
-    for (var s = S_MAX; s >= S_MIN - 0.0001; s -= S_STEP) {
-      m = M(s);
+    for (var li = 0; li < LEVELS.length; li++) {
+      m = M(LEVELS[li]);
       placed = pack(groups, m);
-      if (placed) { info.scale = s; break; }
+      if (placed) { info.scale = LEVELS[li].s; info.level = li; break; }
     }
-    if (!placed) {   // never drop content: draw everything at the smallest scale and flag the overflow
-      info.overflow = true; info.scale = S_MIN; m = M(S_MIN);
+    if (!placed) {   // never drop content: draw everything at the tightest level and flag the overflow
+      info.overflow = true; info.scale = S_MIN; info.level = LEVELS.length - 1; m = M(LEVELS[LEVELS.length - 1]);
       placed = [];
       var y = 0;
       groups.forEach(function (g, gi) {
@@ -287,6 +350,7 @@
         placed.push({ gi: gi, span: 3, start: 0, y: y, sz: sz }); y += sz.h + m.gapV;
       });
     }
+    info.metrics = { body: m.body, tag: m.tag, linePitch: m.linePitch, lineMin: m.lineMin };
     placed.forEach(function (p) { drawGroup(dyn, groups[p.gi], p, m); });
     info.placed = placed;
     return info;
@@ -307,5 +371,5 @@
   }
 
   window.DS = window.DS || {};
-  window.DS.sheet2 = { build: build, render: render, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
+  window.DS.sheet2 = { build: build, render: render, LEVELS: LEVELS, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
 })();

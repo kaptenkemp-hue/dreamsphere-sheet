@@ -87,7 +87,9 @@
     items.sort(function (a, b) {
       return a.level - b.level || rank[a.origin] - rank[b.origin] || a.order - b.order;
     });
-    return items;
+    // a feature that recurs under the same printed name (e.g. Rogue Expertise at 1 and 6) is listed once
+    var seen = {};
+    return items.filter(function (it) { return seen[it.text] ? false : (seen[it.text] = true); });
   }
 
   /* Page 2 specializations unlocked for one column: [{item, tag}]. Same gating as page1Features: the class's own
@@ -96,10 +98,10 @@
   function specializations(className, level, subName) {
     var c = getClass(className), out = [];
     if (!c || !level) return out;
-    (c.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: className }); });
+    (c.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: className, cls: className }); });
     var sub = subName ? getSubclass(className, subName) : null;
     if (sub && sub.grantLevel <= level) {
-      (sub.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: sub.name }); });
+      (sub.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: sub.name, cls: className }); });
     }
     return out;
   }
