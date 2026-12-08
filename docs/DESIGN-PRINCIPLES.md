@@ -18,3 +18,9 @@ Applied to Page 2 Class Specializations:
 - No skill or Expertise pickers (Page 1 marks), no weapon/armor/tool/language proficiency pickers (Page 2 boxes), no spell or cantrip selection fields (Page 3). Kept on purpose: Kensei Weapons (the choice decides which weapons qualify for subclass abilities, not just proficiency) and the Rogue's manual Tool Expertise line.
 - Class Values never repeats a number Page 1 already prints for the same feature (checked by a test for every class, subclass and level). What remains: Cleric Divine Strike dice, the Moon Druid's resolved Circle Forms CR (from level 6), Swarmkeeper Gathered Swarm damage. Resource trackers and their capacities are all kept.
 - Audit helper: `tools/audit_values.py`.
+
+## Spell-adjacent specializations: what stays on Page 2
+Decision (owner): spell *selections* belong only on Page 3; class-specific *capabilities and choices* stay on Page 2, even when spellcasting is involved.
+- **Divine Magic Affinity** (Divine Soul Sorcerer) stays on Page 2 as a subclass specialization choice (Good, Evil, Law, Chaos, Neutrality). The spell that the affinity grants is a spell selection and belongs on Page 3.
+- **Metamagic** (Sorcerer) stays on Page 2. It is a class-specific capability (which Metamagic options the Sorcerer knows), not a spell selection.
+- Rule of thumb: if the field records *which spell or cantrip a character has*, it is Page 3. If it records *which class option, style, resource or capability* the character has, it is Page 2.
