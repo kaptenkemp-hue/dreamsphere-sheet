@@ -695,11 +695,26 @@
     clearAll(); app.update();
   }
 
+  /* ---- 12. one Print button: every page with content prints automatically ---- */
+  function testAutoPrint() {
+    clearAll(); app.update();
+    check("blank sheet prints Page 1 only", JSON.stringify(app.printablePages()) === "[1]" && document.documentElement.getAttribute("data-print-pages") === "1", document.documentElement.getAttribute("data-print-pages"));
+    app.onClass(0, "Wizard");
+    check("one selected class: Page 1 and Page 2 both print", JSON.stringify(app.printablePages()) === "[1,2]" && document.documentElement.getAttribute("data-print-pages") === "1 2");
+    app.setPage(2);
+    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2");
+    app.setPage(1);
+    app.onClass(0, "");
+    check("clearing the selection returns to Page 1 only", document.documentElement.getAttribute("data-print-pages") === "1");
+    check("there is no separate All pages control", !document.getElementById("print-all"));
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testAutoPrint(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

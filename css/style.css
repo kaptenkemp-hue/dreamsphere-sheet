@@ -81,17 +81,18 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
 /* ---- Printing: exactly one US Letter page containing only the sheet ---- */
 @page { size: 8.5in 11in; margin: 0; }
 @media print {
-  /* Plain show/hide rules only (no off-screen positioning, no clipping of html/body): the page to print is chosen by
-     html[data-print] = 1 | 2 | all, and every sheet is exactly one US Letter page. */
+  /* Plain show/hide rules only (no off-screen positioning, no clipping of html/body). Which pages print is set by
+     html[data-print-pages] (space-separated page numbers, kept in sync with the selection by js/app.js); every sheet is exactly
+     one US Letter page. */
   html, body { width: auto; height: auto; margin: 0; padding: 0; background: #fff !important; overflow: visible; }
   .no-print { display: none !important; }
   main { display: block; padding: 0; margin: 0; max-width: none; }
   .preview { margin: 0; padding: 0; }
   .sheet { display: none !important; }
-  html:not([data-print]) #sheet, html[data-print="1"] #sheet, html[data-print="2"] #sheet2, html[data-print="all"] .sheet {
+  html:not([data-print-pages]) #sheet, html[data-print-pages~="1"] #sheet, html[data-print-pages~="2"] #sheet2 {
     display: block !important; width: 8.5in; height: 10.99in; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0;
     overflow: hidden; break-inside: avoid; page-break-inside: avoid; break-after: auto; page-break-after: auto; position: static; visibility: visible; }
-  html[data-print="all"] #sheet { break-after: page; page-break-after: always; }
+  html[data-print-pages~="1"][data-print-pages~="2"] #sheet { break-after: page; page-break-after: always; }
   .sheet svg { display: block; width: 8.5in; height: 11in; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

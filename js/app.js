@@ -97,6 +97,7 @@
     DS.sheet.render(svg, state);
     if (svg2) DS.sheet2.render(svg2, state);
     saveHash();
+    syncPrint();
   }
 
   function onClass(i, v) {
@@ -157,7 +158,6 @@
       t.setAttribute("aria-selected", i === n ? "true" : "false");
       t.tabIndex = i === n ? 0 : -1;
     });
-    document.documentElement.setAttribute("data-print", String(n));
   }
   function initTabs() {
     [1, 2].forEach(function (i) {
@@ -165,18 +165,17 @@
     });
     setPage(activePage);
   }
-  function printPages(which) {
-    document.documentElement.setAttribute("data-print", which);
-    // Some phone browsers fire afterprint straight after window.print() returns, before the pages are rendered, so the
-    // print selection is restored only on the next user interaction.
-    function restore() {
-      document.documentElement.setAttribute("data-print", String(activePage));
-      ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.removeEventListener(ev, restore, true); });
-    }
-    window.addEventListener("afterprint", function () {
-      ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, restore, true); });
-    }, { once: true });
-    window.print();
+  /* What prints is decided automatically: every page that has content for the current selection, whichever tab is showing.
+   * A page is "filled" when its predicate says so (add a page = add an entry). The blank sheet still prints Page 1. */
+  function anyClass() { return state.cols.some(function (c) { return !!c.cls && c.level > 0; }); }
+  var PAGES = [{ n: 1, filled: anyClass }, { n: 2, filled: anyClass }];
+  var forcedPages = null;   // preview modes (?sheet=...) pin the printed pages
+  function printablePages() {
+    var l = PAGES.filter(function (p) { return p.filled(); }).map(function (p) { return p.n; });
+    return l.length ? l : [1];
+  }
+  function syncPrint() {
+    document.documentElement.setAttribute("data-print-pages", (forcedPages || printablePages()).join(" "));
   }
 
   /* Preview helper (?fill=1): fills sample entries so a rendered/printed preview shows typed text and ticks. */
@@ -197,12 +196,12 @@
     svg = DS.sheet.build(document.getElementById("sheet"));
     svg2 = DS.sheet2.build(document.getElementById("sheet2"));
     initTabs();
-    if (/[?&]page=all(&|$)/.test(location.search)) document.documentElement.setAttribute("data-print", "all");   // same state the "All pages" button sets before printing
+    if (sm) forcedPages = sm[1] === "all" ? [1, 2] : (sm[1] === "2" ? [2] : [1]);
     if (sm && sm[1] === "all") {
       document.getElementById("sheet").classList.remove("page-hidden");
       document.getElementById("sheet2").classList.remove("page-hidden");
-      document.documentElement.setAttribute("data-print", "all");
     }
+    window.addEventListener("beforeprint", syncPrint);
     var grid = document.getElementById("grid");
     [0, 1, 2].forEach(function (i) {
       var row = { cls: mk("Class " + (i + 1)), sub: mk("Subclass " + (i + 1)), level: mk("Level " + (i + 1)) };
@@ -216,8 +215,7 @@
       grid.appendChild(wrap);
     });
     loadHash();
-    document.getElementById("print").addEventListener("click", function () { printPages(String(activePage)); });
-    document.getElementById("print-all").addEventListener("click", function () { printPages("all"); });
+    document.getElementById("print").addEventListener("click", function () { syncPrint(); window.print(); });
     document.getElementById("reset").addEventListener("click", function () {
       DS.entries.clear();
       state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
@@ -225,7 +223,7 @@
     });
     if (/[?&]fill=1(&|$)/.test(location.search)) { DS.entries.setPersist(false); fillDemo(); }
     update();
-    window.DS.app = { setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
+    window.DS.app = { printablePages: printablePages, setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
   }
   function mk(label) {
     var wrap = document.createElement("label");
