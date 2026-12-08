@@ -4,7 +4,7 @@ Usage: python -I print-flow-check.py <index.html URL without hash> """
 import socket, base64, os, json, struct, subprocess, time, urllib.request, sys, zlib, re
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PORT = 9333
-prof = os.path.join(os.environ["TEMP"], "cdp-prof")
+prof = os.path.join(os.environ["TEMP"], "cdp-prof-%d" % os.getpid())   # fresh profile every run (no cached site)
 p = subprocess.Popen([EDGE, "--headless=new", "--disable-gpu", "--remote-debugging-port=%d" % PORT, "--user-data-dir=" + prof, "--window-size=1280,900", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     for _ in range(50):
@@ -74,6 +74,7 @@ try:
                     if row[x] < 200 or row[x + 1] < 200 or row[x + 2] < 200: dark += 1
             res.append(dark / max(tot, 1))
         return res
+    call("Network.enable"); call("Network.setCacheDisabled", {"cacheDisabled": True})
     failures = []
     def scenario(tag, steps, sheets):
         call("Page.navigate", {"url": URL}); time.sleep(2.2)
