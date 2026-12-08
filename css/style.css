@@ -68,7 +68,7 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
 .tabs { display: flex; gap: 6px; justify-content: center; margin: 0 auto 10px; max-width: 820px; }
 .tabs button { flex: 1; min-height: 44px; border: 1.5px solid #cfc9e4; background: #fff; color: var(--muted); font-weight: 600; font-size: 16px; border-radius: 10px; cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
-.page-hidden { position: absolute; left: -10000px; top: 0; width: 820px; max-width: none; visibility: hidden; }
+.page-hidden { display: none; }
 .actions button.ghost { white-space: nowrap; }
 
 /* ?sheet : the sheet alone at exactly Letter size (used for preview images) */
@@ -81,16 +81,17 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
 /* ---- Printing: exactly one US Letter page containing only the sheet ---- */
 @page { size: 8.5in 11in; margin: 0; }
 @media print {
-  .page-hidden { position: static; left: auto; visibility: visible; width: 8.5in; }
-  html[data-print="1"] #sheet2, html[data-print="2"] #sheet { display: none !important; }
-  html[data-print="all"] #sheet { break-after: page; page-break-after: always; }
-  html[data-print="all"], html[data-print="all"] body { height: auto; overflow: visible; }
-  html, body { width: 8.5in; height: 11in; margin: 0; padding: 0; background: #fff !important; overflow: hidden; }
+  /* Plain show/hide rules only (no off-screen positioning, no clipping of html/body): the page to print is chosen by
+     html[data-print] = 1 | 2 | all, and every sheet is exactly one US Letter page. */
+  html, body { width: auto; height: auto; margin: 0; padding: 0; background: #fff !important; overflow: visible; }
   .no-print { display: none !important; }
   main { display: block; padding: 0; margin: 0; max-width: none; }
   .preview { margin: 0; padding: 0; }
-  .sheet { width: 8.5in; height: 11in; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0;
-    page-break-after: avoid; page-break-inside: avoid; break-after: avoid; overflow: hidden; }
-  .sheet svg { width: 8.5in; height: 11in; }
+  .sheet { display: none !important; }
+  html:not([data-print]) #sheet, html[data-print="1"] #sheet, html[data-print="2"] #sheet2, html[data-print="all"] .sheet {
+    display: block !important; width: 8.5in; height: 10.99in; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0;
+    overflow: hidden; break-inside: avoid; page-break-inside: avoid; break-after: auto; page-break-after: auto; position: static; visibility: visible; }
+  html[data-print="all"] #sheet { break-after: page; page-break-after: always; }
+  .sheet svg { display: block; width: 8.5in; height: 11in; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

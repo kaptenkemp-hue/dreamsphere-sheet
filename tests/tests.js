@@ -286,6 +286,7 @@
     return best;
   }
   function testPage2() {
+    app.setPage(2);   // the inactive page is display:none (not measurable/bbox-able), so show Page 2 while testing its geometry
     var svg2 = p2svg(), art0 = svg2.querySelector("#art2").innerHTML;
     check("Page 2 static art present", art0.length > 10000 && /CLASS SPECIALIZATIONS/.test(art0));
     setP2([]);
@@ -377,6 +378,7 @@
     results.push({ name: "STAT p2 comfort levels used (0=most generous .. " + (DS.sheet2.LEVELS.length - 1) + "=tightest): " + JSON.stringify(LV), ok: true });
     // static art untouched by all of the above
     check("Page 2 static sections never changed", svg2.querySelector("#art2").innerHTML === art0);
+    app.setPage(1);
     clearAll(); app.update();
   }
 

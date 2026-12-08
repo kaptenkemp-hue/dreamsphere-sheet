@@ -167,8 +167,15 @@
   }
   function printPages(which) {
     document.documentElement.setAttribute("data-print", which);
-    function restore() { document.documentElement.setAttribute("data-print", String(activePage)); window.removeEventListener("afterprint", restore); }
-    window.addEventListener("afterprint", restore);
+    // Some phone browsers fire afterprint straight after window.print() returns, before the pages are rendered, so the
+    // print selection is restored only on the next user interaction.
+    function restore() {
+      document.documentElement.setAttribute("data-print", String(activePage));
+      ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.removeEventListener(ev, restore, true); });
+    }
+    window.addEventListener("afterprint", function () {
+      ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, restore, true); });
+    }, { once: true });
     window.print();
   }
 

@@ -24,3 +24,6 @@ Decision (owner): spell *selections* belong only on Page 3; class-specific *capa
 - **Divine Magic Affinity** (Divine Soul Sorcerer) stays on Page 2 as a subclass specialization choice (Good, Evil, Law, Chaos, Neutrality). The spell that the affinity grants is a spell selection and belongs on Page 3.
 - **Metamagic** (Sorcerer) stays on Page 2. It is a class-specific capability (which Metamagic options the Sorcerer knows), not a spell selection.
 - Rule of thumb: if the field records *which spell or cantrip a character has*, it is Page 3. If it records *which class option, style, resource or capability* the character has, it is Page 2.
+
+## Printing
+Printing uses plain show/hide rules only (html[data-print] = 1, 2 or all; every sheet is exactly one US Letter page; no off-screen positioning, no clipping of html/body, and the print selection is restored on the next user interaction rather than on afterprint). Text is measured in one shared always-rendered off-screen element so layout does not depend on which tab is showing. 	ools/print-flow-check.py drives the real tab and button flows in headless Edge and checks every printed sheet is present and not blank.

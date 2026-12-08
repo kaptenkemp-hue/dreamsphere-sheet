@@ -13,6 +13,7 @@
   ];
 
   var measureEl = null;
+  var P1_FONT = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
   function el(name, attrs, text) {
     var e = document.createElementNS(NS, name);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -20,6 +21,7 @@
     return e;
   }
   function width(text, size, bold) {
+    measureEl.style.fontFamily = P1_FONT;
     measureEl.setAttribute("font-size", size);
     measureEl.setAttribute("font-weight", bold ? "bold" : "normal");
     measureEl.textContent = text;
@@ -154,8 +156,7 @@
     frame.innerHTML = window.DS_ART;
     frame.appendChild(el("g", { id: "dyn" }));
     svg.appendChild(frame);
-    measureEl = el("text", { x: 0, y: -50, "font-size": 8, visibility: "hidden", id: "measure" }, "x");
-    frame.appendChild(measureEl);
+    measureEl = DS.measureEl();
     container.appendChild(svg);
     return svg;
   }

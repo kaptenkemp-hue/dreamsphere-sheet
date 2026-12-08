@@ -26,6 +26,7 @@
   function w10(text, bold) {
     var key = (bold ? "b|" : "n|") + text;
     if (cache[key] !== undefined) return cache[key];
+    measureEl.style.fontFamily = "";
     measureEl.setAttribute("font-size", 10);
     measureEl.setAttribute("font-weight", bold ? "bold" : "normal");
     measureEl.textContent = text;
@@ -364,8 +365,7 @@
     art.innerHTML = window.DS_ART2;
     svg.appendChild(art);
     svg.appendChild(el("g", { id: "dyn2" }));
-    measureEl = el("text", { x: 0, y: -50, "font-size": 10, visibility: "hidden" }, "x");
-    svg.appendChild(measureEl);
+    measureEl = DS.measureEl();
     container.appendChild(svg);
     return svg;
   }
