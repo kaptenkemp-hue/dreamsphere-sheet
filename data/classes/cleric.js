@@ -149,7 +149,6 @@
       source: "PHB p.61",
       grantLevel: 1,
       specializations: [
-        { kind: "checklist", label: "Acolyte of Nature Skill", level: 1, picks: 1, options: [{ n: "Animal Handling", s: "PHB" }, { n: "Nature", s: "PHB" }, { n: "Survival", s: "PHB" }] },
         { kind: "lines", label: "Druid Cantrip", level: 1, count: 1 },
         { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
       ],

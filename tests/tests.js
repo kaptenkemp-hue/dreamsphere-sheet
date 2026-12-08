@@ -560,10 +560,11 @@
       c.subclasses.forEach(function (sc) { all = all.concat(sc.specializations || []); });
       all.forEach(function (it) {
         var label = String(it.label || "");
-        if (/^expertise$/i.test(label) || /blessings: skills/i.test(label) || (/expertise/i.test(label) && !/tool/i.test(label))) offenders.push(cn + ":" + label);
+        if (/^expertise$/i.test(label) || /skill/i.test(label) || (/expertise/i.test(label) && !/tool/i.test(label))) offenders.push(cn + ":" + label);
+        (it.options || []).forEach(function (o) { if (/^(acrobatics|animal handling|arcana|athletics|deception|history|insight|intimidation|investigation|medicine|nature|perception|performance|persuasion|religion|sleight of hand|stealth|survival)$/i.test(o.n) && it.kind === "checklist" && !/terrain/i.test(label)) offenders.push(cn + ":" + label + " lists skills"); });
       });
     });
-    check("Page 2 has no skill Expertise lists", offenders.length === 0, offenders.join(","));
+    check("Page 2 has no skill proficiency or Expertise pickers (skills belong to the Page 1 marks)", offenders.length === 0, offenders.join(","));
     var info = setP2([["Bard", 10, "College of Lore"], ["Rogue", 6, "Thief"]]);
     check("Bard + Rogue: no Expertise group on Page 2 except the Rogue's manual Tool Expertise line", !info.groups.some(function (g) { return /expertise/i.test(g.title) && g.title !== "Tool Expertise"; }) && info.groups.some(function (g) { return g.title === "Tool Expertise" && g.count === 1; }));
     info = setP2([["Bard", 20, "College of Lore"]]);
