@@ -7,3 +7,14 @@ Consequences already in the product:
 - **Skill proficiency marks are manual.** Each skill has two concentric shapes: inner circle filled = proficient, whole circle filled = expertise, both empty = not proficient (legend on Page 1). The sheet never selects proficiencies, computes modifiers, checks Expertise eligibility or limits choices. Saving-throw bubbles are plain single circles, also manual.
 - **Skill Expertise is not a Page 2 list.** "Expertise" stays on Page 1 as an acquired class feature; the skills are marked with the concentric circles. Page 2 keeps one manual write-in line (Rogue) so tool Expertise, e.g. thieves' tools, can be recorded; the Tool Proficiencies box on Page 2 can also be annotated.
 - Page 2 only lists what a class/subclass choice unlocks (fighting styles, invocations, maneuvers, resource trackers, level-scaling values); the player fills the choices in.
+
+## Page responsibilities
+- **Page 1:** character statistics, skills (manual concentric marks), acquired class features (including those that grant spells, languages, tools or proficiencies), feats, attacks and boons.
+- **Page 2:** character capabilities, proficiencies (weapon, armor, tool, languages: manual boxes), class-specific selections and resource trackers.
+- **Page 3 (not started):** all spells and spellcasting information. Every spell and cantrip selection belongs there, whatever grants it.
+- No unnecessary duplication between pages. Manual fill-ins stay manual. Only class and subclass features and their associated specializations populate automatically.
+
+Applied to Page 2 Class Specializations:
+- No skill or Expertise pickers (Page 1 marks), no weapon/armor/tool/language proficiency pickers (Page 2 boxes), no spell or cantrip selection fields (Page 3). Kept on purpose: Kensei Weapons (the choice decides which weapons qualify for subclass abilities, not just proficiency) and the Rogue's manual Tool Expertise line.
+- Class Values never repeats a number Page 1 already prints for the same feature (checked by a test for every class, subclass and level). What remains: Cleric Divine Strike dice, the Moon Druid's resolved Circle Forms CR (from level 6), Swarmkeeper Gathered Swarm damage. Resource trackers and their capacities are all kept.
+- Audit helper: `tools/audit_values.py`.

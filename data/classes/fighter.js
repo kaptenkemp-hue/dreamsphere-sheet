@@ -46,7 +46,6 @@
       specializations: [
         { kind: "lines", label: "Maneuvers Known", level: 3, count: { 3: 3, 7: 5, 10: 7, 15: 9 } },
         { kind: "tracker", label: "Superiority Dice", level: 3, capacity: { 3: 4, 7: 5, 15: 6 }, die: { 3: "d8", 10: "d10", 18: "d12" }, rest: "SR" },
-        { kind: "lines", label: "Student of War Tool", level: 3, count: 1 },
       ],
       features: [
         { level: 3, name: "Combat Superiority", scale: { 3: "4 d8", 7: "5 d8", 10: "5 d10", 15: "6 d10", 18: "6 d12" }, page1: true, source: "PHB" },

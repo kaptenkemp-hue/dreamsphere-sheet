@@ -27,8 +27,6 @@
   ],
   specializations: [
     { kind: "tracker", label: "Rage Uses", level: 1, capacity: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6, 20: "unlimited" }, rest: "LR" },
-    { kind: "value", label: "Rage Damage", level: 1, values: { 1: "+2", 9: "+3", 16: "+4" } },
-    { kind: "value", label: "Brutal Critical", level: 9, values: { 9: "1 die", 13: "2 dice", 17: "3 dice" } },
   ],
   subclasses: [
     {
@@ -36,7 +34,6 @@
       source: "XGtE p.9",
       grantLevel: 3,
       specializations: [
-        { kind: "value", label: "Spirit Shield", level: 6, values: { 6: "2d6", 10: "3d6", 14: "4d6" } },
       ],
       features: [
         { level: 3, name: "Ancestral Protectors", page1: true, source: "XGtE" },
@@ -83,7 +80,6 @@
       source: "BGG p.11",
       grantLevel: 3,
       specializations: [
-        { kind: "checklist", label: "Giant Power Cantrip", level: 3, picks: 1, options: [{ n: "Druidcraft", s: "BGG" }, { n: "Thaumaturgy", s: "BGG" }] },
       ],
       features: [
         { level: 3, name: "Giant Power", page1: true, source: "BGG" },

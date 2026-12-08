@@ -13,7 +13,7 @@ The CLASS SPECIALIZATIONS box is the only dynamic part of Page 2. The rest of Pa
 - **Fighting Style:** one merged checklist for every column, no duplicate options, number of picks summed (Champion gets a second pick at 10). Options are the real eligible lists (Fighter, Paladin, Ranger, College of Swords) and respect `allowedBooks`.
 - **Option checklists:** permanent picks (Pact Boon, Totem spirits, Dragon Ancestor, Land terrain, Hunter's Prey and the other Hunter choices, ...).
 - **Write-in lines, scaled by level:** Eldritch Invocations, Infusions, Metamagic, Maneuvers, Runes, Elemental Disciplines, Arcane Shot options, Expertise, Favored Enemy / Natural Explorer, Mystic Arcanum, ...
-- **Automatic values:** Sneak Attack, Martial Arts, Rage damage, Brutal Critical, Divine Strike, Song of Rest, Unarmored Movement, Wild Shape / Circle Forms CR, ...
+- **Automatic values (only numbers Page 1 does not already print):** Divine Strike dice, Moon Druid Circle Forms CR from level 6, Swarmkeeper Gathered Swarm damage.
 - **Resource trackers:** capacity plus empty circles (Ki, Sorcery Points, Rage, Superiority Dice, Psionic Energy Dice, Channel Divinity, Wild Shape, Bardic Inspiration, ...) or a "___ / N" field for big pools (Lay on Hands, Arcane Ward). Uses that depend on an ability modifier or proficiency bonus show 5 / 6 circles labelled "CHA mod" / "PB".
 - Not shown: ordinary features and their trackers (Second Wind, Action Surge, ...), rules text, spell slots (all on Page 1 or out of scope).
 
@@ -35,3 +35,6 @@ Fixed outer rectangle (x 24..588, y 610..754 pt). Inside, a flexible 3-column gr
 - Sorcerer dragon ancestry damage types come from the PHB table as known to the author, not parsed from the data files.
 - Tasha's optional Ranger/Monk features are not offered as specializations (they replace features and add no permanent picks).
 - Worst crowded builds use the tightest comfort level (5.6 pt text, 9 pt handwriting rows); see the legibility policy above.
+
+- Removed by owner decision: spell and cantrip selections (Page 3), language and tool proficiency pickers (Page 2 boxes), skill pickers (Page 1 marks), and Class Values rows that repeated Page 1 numbers (Sneak Attack, Martial Arts, Rage Damage, Brutal Critical, Song of Rest, Unarmored Movement, Destroy Undead, Wild Shape CR, Spirit Shield, Halo of Spores). Their Page 1 class features are unchanged.
+- Kept for review at Page 3: Divine Soul Divine Magic Affinity (an alignment choice that also adds a spell) and Metamagic (spell modifications, not spell selection).

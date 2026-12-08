@@ -305,8 +305,8 @@
     info = setP2([["Paladin", 7, ""]]);
     sp = info.groups.filter(function (g) { return g.type === "trackers"; })[0];
     check("Paladin 7: Lay on Hands pool 35", sp && sp.rows.some(function (r) { return r.label === "Lay on Hands" && r.type === "field" && r.total === 35; }));
-    info = setP2([["Rogue", 11, ""]]);
-    check("Rogue 11: Sneak Attack 6d6", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })[0].rows) .indexOf("6d6") !== -1);
+    info = setP2([["Cleric", 14, "Life Domain"]]);
+    check("Life Domain 14: Divine Strike 2d8 shown on Page 2 (Page 1 prints no number for it)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })[0].rows).indexOf("2d8") !== -1);
     // fighting styles merge
     info = setP2([["Fighter", 5, ""], ["Paladin", 5, ""]]);
     var st = info.groups.filter(function (g) { return g.type === "style"; });
@@ -403,7 +403,7 @@
         }
       });
     });
-    check("specializations are attached to class/subclass definitions (" + withSpecs + " items)", withSpecs >= 100, String(withSpecs));
+    check("specializations are attached to class/subclass definitions (" + withSpecs + " items)", withSpecs >= 60, String(withSpecs));
     check("one level rule governs features and specializations", bad.length === 0, bad.slice(0, 4).join("; "));
     // a locked subclass contributes nothing to either page
     var m = rules.columnModel({ cls: "Fighter", level: 2, sub: "Battle Master", optional: [] });
@@ -632,11 +632,72 @@
     check("no proficiency/modifier automation: no skill element is clickable or filled", Array.prototype.every.call(art.querySelectorAll("circle.sk-ring, circle.sk-dot"), function (c) { return !c.onclick && c.getAttribute("fill") === "none"; }));
   }
 
+  /* ---- 11. page responsibilities: no skill / proficiency / language / spell fields or repeated numbers on Page 2 ---- */
+  function testPageResponsibilities() {
+    var offenders = [], allowed = /^(tool expertise|kensei weapons)$/i;
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn), all = (c.specializations || []).map(function (it) { return [cn, it]; });
+      c.subclasses.forEach(function (sc) { (sc.specializations || []).forEach(function (it) { all.push([sc.name, it]); }); });
+      all.forEach(function (pr) {
+        var it = pr[1], label = String(it.label || "");
+        if (/cantrip|spell|arcanum|secret/i.test(label)) offenders.push(pr[0] + ": spell field " + label);
+        if (/language|proficien|armor|armour/i.test(label)) offenders.push(pr[0] + ": proficiency/language field " + label);
+        if (/\btool\b|weapon/i.test(label) && !allowed.test(label)) offenders.push(pr[0] + ": tool/weapon field " + label);
+        (it.options || []).forEach(function (o) { if (/^(druidcraft|thaumaturgy|fire bolt|light|mage hand)$/i.test(o.n)) offenders.push(pr[0] + ": cantrip option " + o.n); });
+      });
+    });
+    check("Page 2 specializations hold no spell/cantrip selections and no skill, language, tool or weapon-proficiency fields", offenders.length === 0, offenders.join("; "));
+    // the acquired class features that grant those things stay on Page 1
+    function p1(cn, lv, sub) { return rules.page1Features(cn, lv, sub, []).map(function (f) { return f.name; }); }
+    var need = [["Bard", 10, "College of Lore", "Magical Secrets"], ["Warlock", 11, "The Fiend", "Mystic Arcanum"], ["Cleric", 1, "Knowledge Domain", "Blessings of Knowledge"],
+      ["Fighter", 3, "Battle Master", "Student of War"], ["Cleric", 1, "Arcana Domain", "Arcane Initiate"], ["Cleric", 1, "Death Domain", "Reaper"],
+      ["Cleric", 1, "Nature Domain", "Acolyte of Nature"], ["Barbarian", 3, "Path of the Giant", "Giant Power"], ["Rogue", 1, "", "Expertise"], ["Monk", 3, "Way of the Kensei", "One with the Blade"]], miss = [];
+    need.forEach(function (n) { if (p1(n[0], n[1], n[2]).indexOf(n[3]) === -1 && !(n[3] === "One with the Blade" && n[1] < 6)) miss.push(n[0] + "/" + n[2] + " lacks " + n[3] + " on Page 1"); });
+    check("acquired class features that grant spells, languages, tools or proficiencies still populate Page 1", miss.length === 0, miss.join("; "));
+    // Class Values never repeats a number Page 1 already prints for the same feature (every class, subclass, level)
+    var tok = function (t) { return (String(t).toLowerCase().replace(/lvl\/\d+/g, "").match(/\d+d\d+|d\d+|\d+\/\d+|\d+/g) || []); }, dup = [];   // "lvl/3" is a formula, not a printed number
+    rules.classNames().forEach(function (cn) {
+      var c = rules.getClass(cn);
+      [null].concat(c.subclasses).forEach(function (sc) {
+        for (var l = 1; l <= 20; l++) {
+          if (sc && sc.grantLevel > l) continue;
+          var col = { cls: cn, level: l, sub: sc ? sc.name : "", optional: [] };
+          var info = setP2([[cn, l, sc ? sc.name : ""]]);
+          var p1 = rules.page1Features(cn, l, col.sub, []);
+          info.groups.filter(function (g) { return g.type === "values"; }).forEach(function (g) {
+            g.rows.forEach(function (r) {
+              var feat = p1.filter(function (f) { var a = f.name.toLowerCase().replace(/[^a-z]/g, ""), b = r.label.toLowerCase().replace(/[^a-z]/g, ""); return a && (b.indexOf(a) !== -1 || a.indexOf(b) !== -1); })[0];
+              if (!feat) return;
+              var shown = tok(feat.text), vt = tok(r.value);
+              if (vt.length && vt.every(function (x) { return shown.indexOf(x) !== -1; })) dup.push(cn + "/" + (sc ? sc.name : "-") + "@" + l + " " + r.label + "=" + r.value + " vs " + feat.text);
+            });
+          });
+        }
+      });
+    });
+    check("Class Values repeats no number that Page 1 already prints", dup.length === 0, dup.length + ": " + dup.slice(0, 3).join("; "));
+    // values Page 1 does not show are retained
+    var info = setP2([["Cleric", 8, "War Domain"]]);
+    check("Divine Strike value retained (Page 1 shows no number)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Divine Strike") !== -1);
+    info = setP2([["Druid", 9, "Circle of the Moon"]]);
+    check("Circle Forms resolved CR retained from level 6 (Page 1 only prints 'lvl/3' there)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Circle Forms") !== -1);
+    info = setP2([["Ranger", 3, "Swarmkeeper"]]);
+    check("Gathered Swarm damage retained", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Gathered Swarm") !== -1);
+    // resource trackers and their capacities are untouched
+    info = setP2([["Monk", 5, ""]]);
+    check("Ki tracker retained with capacity 5", info.groups.some(function (g) { return g.type === "trackers" && g.rows.some(function (r) { return r.label === "Ki Points" && r.count === 5; }); }));
+    info = setP2([["Barbarian", 9, ""]]);
+    check("Rage tracker retained, Rage Damage / Brutal Critical values removed", info.groups.some(function (g) { return g.type === "trackers" && g.rows.some(function (r) { return /Rage/.test(r.label); }); }) && !info.groups.some(function (g) { return g.type === "values"; }));
+    info = setP2([["Kensei" === "" ? "" : "Monk", 6, "Way of the Kensei"]]);
+    check("Kensei Weapons write-in lines retained (3 at level 6)", info.groups.some(function (g) { return g.title === "Kensei Weapons" && g.count === 3; }));
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

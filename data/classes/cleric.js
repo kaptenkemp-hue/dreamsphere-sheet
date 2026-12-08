@@ -23,7 +23,6 @@
   ],
   specializations: [
     { kind: "tracker", label: "Channel Divinity", level: 2, capacity: { 2: 1, 6: 2, 18: 3 }, rest: "SR" },
-    { kind: "value", label: "Destroy Undead CR", level: 5, values: { 5: "CR 1/2", 8: "CR 1", 11: "CR 2", 14: "CR 3", 17: "CR 4" } },
   ],
   subclasses: [
     {
@@ -31,7 +30,6 @@
       source: "SCAG p.125",
       grantLevel: 1,
       specializations: [
-        { kind: "lines", label: "Arcane Initiate Cantrips", level: 1, count: 2 },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "SCAG" },
@@ -47,7 +45,6 @@
       source: "DMG p.96",
       grantLevel: 1,
       specializations: [
-        { kind: "lines", label: "Reaper Cantrip", level: 1, count: 1 },
         { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
       ],
       features: [
@@ -99,7 +96,6 @@
       source: "PHB p.59",
       grantLevel: 1,
       specializations: [
-        { kind: "lines", label: "Blessings: Languages", level: 1, count: 2 },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
@@ -149,7 +145,6 @@
       source: "PHB p.61",
       grantLevel: 1,
       specializations: [
-        { kind: "lines", label: "Druid Cantrip", level: 1, count: 1 },
         { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
       ],
       features: [

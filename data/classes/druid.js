@@ -21,7 +21,6 @@
   ],
   specializations: [
     { kind: "tracker", label: "Wild Shape Uses", level: 2, capacity: 2, rest: "SR" },
-    { kind: "value", label: "Wild Shape Max CR", level: 2, values: { 2: "1/4", 4: "1/2", 8: "1" } },
   ],
   subclasses: [
     {
@@ -45,7 +44,7 @@
       source: "PHB p.69",
       grantLevel: 2,
       specializations: [
-        { kind: "value", label: "Circle Forms Max CR", level: 2, values: { 2: "1", 6: "2", 9: "3", 12: "4", 15: "5", 18: "6" } },
+        { kind: "value", label: "Circle Forms Max CR", level: 6, values: { 6: "2", 9: "3", 12: "4", 15: "5", 18: "6" } },
       ],
       features: [
         { level: 2, name: "Combat Wild Shape", page1: true, source: "PHB" },
@@ -87,7 +86,6 @@
       source: "TCoE p.36",
       grantLevel: 2,
       specializations: [
-        { kind: "value", label: "Halo of Spores", level: 2, values: { 2: "1d4", 6: "1d6", 10: "1d8", 14: "1d10" } },
         { kind: "tracker", label: "Fungal Infestation", level: 6, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
       ],
       features: [

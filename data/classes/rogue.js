@@ -26,7 +26,6 @@
     { level: 3, name: "Steady Aim", replaces: null, group: "tcoe-rogue-steady-aim", page1: true, source: "TCoE" },
   ],
   specializations: [
-    { kind: "value", label: "Sneak Attack", level: 1, values: { 1: "1d6", 3: "2d6", 5: "3d6", 7: "4d6", 9: "5d6", 11: "6d6", 13: "7d6", 15: "8d6", 17: "9d6", 19: "10d6" } },
     { kind: "lines", label: "Tool Expertise", level: 1, count: 1 },
   ],
   subclasses: [

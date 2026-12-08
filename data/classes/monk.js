@@ -38,8 +38,6 @@
   ],
   specializations: [
     { kind: "tracker", label: "Ki Points", level: 2, capacity: "level", rest: "SR" },
-    { kind: "value", label: "Martial Arts Die", level: 1, values: { 1: "d4", 5: "d6", 11: "d8", 17: "d10" } },
-    { kind: "value", label: "Unarmored Movement", level: 2, values: { 2: "+10 ft.", 6: "+15 ft.", 10: "+20 ft.", 14: "+25 ft.", 18: "+30 ft." } },
   ],
   subclasses: [
     {
