@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   var rules = DS.rules;
-  var state = { cols: [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }) };
+  var state = { cols: [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }), pick: null };   // pick: companions chosen for Page 5 when more than three qualify
   var els = [];   // per column: {cls, sub, level}
-  var svg, svg2, svg3, svg4, activePage = 1;
+  var svg, svg2, svg3, svg4, svg5, activePage = 1;
 
   function opt(value, label, extra) {
     var o = document.createElement("option");
@@ -68,27 +68,59 @@
       var lg = document.createElement("legend");
       lg.textContent = col.cls;
       fs.appendChild(lg);
-      groups.forEach(function (g) {
-        var lab = document.createElement("label");
-        var cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = col.optional.indexOf(g.group) !== -1;
-        cb.addEventListener("change", function () {
-          var k = col.optional.indexOf(g.group);
-          if (cb.checked && k === -1) col.optional.push(g.group);
-          if (!cb.checked && k !== -1) col.optional.splice(k, 1);
-          update();
+      // logical groups: Tasha's optional class features, and companion / creature selections (nothing is added to Page 5 unless ticked)
+      var sections = [["Tasha's optional class features", function (g) { return !/^comp-/.test(g.group); }], ["Companions, familiars, mounts & creatures (Page 5)", function (g) { return /^comp-/.test(g.group); }]];
+      sections.forEach(function (sec) {
+        var part = groups.filter(sec[1]); if (!part.length) return;
+        var h = document.createElement("div"); h.className = "opt-group"; h.textContent = sec[0]; fs.appendChild(h);
+        part.forEach(function (g) {
+          var lab = document.createElement("label");
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = col.optional.indexOf(g.group) !== -1;
+          cb.addEventListener("change", function () {
+            var k = col.optional.indexOf(g.group);
+            if (cb.checked && k === -1) col.optional.push(g.group);
+            if (!cb.checked && k !== -1) col.optional.splice(k, 1);
+            update();
+          });
+          lab.appendChild(cb);
+          var names = g.features.map(function (f) { return f.name; }).join(" / ");
+          var rep = [];
+          g.features.forEach(function (f) { rep = rep.concat(f.replaces || []); });
+          lab.appendChild(document.createTextNode(" " + names + (rep.length ? " (replaces " + rep.join(", ") + ")" : "")));
+          fs.appendChild(lab);
         });
-        lab.appendChild(cb);
-        var names = g.features.map(function (f) { return f.name; }).join(" / ");
-        var rep = [];
-        g.features.forEach(function (f) { rep = rep.concat(f.replaces || []); });
-        lab.appendChild(document.createTextNode(" " + names + (rep.length ? " (replaces " + rep.join(", ") + ")" : "")));
-        fs.appendChild(lab);
       });
       host.appendChild(fs);
     });
     document.getElementById("optional").hidden = !any;
+  }
+
+  /* Page 5 companions: when more than three qualify, the player chooses which three are printed (nothing is dropped silently:
+   * the choice is listed here and any companion left out is named on the printed sheet) */
+  function renderCompanions() {
+    var host = document.getElementById("companions-body"), box = document.getElementById("companions");
+    if (!host || !box) return;
+    var sel = rules.chosenCompanions(state.cols, state.pick);
+    host.innerHTML = "";
+    box.hidden = sel.qualifying.length <= 3;
+    if (box.hidden) return;
+    var note = document.createElement("p"); note.className = "hint";
+    note.textContent = sel.qualifying.length + " companions qualify but Page 5 has room for three. Tick the three to print; the others are named at the foot of the page.";
+    host.appendChild(note);
+    var shownIds = sel.shown.map(function (c) { return c.id; });
+    sel.qualifying.forEach(function (c) {
+      var lab = document.createElement("label"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = shownIds.indexOf(c.id) !== -1; cb.disabled = !cb.checked && shownIds.length >= 3;
+      cb.addEventListener("change", function () {
+        var ids = sel.qualifying.filter(function (q) { var el = document.getElementById("comp-" + q.id.replace(/[^\w-]/g, "_")); return el && el.checked; }).map(function (q) { return q.id; });
+        state.pick = ids; update();
+      });
+      cb.id = "comp-" + c.id.replace(/[^\w-]/g, "_");
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + c.def.name.charAt(0) + c.def.name.slice(1).toLowerCase() + (c.def.manual ? "" : " (" + c.cls + " " + c.level + ")")));
+      host.appendChild(lab);
+    });
   }
 
   function update() {
@@ -98,6 +130,8 @@
     if (svg2) DS.sheet2.render(svg2, state);
     if (svg3) DS.sheet3.render(svg3, state);
     if (svg4) DS.sheet4.render(svg4, state);
+    renderCompanions();
+    if (svg5) DS.sheet5.render(svg5, state);
     saveHash();
     syncPrint();
   }
@@ -126,16 +160,21 @@
   }
 
   /* Shareable link: #c=Bard.3.4.College of Eloquence;... kept short and human readable. */
-  function saveHash() {
+  function hashString() {
     var parts = state.cols.map(function (c) {
       return c.cls ? [c.cls, c.level, encodeURIComponent(c.sub), c.optional.map(encodeURIComponent).join("+")].join("|") : "";
     });
-    var h = parts.some(Boolean) ? "#" + parts.join(";") : "";
+    if (state.pick && state.pick.length && parts.some(Boolean)) parts.push("p=" + state.pick.map(encodeURIComponent).join("+"));
+    return parts.some(Boolean) ? "#" + parts.join(";") : "";
+  }
+  function saveHash() {
+    var h = hashString();
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
   }
-  function loadHash() {
-    var h = location.hash.replace(/^#/, "");
+  function loadHash(str) {   // str: a link fragment (tests); by default the page's own
+    var h = (str === undefined ? location.hash : str).replace(/^#/, "");
     if (!h) return;
+    var pk = /(?:^|;)p=([^;]*)/.exec(h); if (pk) state.pick = pk[1].split("+").map(decodeURIComponent).filter(Boolean);
     h.split(";").slice(0, 3).forEach(function (p, i) {
       var f = p.split("|");
       if (!f[0] || !rules.getClass(f[0])) return;
@@ -151,10 +190,10 @@
   }
 
   /* ---- page tabs and printing (Page 1 behaviour unchanged: it still prints as one US Letter page) ---- */
-  var PAGE_IDS = { 1: "sheet", 2: "sheet2", 3: "sheet3", 4: "sheet4" };
+  var PAGE_IDS = { 1: "sheet", 2: "sheet2", 3: "sheet3", 4: "sheet4", 5: "sheet5" };
   function setPage(n) {
     activePage = n;
-    [1, 2, 3, 4].forEach(function (i) {
+    [1, 2, 3, 4, 5].forEach(function (i) {
       document.getElementById(PAGE_IDS[i]).classList.toggle("page-hidden", i !== n);
       var t = document.getElementById("tab" + i);
       t.setAttribute("aria-selected", i === n ? "true" : "false");
@@ -162,7 +201,7 @@
     });
   }
   function initTabs() {
-    [1, 2, 3, 4].forEach(function (i) {
+    [1, 2, 3, 4, 5].forEach(function (i) {
       document.getElementById("tab" + i).addEventListener("click", function () { setPage(i); });
     });
     setPage(activePage);
@@ -170,7 +209,7 @@
 
   /* What prints: the complete four-page sheet, whether or not a class is selected (a player may prefer to fill everything in by hand, and
    * every page is useful when blank). The page list is kept as data so a page can be added or conditioned later. */
-  var PAGES = [{ n: 1, filled: always }, { n: 2, filled: always }, { n: 3, filled: always }, { n: 4, filled: always }];
+  var PAGES = [{ n: 1, filled: always }, { n: 2, filled: always }, { n: 3, filled: always }, { n: 4, filled: always }, { n: 5, filled: always }];
   function always() { return true; }
   var forcedPages = null;   // preview modes (?sheet=...) pin the printed pages
   function printablePages() {
@@ -194,20 +233,22 @@
   }
 
   function init() {
-    var sm = /[?&]sheet(?:=([1234]|all))?(?:&|$)/.exec(location.search);
-    if (sm) { document.body.classList.add("sheet-only"); if (sm[1] === "2" || sm[1] === "3" || sm[1] === "4") activePage = Number(sm[1]); }
-    var pm = /[?&]page=([1234])(&|$)/.exec(location.search); if (pm) activePage = Number(pm[1]);
+    var sm = /[?&]sheet(?:=([12345]|all))?(?:&|$)/.exec(location.search);
+    if (sm) { document.body.classList.add("sheet-only"); if (/^[2-5]$/.test(sm[1] || "")) activePage = Number(sm[1]); }
+    var pm = /[?&]page=([12345])(&|$)/.exec(location.search); if (pm) activePage = Number(pm[1]);
     svg = DS.sheet.build(document.getElementById("sheet"));
     svg2 = DS.sheet2.build(document.getElementById("sheet2"));
     svg3 = DS.sheet3.build(document.getElementById("sheet3"));
     svg4 = DS.sheet4.build(document.getElementById("sheet4"));
+    svg5 = DS.sheet5.build(document.getElementById("sheet5"));
     initTabs();
-    if (sm) forcedPages = sm[1] === "all" ? [1, 2, 3, 4] : [Number(sm[1] || 1)];
+    if (sm) forcedPages = sm[1] === "all" ? [1, 2, 3, 4, 5] : [Number(sm[1] || 1)];
     if (sm && sm[1] === "all") {
       document.getElementById("sheet").classList.remove("page-hidden");
       document.getElementById("sheet2").classList.remove("page-hidden");
       document.getElementById("sheet3").classList.remove("page-hidden");
       document.getElementById("sheet4").classList.remove("page-hidden");
+      document.getElementById("sheet5").classList.remove("page-hidden");
     }
     window.addEventListener("beforeprint", syncPrint);
     var grid = document.getElementById("grid");
@@ -226,12 +267,12 @@
     document.getElementById("print").addEventListener("click", function () { syncPrint(); window.print(); });
     document.getElementById("reset").addEventListener("click", function () {
       DS.entries.clear(); DS.name.refresh();
-      state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; });
+      state.cols = [0, 1, 2].map(function () { return { cls: "", sub: "", level: 0, optional: [] }; }); state.pick = null;
       update();
     });
     if (/[?&]fill=1(&|$)/.test(location.search)) { DS.entries.setPersist(false); fillDemo(); }
     update();
-    window.DS.app = { getSvg3: function () { return svg3; }, getSvg4: function () { return svg4; }, printablePages: printablePages, setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel };
+    window.DS.app = { getSvg3: function () { return svg3; }, getSvg4: function () { return svg4; }, getSvg5: function () { return svg5; }, printablePages: printablePages, setPage: setPage, getSvg2: function () { return svg2; }, state: state, els: els, update: update, onClass: onClass, onSub: onSub, onLevel: onLevel, hashString: hashString, loadHash: loadHash };
   }
   function mk(label) {
     var wrap = document.createElement("label");

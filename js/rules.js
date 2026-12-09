@@ -153,8 +153,45 @@
     return n;
   }
 
+  /* Companions for Page 5 (data/companions.js). A companion qualifies from the granting class's OWN level (never a combined level), the chosen
+   * subclass, and, where the feature is a choice the sheet cannot see (an infusion, a spell, a pact), an explicit optional-feature checkbox.
+   * Nothing qualifies merely because it could be acquired. Returns [{id, def, cls, level, col}] in column order. */
+  function companions(cols) {
+    var out = [];
+    (cols || []).forEach(function (col, ci) {
+      if (!col || !col.cls || !col.level) return;
+      var sub = col.sub ? getSubclass(col.cls, col.sub) : null;
+      if (sub && sub.grantLevel > col.level) sub = null;
+      var on = col.optional || [];
+      (window.DS_COMPANIONS || []).forEach(function (def) {
+        var hit = def.grant.some(function (g) {
+          if (g.cls && g.cls !== col.cls) return false;
+          if (g.sub && (!sub || sub.name !== g.sub)) return false;
+          if (col.level < g.level) return false;
+          if (g.opt && on.indexOf(g.opt) === -1) return false;
+          if (g.unlessOpt && on.indexOf(g.unlessOpt) !== -1) return false;
+          return true;
+        });
+        if (hit) out.push({ id: def.id + ":" + ci, def: def, cls: col.cls, level: col.level, col: ci, sub: sub ? sub.name : "" });
+      });
+    });
+    return out;
+  }
+  /* Which companions are printed: at most three. `pick` is the player's choice (ids) once they have made one; until then the first three
+   * qualifying companions. Everything that qualifies but is not shown is returned in `hidden`, so it can be named, never silently dropped. */
+  function chosenCompanions(cols, pick) {
+    var q = companions(cols), ids = q.map(function (c) { return c.id; }), shown;
+    if (q.length <= 3) shown = q.slice();
+    else {
+      var p = (pick || []).filter(function (id) { return ids.indexOf(id) !== -1; }).slice(0, 3);
+      shown = p.length ? p.map(function (id) { return q[ids.indexOf(id)]; }) : q.slice(0, 3);
+    }
+    return { qualifying: q, shown: shown, hidden: q.filter(function (c) { return shown.indexOf(c) === -1; }) };
+  }
+
   window.DS = window.DS || {};
   window.DS.rules = {
+    companions: companions, chosenCompanions: chosenCompanions,
     attunementSlots: attunementSlots,
     classNames: classNames, getClass: getClass, subclassesFor: subclassesFor, getSubclass: getSubclass,
     grantLevel: grantLevel, classGrantLevel: classGrantLevel, scaleValue: scaleValue,

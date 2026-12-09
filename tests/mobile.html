@@ -8,7 +8,7 @@
 /* Loads the real app in iframes of true phone widths (the iframe viewport is what media queries see).
  * Needs http(s) so the frame is same-origin: python -m http.server from the project root, then open /tests/mobile.html */
 var WIDTHS = [360, 390], HASH = location.hash || "#Fighter|20|Battle%20Master|;Wizard|20|School%20of%20Evocation|;Monk|20|Way%20of%20Mercy|";
-var failures = [], stats = [], pending = WIDTHS.length * 4;   // Page 1 and Page 2 at each width
+var failures = [], stats = [], pending = WIDTHS.length * 5;   // Page 1 and Page 2 at each width
 var PAGE2_HASH = location.hash || HASH;
 WIDTHS.forEach(function (w) {
   var f = document.createElement("iframe");
@@ -21,7 +21,7 @@ WIDTHS.forEach(function (w) {
   document.getElementById("frames").appendChild(f2);
   f2.addEventListener("load", function () { setTimeout(function () { checkPage2(w, f2); }, 600); });
   // Pages 3 and 4 on the same build
-  [3, 4].forEach(function (pn) {
+  [3, 4, 5].forEach(function (pn) {
     var fp = document.createElement("iframe");
     fp.width = w; fp.height = 1300; fp.src = "../index.html?page=" + pn + PAGE2_HASH;
     document.getElementById("frames").appendChild(fp);
@@ -33,7 +33,7 @@ function checkPageN(w, f, pn) {
   function fail(m) { failures.push(w + "px Page " + pn + ": " + m); }
   if (root.scrollWidth > w) fail("horizontal overflow: scrollWidth " + root.scrollWidth);
   var tabs = d.querySelectorAll(".tabs button");
-  if (tabs.length !== 4) fail("expected 4 page tabs, found " + tabs.length);
+  if (tabs.length !== 5) fail("expected 5 page tabs, found " + tabs.length);
   Array.prototype.forEach.call(tabs, function (t, i) { var r = t.getBoundingClientRect(); if (r.right > w + 0.5 || r.left < -0.5) fail("tab " + (i + 1) + " outside viewport"); if (r.height < 36) fail("tab " + (i + 1) + " only " + r.height + "px tall"); });
   var svg = d.getElementById("sheet" + pn + "-svg");
   if (!svg) { fail("sheet not shown"); } else {
@@ -44,6 +44,7 @@ function checkPageN(w, f, pn) {
     if (inkTexts < 20) fail("art not drawn (" + inkTexts + " texts)");
     var extra = "";
     if (pn === 4) { var slots = svg.querySelectorAll("#dyn4 .att-slot").length; extra = " attunement slots=" + slots + " name field=" + (svg.querySelectorAll(".name-hit").length ? "yes" : "no"); if (!slots) fail("no attunement slots"); }
+    if (pn === 5) { var cols = svg.querySelectorAll("#dyn5 .p5-comp, #dyn5 .p5-role").length; extra = " upper columns=" + cols + " companions=" + svg.querySelectorAll("#dyn5 .p5-comp").length + " name field=" + (svg.querySelectorAll(".name-hit").length ? "yes" : "no"); if (cols !== 3) fail("expected 3 upper columns, found " + cols); }
     if (pn === 3) { extra = " name field=" + (svg.querySelectorAll(".name-hit").length ? "yes" : "no"); }
     var sizes = Array.prototype.map.call(svg.querySelectorAll("text"), function (t) { return parseFloat(t.getAttribute("font-size")); }).filter(Boolean);
     stats.push(w + "px Page " + pn + ": sheet=" + Math.round(r.width) + "x" + Math.round(r.height) + " texts=" + inkTexts + " smallest text=" + Math.min.apply(null, sizes).toFixed(1) + "pt" + extra);

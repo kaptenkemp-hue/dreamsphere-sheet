@@ -22,6 +22,12 @@
     { level: 20, name: "Foe Slayer", page1: true, source: "PHB" },
   ],
   optional: [
+    { level: 1, name: "Find Familiar (spell or any other source)", replaces: null, group: "comp-find-familiar", page1: false, source: "PHB" },
+    { level: 1, name: "Find Steed (spell or any other source)", replaces: null, group: "comp-find-steed", page1: false, source: "PHB" },
+    { level: 1, name: "Find Greater Steed (spell or any other source)", replaces: null, group: "comp-greater-steed", page1: false, source: "XGtE" },
+    { level: 1, name: "Undead servant (Animate Dead, Create Undead, Undying Servitude)", replaces: null, group: "comp-undead-servant", page1: false, source: "PHB" },
+    { level: 1, name: "Simulacrum (spell)", replaces: null, group: "comp-simulacrum", page1: false, source: "PHB" },
+    { level: 1, name: "Custom companion (pet, mount or creature)", replaces: null, group: "comp-manual", page1: false, source: "PHB" },
     { level: 1, name: "Deft Explorer", replaces: "Natural Explorer", group: "tcoe-ranger-explorer", page1: true, source: "TCoE" },
     { level: 6, name: "Roving", replaces: null, group: "tcoe-ranger-roving", page1: true, source: "TCoE" },
     { level: 10, name: "Tireless", replaces: null, group: "tcoe-ranger-tireless", page1: true, source: "TCoE" },

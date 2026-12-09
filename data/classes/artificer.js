@@ -2,7 +2,8 @@
   name: "Artificer",
   hitDie: 8,
   spellcasting: { ability: "INT", level: 1 },
-  attunement: { 10: 4, 14: 5, 18: 6 },   // attunement slots by this class's own level (Magic Item Adept / Savant / Master); 3 for every character otherwise
+  // attunement slots by this class's own level (Magic Item Adept / Savant / Master); 3 for every character otherwise
+  attunement: { 10: 4, 14: 5, 18: 6 },
   features: [
     { level: 1, name: "Magical Tinkering", page1: true, source: "TCoE" },
     { level: 1, name: "Spellcasting", page1: false, source: "TCoE" },
@@ -26,6 +27,13 @@
     { level: 20, name: "Soul of Artifice", page1: true, source: "TCoE" },
   ],
   optional: [
+    { level: 1, name: "Find Familiar (spell or any other source)", replaces: null, group: "comp-find-familiar", page1: false, source: "PHB" },
+    { level: 1, name: "Find Steed (spell or any other source)", replaces: null, group: "comp-find-steed", page1: false, source: "PHB" },
+    { level: 1, name: "Find Greater Steed (spell or any other source)", replaces: null, group: "comp-greater-steed", page1: false, source: "XGtE" },
+    { level: 1, name: "Undead servant (Animate Dead, Create Undead, Undying Servitude)", replaces: null, group: "comp-undead-servant", page1: false, source: "PHB" },
+    { level: 1, name: "Simulacrum (spell)", replaces: null, group: "comp-simulacrum", page1: false, source: "PHB" },
+    { level: 2, name: "Homunculus Servant (infusion)", replaces: null, group: "comp-homunculus", page1: false, source: "TCoE" },
+    { level: 1, name: "Custom companion (pet, mount or creature)", replaces: null, group: "comp-manual", page1: false, source: "PHB" },
     { level: 1, name: "Firearm Proficiency", replaces: null, group: "tcoe-artificer-firearms", page1: true, source: "TCoE" },
   ],
   specializations: [

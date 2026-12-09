@@ -19,14 +19,18 @@
     <div class="heads" aria-hidden="true"><span>Class</span><span>Subclass</span><span>Class Level</span></div>
     <div id="grid" class="grid"></div>
     <details id="optional" hidden>
-      <summary>Optional class features <small>(Tasha's &middot; off by default)</small></summary>
+      <summary>Optional Features &amp; Selections <small>(all off by default)</small></summary>
       <div id="optional-body"></div>
+    </details>
+    <details id="companions" hidden open>
+      <summary>Companions on Page 5 <small>(choose which three print)</small></summary>
+      <div id="companions-body"></div>
     </details>
     <div class="actions">
       <button id="print" class="primary" type="button">Print / Save PDF</button>
       <button id="reset" class="ghost" type="button">Clear</button>
     </div>
-    <p class="hint">One button prints the complete four-page sheet, with or without a class selected. In the print dialog choose <b>US Letter</b>, <b>Portrait</b>, margins <b>None</b>, and turn off headers and footers. &ldquo;Save as PDF&rdquo; works the same way.</p>
+    <p class="hint">One button prints the complete five-page sheet, with or without a class selected. In the print dialog choose <b>US Letter</b>, <b>Portrait</b>, margins <b>None</b>, and turn off headers and footers. &ldquo;Save as PDF&rdquo; works the same way.</p>
   </section>
 
   <section class="preview" aria-label="Sheet preview">
@@ -35,11 +39,13 @@
       <button id="tab2" role="tab" type="button" aria-selected="false">Page 2</button>
       <button id="tab3" role="tab" type="button" aria-selected="false">Page 3</button>
       <button id="tab4" role="tab" type="button" aria-selected="false">Page 4</button>
+      <button id="tab5" role="tab" type="button" aria-selected="false">Page 5</button>
     </div>
     <div id="sheet" class="sheet"></div>
     <div id="sheet2" class="sheet page-hidden"></div>
     <div id="sheet3" class="sheet page-hidden"></div>
     <div id="sheet4" class="sheet page-hidden"></div>
+    <div id="sheet5" class="sheet page-hidden"></div>
   </section>
 </main>
 
@@ -56,10 +62,12 @@
 <script src="data/classes/sorcerer.js"></script>
 <script src="data/classes/warlock.js"></script>
 <script src="data/classes/wizard.js"></script>
+<script src="data/companions.js"></script>
 <script src="js/sheet-art.js"></script>
 <script src="js/sheet2-art.js"></script>
 <script src="js/sheet3-art.js"></script>
 <script src="js/sheet4-art.js"></script>
+<script src="js/sheet5-art.js"></script>
 <script src="js/config.js"></script>
 <script src="js/measure.js"></script>
 <script src="js/rules.js"></script>
@@ -70,6 +78,7 @@
 <script src="js/sheet2.js"></script>
 <script src="js/sheet3.js"></script>
 <script src="js/sheet4.js"></script>
+<script src="js/sheet5.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

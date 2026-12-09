@@ -23,6 +23,12 @@
     { level: 20, name: "Stroke of Luck", page1: true, source: "PHB" },
   ],
   optional: [
+    { level: 1, name: "Find Familiar (spell or any other source)", replaces: null, group: "comp-find-familiar", page1: false, source: "PHB" },
+    { level: 1, name: "Find Steed (spell or any other source)", replaces: null, group: "comp-find-steed", page1: false, source: "PHB" },
+    { level: 1, name: "Find Greater Steed (spell or any other source)", replaces: null, group: "comp-greater-steed", page1: false, source: "XGtE" },
+    { level: 1, name: "Undead servant (Animate Dead, Create Undead, Undying Servitude)", replaces: null, group: "comp-undead-servant", page1: false, source: "PHB" },
+    { level: 1, name: "Simulacrum (spell)", replaces: null, group: "comp-simulacrum", page1: false, source: "PHB" },
+    { level: 1, name: "Custom companion (pet, mount or creature)", replaces: null, group: "comp-manual", page1: false, source: "PHB" },
     { level: 3, name: "Steady Aim", replaces: null, group: "tcoe-rogue-steady-aim", page1: true, source: "TCoE" },
   ],
   specializations: [

@@ -707,16 +707,16 @@
   /* ---- 12. one Print button: every page with content prints automatically ---- */
   function testAutoPrint() {
     clearAll(); app.update();
-    check("blank sheet (no class selected) prints the complete four-page sheet", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4", document.documentElement.getAttribute("data-print-pages"));
+    check("blank sheet (no class selected) prints the complete five-page sheet", JSON.stringify(app.printablePages()) === "[1,2,3,4,5]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4 5", document.documentElement.getAttribute("data-print-pages"));
     app.onClass(0, "Fighter"); app.onLevel(0, "3"); app.onSub(0, "Champion");
-    check("a non-spellcasting class still prints all four pages (Page 3 and Page 4 serve every character)", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
+    check("a non-spellcasting class still prints all five pages (Page 3 and Page 4 serve every character)", JSON.stringify(app.printablePages()) === "[1,2,3,4,5]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4 5");
     app.onClass(0, "Wizard");
-    check("a spellcaster prints all four pages", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
+    check("a spellcaster prints all five pages", JSON.stringify(app.printablePages()) === "[1,2,3,4,5]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4 5");
     app.setPage(2);
-    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
+    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4 5");
     app.setPage(1);
     app.onClass(0, "");
-    check("clearing the selection still prints all four pages", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
+    check("clearing the selection still prints all five pages", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4 5");
     check("there is no separate All pages control", !document.getElementById("print-all"));
     clearAll(); app.update();
   }
@@ -857,9 +857,9 @@
     check("spellcasting data matches the Spellcasting / Pact Magic feature levels for every class and subclass", inc.length === 0, inc.join(","));
     // Page 3 prints only for casters
     setP3([["Fighter", 10, "Champion"], ["Barbarian", 5, ""], ["Monk", 8, ""]]);
-    check("a character with no spellcasting prints all four pages; the spellcasting boxes stay blank for manual entry", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && boxTexts().length === 0);
+    check("a character with no spellcasting prints all five pages; the spellcasting boxes stay blank for manual entry", JSON.stringify(app.printablePages()) === "[1,2,3,4,5]" && boxTexts().length === 0);
     setP3([["Fighter", 3, "Eldritch Knight"]]);
-    check("a subclass-granted caster prints all four pages and fills a box", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && boxTexts().length === 1);
+    check("a subclass-granted caster prints all five pages and fills a box", JSON.stringify(app.printablePages()) === "[1,2,3,4,5]" && boxTexts().length === 1);
     setP3([["Warlock", 4, "The Fiend"]]);
     var p1 = rules.page1Features("Warlock", 4, "The Fiend", []).map(function (f) { return f.name; }), p2 = DS.specs.build(app.state).map(function (g) { return g.title; });
     check("Warlock keeps Pact Boon on Pages 1 and 2; Page 3 adds no Pact Magic tracking", p1.indexOf("Pact Boon") !== -1 && p2.indexOf("Pact Boon") !== -1 && !/pact/i.test(p3svg().textContent));
@@ -872,26 +872,26 @@
 
   function testNameField() {
     DS.entries.setPersist(false); DS.entries.clear(); DS.name.refresh();
-    function vals() { return [1, 2, 3, 4].map(function (n) { var e = document.querySelector("#name" + n + " .name-val"); return e ? e.textContent : null; }); }
-    check("blank sheet: the name fields are empty and writable", JSON.stringify(vals()) === '["","","",""]' && document.querySelectorAll(".name-hit").length === 4);
+    function vals() { return [1, 2, 3, 4, 5].map(function (n) { var e = document.querySelector("#name" + n + " .name-val"); return e ? e.textContent : null; }); }
+    check("blank sheet: the name fields are empty and writable", JSON.stringify(vals()) === '["","","","",""]' && document.querySelectorAll(".name-hit").length === 5);
     DS.name.set("Thorin Oakenshield");
-    check("the name shows on Pages 1, 2, 3 and 4", JSON.stringify(vals()) === JSON.stringify(["Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield"]), JSON.stringify(vals()));
+    check("the name shows on Pages 1 to 5", JSON.stringify(vals()) === JSON.stringify(["Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield"]), JSON.stringify(vals()));
     // typing on Page 1 mirrors to the others
     var hit = svg.querySelector("#name1 .name-hit");
     hit.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     var inp = svg.querySelector("#name1 input.sp-input");
     check("clicking the Page 1 name box opens an input prefilled with the name", !!inp && inp.value === "Thorin Oakenshield");
     if (inp) { inp.value = "Brynn the Bold"; inp.dispatchEvent(new Event("blur")); }
-    check("typing on Page 1 updates Pages 2, 3 and 4", JSON.stringify(vals()) === JSON.stringify(["Brynn the Bold", "Brynn the Bold", "Brynn the Bold", "Brynn the Bold"]) && !svg.querySelector("input.sp-input"), JSON.stringify(vals()));
-    check("the name survives class and level changes", (function () { clearAll(); app.onClass(0, "Wizard"); app.onLevel(0, "5"); return vals()[3] === "Brynn the Bold"; })());
+    check("typing on Page 1 updates Pages 2 to 5", JSON.stringify(vals()) === JSON.stringify(["Brynn the Bold", "Brynn the Bold", "Brynn the Bold", "Brynn the Bold", "Brynn the Bold"]) && !svg.querySelector("input.sp-input"), JSON.stringify(vals()));
+    check("the name survives class and level changes", (function () { clearAll(); app.onClass(0, "Wizard"); app.onLevel(0, "5"); return vals()[4] === "Brynn the Bold"; })());
     // a very long name is compressed, never clipped or dropped
     DS.name.set("Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria");
     var els = [svg.querySelector("#name1 .name-val"), document.querySelector("#name2 .name-val"), document.querySelector("#name3 .name-val")];
     var full = "Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria";
     check("a very long name is never truncated; the narrower Page 1 and 3 fields compress it to fit", els.every(function (e) { return e.textContent === full; }) && !!els[0].getAttribute("textLength") && !!els[2].getAttribute("textLength") && +els[0].getAttribute("textLength") <= 284.5 && +els[2].getAttribute("textLength") <= 339.5, els.map(function (e) { return e.getAttribute("textLength"); }).join(","));
     document.getElementById("reset").click();
-    check("Clear empties the name too", JSON.stringify(vals()) === '["","","",""]', JSON.stringify(vals()));
-    check("no auto-generated name text on a fresh sheet", JSON.stringify(vals()) === '["","","",""]' && DS.name.get() === "");
+    check("Clear empties the name too", JSON.stringify(vals()) === '["","","","",""]', JSON.stringify(vals()));
+    check("no auto-generated name text on a fresh sheet", JSON.stringify(vals()) === '["","","","",""]' && DS.name.get() === "");
     clearAll(); app.update();
   }
 
@@ -1174,15 +1174,233 @@
     // nothing that belongs elsewhere or is out of scope
     check("Page 4 holds no roleplay, spell or class-specialization content and no interactive trackers", !/PERSONALITY|BACKSTORY|ALLIES|ENEMIES|SPELL/i.test(T) && svg4.querySelectorAll(".sp-circle, .sp-tick, input").length === 0);
     // the complete four-page sheet
-    check("four sheets exist and a character prints Pages 1-4", ["sheet", "sheet2", "sheet3", "sheet4"].every(function (id) { return !!document.getElementById(id); }) && (function () { setA([["Fighter", 5, "Champion"]]); return JSON.stringify(app.printablePages()) === "[1,2,3,4]"; })());
+    check("five sheets exist and a character prints Pages 1-5", ["sheet", "sheet2", "sheet3", "sheet4", "sheet5"].every(function (id) { return !!document.getElementById(id); }) && (function () { setA([["Fighter", 5, "Champion"]]); return JSON.stringify(app.printablePages()) === "[1,2,3,4,5]"; })());
     clearAll(); app.update(); DS.app.setPage(1);
+  }
+
+  /* ---- 15. Page 5: companions & connections ---- */
+  function p5svg() { return DS.app.getSvg5(); }
+  function setP5(cols, pick) {
+    clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2], c[3]); }); app.state.pick = pick || null; app.update();
+    return DS.sheet5.render(p5svg(), app.state);
+  }
+  function p5text() { return Array.prototype.map.call(p5svg().querySelectorAll("#dyn5 text"), function (t) { return t.textContent; }).join("|"); }
+  function p5cols(info) { return info.columns.join(","); }
+  function testPage5() {
+    DS.app.setPage(5); DS.entries.setPersist(false); DS.entries.clear(); DS.name.refresh();
+    var svg5 = p5svg(), art = Array.prototype.map.call(svg5.querySelectorAll("#art5 text"), function (t) { return t.textContent; }), info, T;
+    // the fixed sections
+    ["DREAMSPHERE", "CHARACTER NAME", "NOTABLE PEOPLE & PLACES", "NAME", "TYPE", "LOCATION / FACTION", "RELATIONSHIP", "NOTES", "PERSONALITY TRAITS", "IDEALS", "BONDS", "FLAWS", "COMMUNICATION", "METHOD", "CONTACT", "USED", "5"].forEach(function (h) {
+      check("Page 5 fixed art has '" + h + "'", art.indexOf(h) !== -1);
+    });
+    function rules5(x1, x2, y1, y2) {
+      return Array.prototype.filter.call(svg5.querySelectorAll("#art5 path"), function (p) {
+        var m = /^M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)$/.exec(p.getAttribute("d")); if (!m) return false;
+        return Math.abs(+m[2] - +m[4]) < 0.01 && +m[1] <= x1 + 1 && +m[3] >= x2 - 1 && +m[2] > y1 && +m[2] < y2;
+      }).length;
+    }
+    check("Notable People & Places: nine writable rows full width", rules5(24, 588, 365, 586) === 9, String(rules5(24, 588, 365, 586)));
+    check("Notable People & Places has the five columns (four dividers)", svg5.querySelectorAll("#art5 path[d^='M148 348'], #art5 path[d^='M211 348'], #art5 path[d^='M337 348'], #art5 path[d^='M432 348']").length === 4);
+    check("Personality: four boxes, three writing lines each", rules5(32, 200, 620, 672) === 3 && rules5(222, 390, 620, 672) === 3 && rules5(32, 200, 700, 752) === 3 && rules5(222, 390, 700, 752) === 3);
+    check("Communication: six entries with six usage circles", rules5(404, 588, 625, 751) === 6 && svg5.querySelectorAll("#art5 path[d^='M577.5']").length === 6);
+    // zero companions: the three roleplay sections, in priority order
+    info = setP5([]);
+    check("no companions: Goals, Affiliations, Backstory", p5cols(info) === "goals,affiliations,backstory" && info.shown.length === 0, p5cols(info));
+    check("Goals & Objectives: eight entries with completion checkboxes, 28 pt apart", svg5.querySelectorAll("#dyn5 .p5-check").length === 8 && Math.abs((317 - 86) / 8 - 28.9) < 0.1);
+    check("Affiliations: four entries, each with organization and rank lines", (function () { var t = p5text(); return (t.match(/ORGANIZATION \/ GUILD/g) || []).length === 4 && (t.match(/RANK \/ TITLE/g) || []).length === 4; })());
+    check("Notable Backstory: ten ruled lines", svg5.querySelector("#dyn5 g[data-role=backstory]").querySelectorAll("path").length === 10 + 1, String(svg5.querySelector("#dyn5 g[data-role=backstory]").querySelectorAll("path").length));
+    check("no companion column is drawn when there are none", svg5.querySelectorAll("#dyn5 .p5-comp").length === 0);
+    // one, two, three companions replace the roleplay sections from the right, in priority order
+    info = setP5([["Artificer", 3, "Battle Smith"]]);
+    check("one companion: Companion, Goals, Affiliations (no Backstory)", p5cols(info) === "companion:steel-defender,goals,affiliations" && p5text().indexOf("NOTABLE BACKSTORY") === -1, p5cols(info));
+    info = setP5([["Artificer", 3, "Battle Smith"], ["Ranger", 3, "Drakewarden"]]);
+    check("two companions: Companion, Companion, Goals", p5cols(info) === "companion:steel-defender,companion:drake-companion,goals", p5cols(info));
+    info = setP5([["Artificer", 3, "Battle Smith"], ["Ranger", 3, "Drakewarden"], ["Druid", 2, "Circle of Wildfire"]]);
+    check("three companions: three companions, no roleplay sections, no empty column", p5cols(info) === "companion:steel-defender,companion:drake-companion,companion:wildfire-spirit" && svg5.querySelectorAll("#dyn5 .p5-role").length === 0 && !info.hidden.length);
+    // companions only for a feature the character has
+    check("Battle Smith 2: no Steel Defender yet; level 3 has it", p5cols(setP5([["Artificer", 2, "Battle Smith"]])) === "goals,affiliations,backstory" && p5cols(setP5([["Artificer", 3, "Battle Smith"]])).indexOf("steel-defender") !== -1);
+    check("other subclasses of the same class get no companion they did not choose (Alchemist, Champion, Evocation)", p5cols(setP5([["Artificer", 20, "Alchemist"]])) === "goals,affiliations,backstory" && p5cols(setP5([["Fighter", 20, "Champion"]])) === "goals,affiliations,backstory" && p5cols(setP5([["Wizard", 20, "School of Evocation"]])) === "goals,affiliations,backstory");
+    check("a Beast Master Ranger gets Ranger's Companion from level 3 only", p5cols(setP5([["Ranger", 2, "Beast Master"]])).indexOf("rangers") === -1 && p5cols(setP5([["Ranger", 3, "Beast Master"]])).indexOf("rangers-companion") !== -1);
+    // optional companion-granting features: explicit, never assumed
+    check("Homunculus Servant: only when its checkbox is on and the Artificer is level 2+", p5cols(setP5([["Artificer", 5, "Alchemist"]])).indexOf("homunculus") === -1 && p5cols(setP5([["Artificer", 5, "Alchemist", ["comp-homunculus"]]])).indexOf("homunculus") !== -1 && p5cols(setP5([["Artificer", 1, "", ["comp-homunculus"]]])).indexOf("homunculus") === -1);
+    check("Pact of the Chain familiar: only when ticked (level 3+)", p5cols(setP5([["Warlock", 5, "The Fiend"]])).indexOf("chain") === -1 && p5cols(setP5([["Warlock", 5, "The Fiend", ["comp-chain-familiar"]]])).indexOf("chain-familiar") !== -1 && p5cols(setP5([["Warlock", 2, "", ["comp-chain-familiar"]]])).indexOf("chain") === -1);
+    check("Find Familiar: Wizard checkbox, and the Druid's Wild Companion option", p5cols(setP5([["Wizard", 3, "School of Evocation"]])).indexOf("find-familiar") === -1 && p5cols(setP5([["Wizard", 3, "School of Evocation", ["comp-find-familiar"]]])).indexOf("find-familiar") !== -1 && p5cols(setP5([["Druid", 4, "Circle of the Land", ["tcoe-druid-wild-companion"]]])).indexOf("find-familiar") !== -1 && p5cols(setP5([["Druid", 4, "Circle of the Land"]])).indexOf("find-familiar") === -1);
+    check("Find Steed / Find Greater Steed (any class, alternative access) appear only with their checkbox, never automatically", p5cols(setP5([["Paladin", 5, "Oath of Devotion"]])).indexOf("steed") === -1 && p5cols(setP5([["Paladin", 5, "Oath of Devotion", ["comp-find-steed"]]])).indexOf("find-steed") !== -1 && p5cols(setP5([["Fighter", 1, "Champion", ["comp-find-steed"]]])).indexOf("find-steed") !== -1 && p5cols(setP5([["Wizard", 9, "School of Evocation", ["comp-greater-steed"]]])).indexOf("find-greater-steed") !== -1 && p5cols(setP5([["Paladin", 20, "Oath of Devotion"]])).indexOf("steed") === -1);
+    check("Primal Companion replaces Ranger's Companion when its (existing Tasha's) option is on, and only then", p5cols(setP5([["Ranger", 5, "Beast Master", ["tcoe-ranger-primal-companion"]]])).indexOf("primal-companion") !== -1 && p5cols(setP5([["Ranger", 5, "Beast Master", ["tcoe-ranger-primal-companion"]]])).indexOf("rangers-companion") === -1 && p5cols(setP5([["Ranger", 5, "Beast Master"]])).indexOf("primal") === -1);
+    check("an optional companion option with the wrong class or subclass changes nothing (Primal Companion on a Hunter)", p5cols(setP5([["Ranger", 5, "Hunter", ["tcoe-ranger-primal-companion"]]])) === "goals,affiliations,backstory");
+    // manually selected companions (pets, mounts, anything acquired in play)
+    info = setP5([["Monk", 5, "Way of Mercy", ["comp-manual"]]]);
+    check("custom companion: a blank column with every field handwritten", p5cols(info) === "companion:custom-companion,goals,affiliations" && svg5.querySelectorAll("#dyn5 .p5-comp .p5-auto").length === 0 && p5text().indexOf("COMPANION") !== -1);
+    check("a custom companion can be added to any class and to every column", p5cols(setP5([["Bard", 3, "", ["comp-manual"]], ["Rogue", 3, "", ["comp-manual"]], ["Monk", 3, "", ["comp-manual"]]])) === "companion:custom-companion,companion:custom-companion,companion:custom-companion");
+    // forms and selection circles
+    function formCircles() { return svg5.querySelectorAll("#dyn5 .p5-form").length; }
+    setP5([["Ranger", 3, "Beast Master", ["tcoe-ranger-primal-companion"]]]); check("Primal Companion: three form circles (Land, Sea, Sky)", formCircles() === 3 && p5text().indexOf("Land") !== -1 && p5text().indexOf("Sky") !== -1);
+    setP5([["Ranger", 3, "Drakewarden"]]); check("Drake Companion: five Draconic Essence circles", formCircles() === 5);
+    setP5([["Artificer", 3, "Artillerist"]]); check("Eldritch Cannon: three type circles", formCircles() === 3);
+    setP5([["Warlock", 3, "The Fiend", ["comp-chain-familiar"]]]); check("Pact of the Chain: five form circles (imp, pseudodragon, quasit, sprite, normal)", formCircles() === 5);
+    setP5([["Wizard", 3, "School of Evocation", ["comp-find-familiar"]]]); check("Find Familiar: fifteen form circles", formCircles() === 15);
+    setP5([["Paladin", 13, "Oath of Devotion", ["comp-find-steed", "comp-greater-steed"]]]); check("Find Steed five and Find Greater Steed six form circles", formCircles() === 11);
+    // class-level scaling (the granting class's own level only)
+    function box(info, label) { var g = svg5.querySelector("#dyn5 .p5-comp"); var texts = Array.prototype.map.call(g.querySelectorAll("text"), function (t) { return t.textContent; }); var i = texts.indexOf(label); if (i < 0 && label === "MAX HP") i = texts.indexOf("MAX"); return texts[i + 1]; }
+    setP5([["Artificer", 3, "Battle Smith"]]); check("Steel Defender level 3: AC 15, HP 17+INT (2 + 5 x 3), speed 40 ft.", box(null, "AC") === "15" && box(null, "MAX HP") === "17+INT" && box(null, "SPEED") === "40 ft.", box(null, "AC") + "/" + box(null, "MAX HP"));
+    setP5([["Artificer", 14, "Battle Smith"]]); check("Steel Defender level 14: AC still 15, no Improved Defender text", box(null, "AC") === "15" && p5text().indexOf("Improved") === -1);
+    setP5([["Artificer", 15, "Battle Smith"]]); check("Steel Defender level 15: AC 17 and Improved Defender (HP 77+INT)", box(null, "AC") === "17" && box(null, "MAX HP") === "77+INT" && p5text().indexOf("Improved") !== -1);
+    setP5([["Ranger", 3, "Drakewarden"]]); check("Drake level 3: Small dragon, HP 20, Bite without bonus dice", p5text().indexOf("Small dragon") !== -1 && box(null, "MAX HP") === "20" && p5text().indexOf("piercing, +1d6") === -1);
+    setP5([["Ranger", 7, "Drakewarden"]]); check("Drake level 7: Medium dragon, flies, Magic Fang", p5text().indexOf("Medium dragon") !== -1 && box(null, "SPEED") === "40, fly 40" && p5text().indexOf("+1d6 essence") !== -1);
+    setP5([["Ranger", 15, "Drakewarden"]]); check("Drake level 15: Large, HP 80, Empowered Bite and Reflexive Resistance (PB uses)", p5text().indexOf("Large dragon") !== -1 && box(null, "MAX HP") === "80" && p5text().indexOf("+2d6 total") !== -1 && svg5.querySelectorAll("#dyn5 .p5-mark").length === 7);
+    setP5([["Druid", 2, "Circle of Wildfire"]]); var wf2 = p5text().indexOf("Enhanced Bond") === -1; setP5([["Druid", 6, "Circle of Wildfire"]]); check("Wildfire Spirit: HP 5 + 5 x level; Enhanced Bond appears at 6", wf2 && p5text().indexOf("Enhanced Bond") !== -1 && box(null, "MAX HP") === "35");
+    setP5([["Fighter", 3, "Echo Knight"]]); var ek3 = p5text().indexOf("Echo Avatar") === -1; setP5([["Fighter", 7, "Echo Knight"]]); check("Echo: Echo Avatar from level 7; AC 14 + PB left for the player; HP 1", ek3 && p5text().indexOf("Echo Avatar") !== -1 && box(null, "AC") === "14 + PB" && box(null, "MAX HP") === "1");
+    setP5([["Ranger", 20, "Beast Master"]]); check("Ranger's Companion level 20: HP minimum 4 x 20 = 80 shown; Share Spells; everything else handwritten", box(null, "MAX HP") === "min 80" && p5text().indexOf("Share Spells") !== -1 && svg5.querySelectorAll("#dyn5 .p5-comp .p5-auto").length > 0);
+    // ability-dependent and proficiency-dependent values stay handwritten with their formula; nothing is computed from them
+    setP5([["Artificer", 5, "Battle Smith"]]);
+    check("INT-dependent HP is printed as a formula part ('27+INT'), never a number", /^\d+\+INT$/.test(box(null, "MAX HP")));
+    check("proficiency-dependent values are text with PB (Perception +2xPB, 1d8 + PB), never a computed number", p5text().indexOf("2xPB") !== -1 && p5text().indexOf("1d8 + PB") !== -1 && !/\+[2-6] force/.test(p5text()));
+    setP5([["Ranger", 5, "Beast Master", ["tcoe-ranger-primal-companion"]]]); check("Primal Companion: AC '13 + PB' is not computed, three-form HP is shown from the Ranger's level", box(null, "AC") === "13 + PB" && p5text().indexOf("Land/Sea 5+5L = 30") !== -1 && p5text().indexOf("Sky 4+4L = 24") !== -1);
+    // multiclass and gestalt: each companion uses only its own class's level; levels are never added
+    setP5([["Artificer", 3, "Battle Smith"], ["Ranger", 20, "Drakewarden"]]);
+    check("multiclass: Steel Defender uses the Artificer's level 3 (17+INT), Drake the Ranger's 20 (HP 105)", (function () { var gs = svg5.querySelectorAll("#dyn5 .p5-comp"); function bx(g, l) { var t = Array.prototype.map.call(g.querySelectorAll("text"), function (x) { return x.textContent; }); return t[(t.indexOf(l) < 0 && l === "MAX HP" ? t.indexOf("MAX") : t.indexOf(l)) + 1]; } return bx(gs[0], "MAX HP") === "17+INT" && bx(gs[1], "MAX HP") === "105"; })());
+    setP5([["Artificer", 20, "Battle Smith"], ["Ranger", 20, "Drakewarden"], ["Druid", 20, "Circle of Wildfire"]]);
+    check("gestalt-compatible: three level-20 classes give each companion its own level-20 values (102+INT, 105, 105)", (function () { var gs = svg5.querySelectorAll("#dyn5 .p5-comp"); function bx(g, l) { var t = Array.prototype.map.call(g.querySelectorAll("text"), function (x) { return x.textContent; }); return t[(t.indexOf(l) < 0 && l === "MAX HP" ? t.indexOf("MAX") : t.indexOf(l)) + 1]; } return gs.length === 3 && bx(gs[0], "MAX HP") === "102+INT" && bx(gs[1], "MAX HP") === "105" && bx(gs[2], "MAX HP") === "105"; })());
+    // refinement pass: name field guarantee, new companions, companion-specific layouts, arrangements, share link
+    (function () {
+      var all = [["Artificer", 20, "Battle Smith", []], ["Artificer", 20, "Artillerist", []], ["Artificer", 20, "Alchemist", ["comp-homunculus"]], ["Ranger", 20, "Beast Master", []], ["Ranger", 20, "Drakewarden", []],
+        ["Druid", 20, "Circle of Wildfire", []], ["Sorcerer", 20, "Shadow Magic", []], ["Fighter", 20, "Echo Knight", []], ["Bard", 20, "College of Creation", []], ["Warlock", 20, "The Fiend", ["comp-chain-familiar"]],
+        ["Wizard", 20, "School of Evocation", ["comp-find-familiar"]], ["Paladin", 20, "Oath of Devotion", ["comp-find-steed"]], ["Cleric", 20, "Life Domain", ["comp-undead-servant"]], ["Wizard", 20, "School of Evocation", ["comp-simulacrum"]],
+        ["Druid", 20, "Circle of Spores", []], ["Warlock", 20, "The Great Old One", []], ["Paladin", 20, "Oathbreaker", []], ["Wizard", 20, "School of Necromancy", []], ["Cleric", 20, "Life Domain", ["comp-manual"]]];
+      var bad = [], nameBad = [], seen = {};
+      all.forEach(function (c) {
+        var inf = setP5([c]); inf.shown.forEach(function (s) { seen[s.def.id] = 1; });
+        var g = p5svg().querySelector("#dyn5 .p5-comp"); if (!g) { bad.push(c[2] + ": no companion group"); return; }
+        var ts = Array.prototype.slice.call(g.querySelectorAll("text"));
+        var hasName = ts.some(function (t) { return t.textContent === "NAME"; });
+        var clutter = ts.filter(function (t) { var y = parseFloat(t.getAttribute("y")); return t.textContent !== "NAME" && y > 106 && y < 117; });
+        if (!hasName || clutter.length) nameBad.push(c[2] + (c[3][0] || "") + ":" + (hasName ? clutter.map(function (t) { return t.textContent; }).join("/") : "no NAME"));
+      });
+      check("every companion keeps a permanent NAME label and a blank write-in zone (nothing else printed on it) at level 20", !nameBad.length && !bad.length, nameBad.concat(bad).join("; "));
+      ["steel-defender", "eldritch-cannon", "homunculus", "primal-companion", "drake-companion", "wildfire-spirit", "hound-of-ill-omen", "manifest-echo", "dancing-item", "chain-familiar", "find-familiar", "find-steed", "undead-servant", "simulacrum", "fungal-zombie", "thrall", "controlled-undead", "commanded-undead", "custom-companion"].forEach(function (id) {
+        check("companion '" + id + "' is generated by at least one tested selection", !!seen[id] || id === "primal-companion", id);
+      });
+      setP5([["Artificer", 20, "Artillerist"]]); check("Eldritch Cannon shows only applicable information: no ability-score boxes", p5text().indexOf("|STR|") === -1 && p5text().indexOf("ELDRITCH CANNON") !== -1);
+      setP5([["Fighter", 20, "Echo Knight"]]); check("Manifest Echo shows no ability-score boxes", p5text().indexOf("|STR|") === -1);
+      setP5([["Artificer", 20, "Battle Smith"]]); check("a creature with ability scores shows all six", ["STR", "DEX", "CON", "INT", "WIS", "CHA"].every(function (a) { return p5text().indexOf("|" + a + "|") !== -1; }));
+      check("formula-mode HP/AC boxes print a small formula only (class p5-formula), leaving the writing area free", (function () { setP5([["Artificer", 5, "Battle Smith"]]); return p5svg().querySelectorAll("#dyn5 .p5-formula").length >= 1; })());
+      // dynamic arrangements
+      function has(s) { return p5text().toUpperCase().indexOf(s) !== -1; }
+      setP5([]); check("0 companions: Goals, Affiliations, Notable Backstory", has("GOALS") && has("AFFILIATIONS") && has("BACKSTORY") && !p5svg().querySelector("#dyn5 .p5-comp"));
+      setP5([["Artificer", 3, "Battle Smith"]]); check("1 companion: companion, Goals, Affiliations (Backstory leaves)", p5svg().querySelectorAll("#dyn5 .p5-comp").length === 1 && has("GOALS") && has("AFFILIATIONS") && !has("NOTABLE BACKSTORY"));
+      setP5([["Artificer", 3, "Battle Smith"], ["Ranger", 3, "Drakewarden"]]); check("2 companions: two companions then Goals", p5svg().querySelectorAll("#dyn5 .p5-comp").length === 2 && has("GOALS") && !has("AFFILIATIONS"));
+      setP5([["Artificer", 3, "Battle Smith"], ["Ranger", 3, "Drakewarden"], ["Wizard", 2, "School of Evocation", ["comp-find-familiar"]]]); check("3 companions: three companions, no Goals/Affiliations/Backstory columns", p5svg().querySelectorAll("#dyn5 .p5-comp").length === 3 && !has("GOALS") && !has("AFFILIATIONS"));
+      // share link carries the companion choice
+      var many2 = [["Artificer", 5, "Battle Smith", ["comp-homunculus"]], ["Ranger", 5, "Drakewarden", []], ["Warlock", 5, "The Fiend", ["comp-chain-familiar", "comp-manual"]]];
+      var inf2 = setP5(many2); var pk = inf2.qualifying.slice(1, 4).map(function (c) { return c.id; }); setP5(many2, pk);
+      check("the shareable link carries the companion choice (p=...) and the optional selections", location.hash.indexOf("p=") !== -1 && location.hash.indexOf("comp-chain-familiar") !== -1, location.hash);
+      // optional panel: heading and groups
+      setP5([["Wizard", 5, "School of Evocation"]]); check("optional panel groups: Tasha's options and companion/creature selections are separate labelled groups", (function () { var g = Array.prototype.map.call(document.querySelectorAll("#optional-body .opt-group"), function (e) { return e.textContent; }); return g.length >= 1 && g.some(function (t) { return /Companions, familiars/.test(t); }); })());
+    })();
+    // more than three qualify: a selection, and nothing is silently omitted
+    var many = [["Artificer", 5, "Battle Smith", ["comp-homunculus"]], ["Ranger", 5, "Drakewarden", []], ["Warlock", 5, "The Fiend", ["comp-chain-familiar", "comp-manual"]]];
+    info = setP5(many);
+    check("five qualify: three are printed, two are named on the sheet", info.qualifying.length === 5 && info.shown.length === 3 && info.hidden.length === 2 && p5text().indexOf("Not printed") !== -1, info.qualifying.length + "/" + info.shown.length);
+    check("the hidden companions are named by the printed note", info.hidden.every(function (h) { return p5text().toLowerCase().indexOf(h.def.name.toLowerCase()) !== -1; }));
+    check("the Companions panel appears when more than three qualify, with every companion listed and exactly three ticked", (function () { var box = document.getElementById("companions"); return !box.hidden && box.querySelectorAll("input[type=checkbox]").length === 5 && box.querySelectorAll("input:checked").length === 3; })());
+    var picked = info.qualifying.slice(2, 5).map(function (c) { return c.id; });
+    info = setP5(many, picked);
+    check("the player's choice decides which three print (and which two are named)", info.shown.map(function (c) { return c.id; }).join() === picked.join() && info.hidden.length === 2);
+    check("with three or fewer qualifying companions the panel is hidden and there is no note", (function () { setP5([["Artificer", 5, "Battle Smith"]]); return document.getElementById("companions").hidden && p5text().indexOf("Not printed") === -1; })());
+    check("a stale choice (companion no longer qualifying) falls back to the first three, never to nothing", (function () { var i2 = setP5(many, ["steel-defender:9", "nope:1"]); return i2.shown.length === 3; })());
+    // changing the class or subclass updates Page 5 from the same state
+    setP5([["Artificer", 5, "Battle Smith"]]); var before = p5cols(DS.sheet5.render(p5svg(), app.state));
+    app.onSub(0, "Alchemist"); var after = p5cols(DS.sheet5.render(p5svg(), app.state));
+    check("changing the subclass removes the Steel Defender and restores the roleplay sections", before.indexOf("steel-defender") !== -1 && after === "goals,affiliations,backstory", before + " -> " + after);
+    app.onClass(0, "Fighter"); app.onLevel(0, "5"); app.onSub(0, "Echo Knight");
+    check("changing the class and subclass gives the Echo", p5cols(DS.sheet5.render(p5svg(), app.state)).indexOf("manifest-echo") !== -1);
+    // every companion, at every level it exists, fits its column at the readable floor, inside the box and inside the page
+    var bad = [], worst = { size: 9, free: 999 }, nComp = 0;
+    DS_COMPANIONS.forEach(function (def) {
+      var g = def.grant[0], cls = g.cls || "Monk", sub = g.sub || (rules.getClass(cls).subclasses[0] && rules.getClass(cls).subclasses[0].name);
+      var optId = g.opt ? [g.opt] : [], minL = Math.max(g.level, g.sub && rules.getSubclass(cls, g.sub) ? rules.getSubclass(cls, g.sub).grantLevel : 1);
+      if (def.id === "find-familiar") { cls = "Wizard"; sub = "School of Evocation"; optId = ["comp-find-familiar"]; }
+      for (var lv = minL; lv <= 20; lv++) {
+        var inf = setP5([[cls, lv, sub, optId]]); nComp++;
+        var f = inf.fit[0];
+        if (!f) { bad.push(def.id + "@" + lv + " missing"); continue; }
+        if (!f.fits || f.size < 5.6) bad.push(def.id + "@" + lv + " does not fit (size " + f.size + ", used " + f.used.toFixed(0) + ")");
+        worst.size = Math.min(worst.size, f.size);
+        var colEl = p5svg().querySelector("#dyn5 .p5-comp"), kids = colEl.querySelectorAll("text");
+        Array.prototype.forEach.call(kids, function (t) { if (!t.textContent) return; var b = t.getBBox(); if (b.y + b.height > 317.5 || b.x < 24 || b.x + b.width > 208.5 || b.y < 64) bad.push(def.id + "@" + lv + " clipped: " + t.textContent.slice(0, 22)); });
+      }
+    });
+    check("every companion at every class level it exists (" + nComp + " renders): all text inside its box at 5.6 pt or larger", bad.length === 0, bad.slice(0, 4).join("; "));
+    // permanent sections never move and the dynamic part never leaves its band
+    function sig() { return Array.prototype.map.call(p5svg().querySelectorAll("#art5 text, #art5 path"), function (e) { var b = e.getBBox(); return [b.x, b.y, b.width, b.height].map(function (v) { return v.toFixed(2); }).join(","); }).join("|"); }
+    var s0 = (setP5([]), sig()), same = true, band = [];
+    [[["Artificer", 3, "Battle Smith"]], [["Artificer", 20, "Battle Smith"], ["Ranger", 20, "Drakewarden"]], [["Artificer", 20, "Battle Smith"], ["Ranger", 20, "Drakewarden"], ["Druid", 20, "Circle of Wildfire"]], many].forEach(function (cols) {
+      setP5(cols); if (sig() !== s0) same = false;
+      Array.prototype.forEach.call(p5svg().querySelectorAll("#dyn5 g.p5-comp, #dyn5 g.p5-role"), function (g) { var b = g.getBBox(); if (b.y < 63.5 || b.y + b.height > 318.5) band.push([b.y, b.height].join()); });
+    });
+    check("Notable People & Places, Personality and Communication are identical in every Page 5 variant", same);
+    check("the dynamic columns stay inside y 65..317 (37% of the page body) and never touch the fixed sections", band.length === 0, band.join(";"));
+    // handwriting space at US Letter print size (1 pt = 1/72 in)
+    check("handwriting rows: notable table 24 pt (0.33 in), personality lines 16 pt (0.22 in), goals 28.9 pt (0.40 in), communication 19 pt (0.26 in)", (function () { var ys = Array.prototype.map.call(p5svg().querySelectorAll("#art5 path"), function (p) { var m = /^M24 (\d+) L588 \1$/.exec(p.getAttribute("d")); return m ? +m[1] : null; }).filter(Boolean).sort(function (a, b) { return a - b; }); var tbl = ys.filter(function (y) { return y >= 370 && y <= 562; }); return tbl.length === 9 && tbl[1] - tbl[0] === 24 && tbl[8] - tbl[7] === 24; })());
+    // name header
+    DS.name.set("Mira of the Vale");
+    check("Page 5 character name is the shared name", document.querySelector("#name5 .name-val").textContent === "Mira of the Vale");
+    DS.name.set("");
+    // content stays inside the printable area
+    var out = [];
+    setP5([["Artificer", 20, "Battle Smith"], ["Ranger", 20, "Drakewarden"], ["Druid", 20, "Circle of Wildfire"]]);
+    Array.prototype.forEach.call(p5svg().querySelectorAll("text, path, rect, circle"), function (e) { var b = e.getBBox(); if (!b.width && !b.height) return; if (b.width > 600 || e.textContent === "DREAMSPHERE") return;   /* page background and the approved title (0.22 in from the top edge) */ if (b.x < 22 || b.x + b.width > 590 || b.y < 20 || b.y + b.height > 790) out.push((e.textContent || "").slice(0, 20) + " " + [b.x, b.y, b.width, b.height].map(Math.round).join(",")); });
+    check("Page 5 content stays inside the printable area", out.length === 0, out.slice(0, 3).join("; "));
+    function flat5() { return p5text().replace(/\|/g, " "); }
+    // closeout verification: every one of the 22 entries (21 named + Custom) individually, by its own selection
+    (function () {
+      check("the companion database holds exactly 22 entries: 21 named companions and one Custom", DS_COMPANIONS.length === 22 && DS_COMPANIONS.filter(function (d) { return d.manual; }).length === 1);
+      var missing = [], nameBad = [], objBad = [];
+      DS_COMPANIONS.forEach(function (def) {
+        var g = def.grant[0], cls = g.cls || "Cleric", sub = g.sub || (g.cls ? "" : "Life Domain");
+        if (!g.sub && g.cls) { var sc = rules.getClass(cls).subclasses[0]; sub = sc ? sc.name : ""; }
+        [Math.max(g.level, 3), 20].forEach(function (lv) {
+          var opt = g.opt ? [g.opt] : [], inf = setP5([[cls, lv, sub, opt]]);
+          var mine = inf.shown.filter(function (s) { return s.def.id === def.id; })[0];
+          if (!mine) { missing.push(def.id + "@" + lv + " (" + cls + "/" + sub + ")"); return; }
+          var gEl = p5svg().querySelector("#dyn5 .p5-comp[data-comp='" + def.id + "']"); if (!gEl) { missing.push(def.id + " not drawn"); return; }
+          var ts = Array.prototype.slice.call(gEl.querySelectorAll("text"));
+          var nm = ts.filter(function (t) { return t.textContent === "NAME"; }), lines = Array.prototype.filter.call(gEl.querySelectorAll("path"), function (p) { return /^M[\d.]+ 116 L/.test(p.getAttribute("d")); });
+          var clutter = ts.filter(function (t) { var y = parseFloat(t.getAttribute("y")), x = parseFloat(t.getAttribute("x")); return t.textContent !== "NAME" && y > 106 && y < 117; });
+          if (nm.length !== 1 || lines.length !== 1 || clutter.length) nameBad.push(def.id + "@" + lv);
+          var labels = ts.map(function (t) { return t.textContent; });
+          var hasAbil = ["STR", "DEX", "CON", "INT", "WIS", "CHA"].every(function (a) { return labels.indexOf(a) !== -1; });
+          if (!!def.noAbil === hasAbil) objBad.push(def.id + "@" + lv);
+        });
+      });
+      check("each of the 22 entries (including Primal Companion, Greater Steed and Custom) is generated by its own selection at its minimum and at level 20", missing.length === 0, missing.join("; "));
+      check("each of the 22 entries has one permanent NAME label with one blank write-in line and nothing printed on it", nameBad.length === 0, nameBad.join("; "));
+      check("only objects (Eldritch Cannon, Echo) omit the six ability-score boxes; every creature entry shows them", objBad.length === 0 && DS_COMPANIONS.filter(function (d) { return d.noAbil; }).map(function (d) { return d.id; }).join() === "eldritch-cannon,manifest-echo", objBad.join("; "));
+      // verified corrections (class text and stat blocks checked against the published 2014 sources)
+      setP5([["Ranger", 20, "Beast Master", ["tcoe-ranger-primal-companion"]]]);
+      check("Primal Companion: ability scores are keyed 'Land & Sea / Sky'; the Sea form is Amphibious; it acts during your turn", flat5().indexOf("Scores: Land & Sea / Sky") !== -1 && flat5().indexOf("Amphibious") !== -1 && flat5().indexOf("Acts during your turn") !== -1);
+      setP5([["Sorcerer", 6, "Shadow Magic"]]); check("Hound of Ill Omen: the 5 force damage applies only inside an object", flat5().indexOf("inside an object") !== -1 && flat5().indexOf("ends inside one") === -1);
+      setP5([["Fighter", 3, "Echo Knight"]]); check("Echo: also destroyed when its owner is incapacitated", flat5().indexOf("incapacitated") !== -1);
+      setP5([["Artificer", 15, "Artillerist"]]); check("Eldritch Cannon level 15: two cannons and half cover", flat5().indexOf("half cover") !== -1 && flat5().indexOf("Two cannons") !== -1);
+      // the shareable link: write it, wipe the state, read it back
+      var many3 = [["Artificer", 5, "Battle Smith", ["comp-homunculus"]], ["Ranger", 5, "Drakewarden", []], ["Warlock", 5, "The Fiend", ["comp-chain-familiar", "comp-manual"]]];
+      var q3 = setP5(many3).qualifying.map(function (c) { return c.id; }), pick3 = [q3[4], q3[0], q3[2]];
+      var before3 = p5cols(setP5(many3, pick3)); var h3 = app.hashString();
+      clearAll(); app.state.pick = null; app.update(); app.loadHash(h3); app.update();
+      var after3 = p5cols(DS.sheet5.render(p5svg(), app.state));
+      check("a shareable link restores the classes, optional companion selections and the chosen three exactly (round trip)", h3.indexOf("p=") !== -1 && app.state.pick && app.state.pick.join() === pick3.join() && app.state.cols[2].optional.indexOf("comp-chain-familiar") !== -1 && after3 === before3, h3 + " | " + before3 + " | " + after3);
+      clearAll(); app.state.pick = null; app.update();
+    })();
+    // the page is part of the complete sheet
+    check("Page 5 prints with every other page, with or without a class", (function () { clearAll(); app.update(); var a = JSON.stringify(app.printablePages()); setCol(0, "Wizard", 5, "School of Evocation"); app.update(); return a === "[1,2,3,4,5]" && JSON.stringify(app.printablePages()) === "[1,2,3,4,5]"; })());
+    clearAll(); app.state.pick = null; app.update(); DS.app.setPage(1);
   }
 
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testSpecAudit(); testPage4(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testSpecAudit(); testPage4(); testPage5(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

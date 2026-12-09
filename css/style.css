@@ -40,7 +40,7 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
   aspect-ratio: 8.5 / 11; overflow: hidden; }
 .sheet svg { display: block; width: 100%; height: 100%; }
 #sheet-svg text { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; }
-#sheet2-svg text, #sheet3-svg text, #sheet4-svg text { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; }
+#sheet2-svg text, #sheet3-svg text, #sheet4-svg text, #sheet5-svg text { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; }
 
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); padding: 8px 10px 30px; }
@@ -91,12 +91,16 @@ fieldset label { display: block; font-size: .85rem; padding: 3px 0; }
   main { display: block; padding: 0; margin: 0; max-width: none; }
   .preview { margin: 0; padding: 0; }
   .sheet { display: none !important; }
-  html:not([data-print-pages]) #sheet, html[data-print-pages~="1"] #sheet, html[data-print-pages~="2"] #sheet2, html[data-print-pages~="3"] #sheet3, html[data-print-pages~="4"] #sheet4 {
+  html:not([data-print-pages]) #sheet, html[data-print-pages~="1"] #sheet, html[data-print-pages~="2"] #sheet2, html[data-print-pages~="3"] #sheet3, html[data-print-pages~="4"] #sheet4, html[data-print-pages~="5"] #sheet5 {
     display: block !important; width: 8.5in; height: 10.99in; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0;
     overflow: hidden; break-inside: avoid; page-break-inside: avoid; break-after: auto; page-break-after: auto; position: static; visibility: visible; }
   /* a sheet breaks to the next page only when a later page is printed */
-  html[data-print-pages~="2"] #sheet, html[data-print-pages~="3"] #sheet, html[data-print-pages~="4"] #sheet, html[data-print-pages~="3"] #sheet2, html[data-print-pages~="4"] #sheet2, html[data-print-pages~="4"] #sheet3 { break-after: page; page-break-after: always; }
-  html[data-print-pages="1"] #sheet, html[data-print-pages="2"] #sheet2, html[data-print-pages="3"] #sheet3, html[data-print-pages="4"] #sheet4 { break-after: auto; page-break-after: auto; }
+  html[data-print-pages~="2"] #sheet, html[data-print-pages~="3"] #sheet, html[data-print-pages~="4"] #sheet, html[data-print-pages~="5"] #sheet, html[data-print-pages~="3"] #sheet2, html[data-print-pages~="4"] #sheet2, html[data-print-pages~="5"] #sheet2, html[data-print-pages~="4"] #sheet3, html[data-print-pages~="5"] #sheet3, html[data-print-pages~="5"] #sheet4 { break-after: page; page-break-after: always; }
+  html[data-print-pages="1"] #sheet, html[data-print-pages="2"] #sheet2, html[data-print-pages="3"] #sheet3, html[data-print-pages="4"] #sheet4, html[data-print-pages="5"] #sheet5 { break-after: auto; page-break-after: auto; }
   .sheet svg { display: block; width: 8.5in; height: 11in; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+#companions-body label { display: block; margin: 4px 0; }
+
+.opt-group { margin: 8px 0 2px; font-weight: 600; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.03em; color: #555; }

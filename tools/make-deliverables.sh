@@ -67,3 +67,22 @@ render p4-3-artificer10 4 "Artificer|10|Alchemist|"
 render p4-4-artificer14 4 "Artificer|14|Armorer|"
 render p4-5-artificer18 4 "Artificer|18|Battle%20Smith|"
 render p4-6-multiclass-fighter20-artificer14-bard6 4 "Fighter|20|Champion|;Artificer|14|Artillerist|;Bard|6|College%20of%20Lore|"
+
+# Page 5 (Companions & Connections) previews and the complete five-page PDFs
+render p5-1-blank-no-companions 5 ""
+render p5-2-battle-smith-steel-defender 5 "Artificer|15|Battle%20Smith|"
+render p5-3-beast-master-ranger-companion 5 "Ranger|11|Beast%20Master|"
+render p5-4-drakewarden-drake-companion 5 "Ranger|15|Drakewarden|"
+render p5-5-warlock-chain-familiar 5 "Warlock|9|The%20Fiend|comp-chain-familiar"
+render p5-6-two-companions-steel-defender-wildfire 5 "Artificer|9|Battle%20Smith|;Druid|6|Circle%20of%20Wildfire|"
+render p5-7-three-companions 5 "Artificer|15|Battle%20Smith|;Ranger|15|Drakewarden|;Bard|10|College%20of%20Creation|"
+render p5-8-densest-primal-steel-hound 5 "Artificer|20|Battle%20Smith|;Ranger|20|Beast%20Master|tcoe-ranger-primal-companion;Sorcerer|20|Shadow%20Magic|"
+render p5-9-more-than-three-qualify 5 "Artificer|5|Battle%20Smith|comp-homunculus;Ranger|5|Drakewarden|;Warlock|5|The%20Fiend|comp-chain-familiar+comp-manual"
+render p5-10-noabil-eldritch-cannon-echo-knight 5 "Artificer|9|Artillerist|;Fighter|10|Echo%20Knight|"
+render p5-11-undead-servant-necromancy-simulacrum 5 "Wizard|14|School%20of%20Necromancy|comp-undead-servant+comp-simulacrum"
+render p5-12-spores-fungal-zombie-great-old-one-thrall 5 "Druid|6|Circle%20of%20Spores|;Warlock|14|The%20Great%20Old%20One|"
+render p5-13-densest-new-undead-chain-steed 5 "Cleric|20|Life%20Domain|comp-undead-servant+comp-find-steed;Warlock|20|The%20Fiend|comp-chain-familiar;Artificer|20|Battle%20Smith|"
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/blank-complete-five-pages.pdf" "file:///$ROOT/index.html" >/dev/null 2>&1
+
+# the complete five-page sheet for the three-companion build of p5-7 (Page 1 through Page 5)
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/all-five-pages-battle-smith-drakewarden-creation.pdf" "file:///$ROOT/index.html#Artificer|15|Battle%20Smith|;Ranger|15|Drakewarden|;Bard|10|College%20of%20Creation|" >/dev/null 2>&1
