@@ -243,12 +243,16 @@
 
   /* ---- 7. Page 2: class specializations ---- */
   function p2svg() { return DS.app.getSvg2(); }
-  function trkRows(info) { var o = []; info.groups.forEach(function (g) { if (g.type === "trackers") g.rows.forEach(function (r) { o.push(r); }); }); return o; }
+  function catGroups() { return DS.specs.build(app.state); }   // category view of the same data (layout-independent)
+  function blockTitles() { return Array.prototype.map.call(p2svg().querySelectorAll("#dyn2 .sp-block"), function (g) { return g.getAttribute("data-title"); }); }
+  function trkRows(info) { var o = []; info.groups.forEach(function (g) { if (g.type === "trackers") g.rows.forEach(function (r) { if (r.type !== "label") o.push(r); }); }); return o; }
   function setP2(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2], c[3]); }); return DS.sheet2.render(p2svg(), app.state); }
   var BOX = null, LV = {};
   function validateP2(tag, info, problems) {
     var svg2 = p2svg(), B = DS.sheet2.BOX, dyn = svg2.querySelector("#dyn2");
     if (info.overflow) problems.push(tag + " overflow flag");
+    // transparent click targets (.sp-hit, .sp-edit) are larger than the glyphs by design: measure only what is drawn
+    var hits = dyn.querySelectorAll(".sp-hit, .sp-edit"); Array.prototype.forEach.call(hits, function (h) { h.style.display = "none"; });
     var groups = dyn.querySelectorAll("g.sp-group"), rects = [], circles = 0, lines = 0;
     if (groups.length !== info.groups.length) problems.push(tag + " group count " + groups.length + "/" + info.groups.length);
     Array.prototype.forEach.call(groups, function (g) {
@@ -263,6 +267,7 @@
       var a = rects[i], c = rects[j];
       if (a.x < c.x + c.w - 0.2 && c.x < a.x + a.w - 0.2 && a.y < c.y + c.h - 0.2 && c.y < a.y + a.h - 0.2) problems.push(tag + " overlap " + a.t + " / " + c.t);
     }
+    Array.prototype.forEach.call(hits, function (h) { h.style.display = ""; });
     // legibility floors when printed at actual size (page = 612 x 792 pt, so these are real point sizes)
     if (info.metrics) {
       var mm = info.metrics;
@@ -902,21 +907,21 @@
     info = setP2([["Ranger", 5, "Hunter"]]);
     check("Favored Foe / Tireless / Nature's Veil / Primal Awareness hidden while optional is off", !trkRows(info).some(function (x) { return /Favored Foe|Tireless|Veil|Primal Awareness/.test(x.label); }));
     info = setP2([["Ranger", 6, "Hunter", ["tcoe-ranger-foe", "tcoe-ranger-awareness"]]]);
-    check("Favored Foe (PB, +1d6) appears with its optional group on; Primal Awareness (a spell tracker) does not", trkRows(info).some(function (x) { return x.label === "Favored Foe" && x.count === 6 && x.note.indexOf("+1d6") !== -1; }) && !trkRows(info).some(function (x) { return x.label === "Primal Awareness"; }));
+    check("Favored Foe (PB, +1d6) appears with its optional group on; Primal Awareness (a spell tracker) does not", trkRows(info).some(function (x) { return x.label === "Favored Foe" && x.type === "field" && x.total === "PB" && x.note.indexOf("+1d6") !== -1; }) && !trkRows(info).some(function (x) { return x.label === "Primal Awareness"; }));
     // recharge by level: Bardic Inspiration is long rest only until Font of Inspiration (level 5)
     info = setP2([["Bard", 4, ""]]); r = trkRows(info)[0];
-    check("Bardic Inspiration level 4: d6 dice pool, LR", r.die === "d6" && r.rest === "LR" && info.groups.some(function (g) { return g.title === "DICE POOLS"; }));
+    check("Bardic Inspiration level 4: d6 dice pool, LR, manual current / max field with the CHA mod (min 1) formula, under a BARD heading", r.die === "d6" && r.rest === "LR" && r.type === "field" && r.total === "CHA mod (min 1)" && catGroups().some(function (g) { return g.title === "DICE POOLS"; }) && blockTitles().indexOf("BARD") !== -1);
     info = setP2([["Bard", 5, ""]]); r = trkRows(info)[0];
     check("Bardic Inspiration level 5: d8, SR", r.die === "d8" && r.rest === "SR");
     // categories
     info = setP2([["Fighter", 3, "Battle Master"]]);
     check("Fighter / Battle Master: ability uses (Second Wind), dice pool (Superiority Dice d8 x4), Maneuvers write-in lines",
-      info.groups.some(function (g) { return g.title === "ABILITY USES" && g.rows[0].label === "Second Wind"; }) && info.groups.some(function (g) { return g.title === "DICE POOLS" && g.rows[0].label === "Superiority Dice" && g.rows[0].count === 4 && g.rows[0].die === "d8"; }) && info.groups.some(function (g) { return g.title === "Maneuvers Known" && g.count === 3; }));
+      catGroups().some(function (g) { return g.title === "ABILITY USES" && g.rows[0].label === "Second Wind"; }) && catGroups().some(function (g) { return g.title === "DICE POOLS" && g.rows[0].label === "Superiority Dice" && g.rows[0].count === 4 && g.rows[0].die === "d8"; }) && info.groups.some(function (g) { return g.title === "Maneuvers Known" && g.count === 3; }));
     // large pools are a current / max field, small ones circles
     info = setP2([["Sorcerer", 12, ""]]); r = trkRows(info)[0];
     check("Sorcery Points level 12: 12 circles", r.type === "circles" && r.count === 12);
     info = setP2([["Sorcerer", 13, ""]]); r = trkRows(info)[0];
-    check("Sorcery Points level 13: current / max field (___ / 13)", r.type === "field" && r.total === "13" && info.groups.some(function (g) { return g.title === "RESOURCE POOLS"; }));
+    check("Sorcery Points level 13: current / max field (___ / 13)", r.type === "field" && r.total === "13" && catGroups().some(function (g) { return g.title === "RESOURCE POOLS"; }));
     info = setP2([["Wizard", 2, "School of Abjuration"]]); r = trkRows(info)[0];
     check("Abjuration Wizard: Arcane Ward HP current field with max 2 x level + INT mod", r.type === "field" && r.total === "4 + INT");
     info = setP2([["Wizard", 14, "School of Divination"]]);
@@ -979,6 +984,74 @@
     check("Page 1 prints the added level-dependent damage dice and critical ranges at the right levels", pbad.length === 0, pbad.join("; "));
     var ds = []; ["Death Domain", "Forge Domain", "Life Domain", "Nature Domain", "Order Domain", "Tempest Domain", "Trickery Domain", "Twilight Domain", "War Domain"].forEach(function (d) { if (t1("Cleric", 20, d).indexOf("Divine Strike (2d8)") === -1) ds.push(d); });
     check("all nine Divine Strike domains show 1d8 then 2d8 on Page 1", ds.length === 0, ds.join(","));
+    // rendered presence (not just data): every expected row, option and heading of the category view is really drawn in the SVG, inside the box, under its class heading
+    var miss = []; DS.app.setPage(2);
+    rules.classNames().forEach(function (cn) { var cc = rules.getClass(cn); [null].concat(cc.subclasses).forEach(function (sc) { [1, 4, 10, 20].forEach(function (lv) {
+      if (sc && sc.grantLevel > lv) return;
+      var i3 = setP2([[cn, lv, sc ? sc.name : ""]]), want = DS.specs.build(app.state);
+      if (!want.length) return;
+      var d2 = p2svg().querySelector("#dyn2"), txt = Array.prototype.map.call(d2.querySelectorAll("text"), function (t) { return t.textContent; }).join("|");
+      var tag = cn + "/" + (sc ? sc.name : "-") + "@" + lv;
+      if (blockTitles().indexOf(cn.toUpperCase()) === -1 && i3.layout === "class") miss.push(tag + " no class heading");
+      want.forEach(function (g) {
+        if (g.type === "trackers") g.rows.forEach(function (r) { if (txt.indexOf(r.label) === -1) miss.push(tag + " tracker " + r.label); });
+        else if (g.type === "style" || g.type === "checklist") g.options.forEach(function (o) { if (txt.indexOf(o) === -1) miss.push(tag + " option " + o); });
+        else if (g.type === "lines" && txt.toUpperCase().indexOf(String(g.title).toUpperCase()) === -1) miss.push(tag + " lines " + g.title);
+      });
+      Array.prototype.forEach.call(d2.querySelectorAll("text"), function (t) { if (!t.textContent) return; var b = t.getBBox(); if (b.y < 612 || b.y + b.height > 752 || b.x < 26 || b.x + b.width > 586) miss.push(tag + " outside box: " + t.textContent.slice(0, 20)); });
+    }); }); });
+    check("every expected Page 2 row, option and heading is actually drawn inside the box under its class heading (all classes and subclasses, levels 1, 4, 10, 20)", miss.length === 0, miss.length + ": " + miss.slice(0, 5).join("; "));
+    // grouping: base class and subclass content of one class share a block; trackers sit with their selections
+    info = setP2([["Fighter", 10, "Battle Master"]]);
+    var ord = info.placed.map(function (p) { return info.groups[p.gi].title; });
+    check("Fighter / Battle Master reading order inside the FIGHTER block: Fighting Style, Second Wind row, Maneuvers Known, Superiority Dice row", info.layout === "class" && blockTitles().join() === "FIGHTER" && ord.join("|") === "FIGHTING STYLE|RESOURCES|Maneuvers Known|RESOURCES", ord.join("|") + " / " + info.layout);
+    info = setP2([["Warlock", 12, "The Fiend"]]);
+    check("Warlock block keeps Eldritch Invocations, Invocation use rows and Pact Boon together", blockTitles().join() === "WARLOCK" && info.layout === "class");
+    info = setP2([["Bard", 4, "College of Eloquence"], ["Warlock", 4, "The Great Old One"]]);
+    check("Bard 4 / Warlock 4: BARD and WARLOCK blocks, Bardic Inspiration inside the Bard block", blockTitles().join() === "BARD,WARLOCK" || blockTitles().join() === "WARLOCK,BARD");
+    info = setP2([["Fighter", 20, "Battle Master"], ["Monk", 20, "Way of the Four Elements"], ["Sorcerer", 20, "Draconic Bloodline"]]);
+    check("Fighter / Monk / Sorcerer: one block per class", blockTitles().sort().join() === "FIGHTER,MONK,SORCERER" && !info.overflow);
+    // ability-dependent capacities are manual current / max fields; level- and class-data capacities keep fixed circles
+    var modBad = [], fixedBad = [];
+    rules.classNames().forEach(function (cn) { var cc = rules.getClass(cn); [null].concat(cc.subclasses).forEach(function (sc) {
+      trkRows(setP2([[cn, 20, sc ? sc.name : "", cc.optional ? cc.optional.map(function (o) { return o.group || o.name; }) : []]])).forEach(function (x) {
+        if (/ mod/.test(x.note || "") && x.type === "circles") modBad.push(cn + ":" + x.label);
+        if (x.type === "field" && /mod/.test(x.total || "") && x.count) modBad.push(cn + ":" + x.label + " field with count");
+      });
+    }); });
+    check("no tracker with an ability-modifier capacity is drawn as fixed circles (all are manual fields with the formula)", modBad.length === 0, modBad.join(","));
+    info = setP2([["Bard", 10, ""]]); r = trkRows(info)[0];
+    check("Bardic Inspiration: die d10 and 'LR'->'SR' recharge from level 5 kept, capacity is a manual field '___ / CHA mod (min 1)'", r.type === "field" && r.die === "d10" && r.rest === "SR" && r.total === "CHA mod (min 1)");
+    info = setP2([["Paladin", 5, ""]]);
+    check("Divine Sense shows '1 + CHA mod' as a field; Lay on Hands keeps its class-level pool field", trkRows(info).some(function (x) { return x.label === "Divine Sense" && x.type === "field" && x.total === "1 + CHA mod"; }) && trkRows(info).some(function (x) { return x.label === "Lay on Hands" && x.total === "25"; }));
+    info = setP2([["Fighter", 20, "Battle Master"]]);
+    check("class-level capacities stay fixed circles (Action Surge 2, Indomitable 3, Superiority Dice 6)", trkRows(info).some(function (x) { return x.label === "Action Surge" && x.type === "circles" && x.count === 2; }) && trkRows(info).some(function (x) { return x.label === "Superiority Dice" && x.count === 6; }));
+    // proficiency bonus is never calculated or assumed (standard multiclass and gestalt characters differ): PB-dependent capacities are manual fields
+    var pbBad = [], pbN = 0;
+    rules.classNames().forEach(function (cn) { var cc = rules.getClass(cn); [null].concat(cc.subclasses).forEach(function (sc) {
+      trkRows(setP2([[cn, 20, sc ? sc.name : "", cc.optional ? cc.optional.map(function (o) { return o.group || o.name; }) : []]])).forEach(function (x) {
+        if (x.total === "PB") { pbN++; if (x.type !== "field" || x.count) pbBad.push(cn + ":" + x.label); }
+        if (x.note === "PB" || (x.type === "circles" && /PB/.test(x.note || ""))) pbBad.push(cn + ":" + x.label + " PB circles");
+      });
+    }); });
+    check("every proficiency-bonus capacity is a manual '___ / PB' field, none drawn as circles (" + pbN + " found)", pbBad.length === 0 && pbN >= 18, pbBad.join(",") + " n=" + pbN);
+    var srcCalc = /proficiency|pb/i.test(String(DS.specs.build)) && /Math\.(ceil|floor)\(.*(level|lvl)/.test(String(DS.specs.build));
+    check("no proficiency bonus is computed from levels anywhere in the specialization engine", !srcCalc);
+    info = setP2([["Fighter", 20, "Battle Master"], ["Wizard", 20, "Bladesinging"]]);
+    check("gestalt / multiclass: PB trackers read '___ / PB' whatever the combined levels (Bladesong)", trkRows(info).some(function (x) { return x.label === "Bladesong" && x.type === "field" && x.total === "PB"; }) && trkRows(info).some(function (x) { return x.label === "Action Surge" && x.count === 2; }));
+    // very full builds keep class identity: every class is named by a block heading, a continuation heading or a run-in label
+    var heavy = [["Artificer", "Armorer"], ["Fighter", "Battle Master"], ["Ranger", "Hunter"], ["Warlock", "The Fiend"], ["Fighter", "Rune Knight"]], idBad = [], layouts = {};
+    [[0, 1, 2], [0, 2, 3], [1, 2, 3], [4, 2, 3], [0, 4, 2]].forEach(function (ix) {
+      [false, true].forEach(function (allOpt) {
+        var cols = ix.map(function (k) { var o = rules.getClass(heavy[k][0]).optional || []; return [heavy[k][0], 20, heavy[k][1], allOpt ? rules.optionalGroups(heavy[k][0], heavy[k][1], 20).map(function (g) { return g.group; }) : []]; });
+        var i4 = setP2(cols), d3 = p2svg().querySelector("#dyn2"), txt = Array.prototype.map.call(d3.querySelectorAll("text"), function (t) { return t.textContent; }).join("|").toUpperCase();
+        layouts[i4.layout] = (layouts[i4.layout] || 0) + 1;
+        if (i4.overflow || ["class", "class-split", "class-runin", "class-runin-split"].indexOf(i4.layout) === -1) idBad.push(cols.map(function (c) { return c[0]; }).join("+") + " layout " + i4.layout);
+        cols.forEach(function (c) { if (txt.indexOf(c[0].toUpperCase()) === -1) idBad.push(c[0] + " not named in " + cols.map(function (c2) { return c2[0]; }).join("+")); });
+        if (i4.layout === "class-split" && d3.querySelectorAll('.sp-block[data-cont="1"]').length === 0) idBad.push("split without continuation heading");
+      });
+    });
+    check("very full builds never drop class identity (headings, continuation headings or run-in names) and never overflow", idBad.length === 0, idBad.slice(0, 4).join("; ") + " " + JSON.stringify(layouts));
     // optional-feature replacement: one checkbox per feature; both pages follow the same state and class data
     var rids = rules.optionalGroups("Ranger", "Hunter", 20).map(function (g) { return g.group; });
     check("each Ranger optional feature has its own checkbox id (Deft Explorer, Roving, Tireless are separate)", ["tcoe-ranger-explorer", "tcoe-ranger-roving", "tcoe-ranger-tireless", "tcoe-ranger-foe", "tcoe-ranger-awareness", "tcoe-ranger-veil"].every(function (g) { return rids.indexOf(g) !== -1; }) && new Set(rids).size === rids.length);

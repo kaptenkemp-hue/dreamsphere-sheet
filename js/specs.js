@@ -44,8 +44,13 @@
     }
     if (cap === "level") return circles(Math.min(20, level));
     if (typeof cap === "number") return circles(cap);
-    if (cap && cap.mod) { var mu = cap.mult || 1; row.type = "circles"; row.count = 5 * mu + (cap.plus || 0); row.note = (cap.plus ? cap.plus + " + " : "") + (mu > 1 ? mu + "× " : "") + cap.mod + " mod"; return done(row); }
-    if (cap && cap.pb) { row.type = "circles"; row.count = 6; row.note = "PB"; return done(row); }
+    // ability-dependent capacity: the sheet cannot know the modifier, so it is a manual current / max field with the formula as the max
+    if (cap && cap.mod) {
+      var mu = cap.mult || 1, f = (cap.plus ? cap.plus + " + " : "") + (mu > 1 ? mu + " × " : "") + cap.mod + " mod" + (cap.min ? " (min " + cap.min + ")" : "");
+      row.type = "field"; row.total = f; return done(row);
+    }
+    // proficiency bonus depends on total character level, which the sheet never assumes (standard multiclass and gestalt differ): manual current / max field
+    if (cap && cap.pb) { row.type = "field"; row.total = "PB"; return done(row); }
     if (cap && cap.per !== undefined) { row.type = "field"; row.total = String(cap.per * level + (cap.plus || 0)) + (cap.addMod ? " + " + cap.addMod : ""); return done(row); }
     var v = scaleAt(cap, level);
     if (typeof v === "string") { row.type = "text"; row.text = v === "unlimited" ? "Unlimited" : v; return done(row); }
@@ -65,6 +70,14 @@
    * Categories shared between classes are merged: fighting styles (one list, picks summed), write-in lines and option
    * checklists with the same label or `category` (counts/picks summed, options united), so e.g. Bard + Rogue share one
    * EXPERTISE group. Trackers and values stay one row per source. */
+  /* ownership: which class (and whether its base class or its subclass) granted a group's content, for the class-grouped layout */
+  function own(g, u) { (g.owners = g.owners || []).push({ cls: u.cls, sub: u.tag !== u.cls, tag: u.tag }); }
+  function ownerOf(owners) {
+    var cls = {}, n = 0, rank = 1, subName = "";
+    owners.forEach(function (o) { if (!cls[o.cls]) { cls[o.cls] = 1; n++; } if (!o.sub) rank = 0; if (o.sub && !subName) subName = o.tag; });
+    return { owner: n > 1 ? "~shared" : owners[0].cls, rank: rank, ownerSub: subName };
+  }
+
   function build(state, opts) {
     opts = opts || {};
     var style = null, checklists = {}, lines = {}, order = [], values = [], trackers = [];
@@ -75,7 +88,7 @@
         if (it.kind === "style") {
           var picks = scaleAt(it.picks, lvl) || 0;
           if (!style) { style = { type: "style", key: "style", title: "FIGHTING STYLE", picks: 0, srcs: [], elig: {}, opts: [] }; order.push(style); }
-          style.picks += picks; style.opts = style.opts.concat(it.options);
+          style.picks += picks; style.opts = style.opts.concat(it.options); own(style, u);
           var sr = null;
           style.srcs.forEach(function (x) { if (x.cls === u.cls) sr = x; });
           if (!sr) { sr = { cls: u.cls, abbr: ABBR[u.cls] || u.cls.slice(0, 3), picks: 0 }; style.srcs.push(sr); }
@@ -86,13 +99,13 @@
           if (!o.length) return;
           var ck = "check:" + cat, g = checklists[ck];
           if (!g) { g = checklists[ck] = { type: "checklist", key: ck, title: it.category || it.label, tags: [], picks: 0, opts: [] }; order.push(g); }
-          g.picks += scaleAt(it.picks, lvl) || 1; g.opts = g.opts.concat(o.map(function (n) { return { n: n, s: "PHB" }; })); addTag(g.tags, u.tag);
+          g.picks += scaleAt(it.picks, lvl) || 1; g.opts = g.opts.concat(o.map(function (n) { return { n: n, s: "PHB" }; })); addTag(g.tags, u.tag); own(g, u);
         } else if (it.kind === "lines") {
           var n = scaleAt(it.count, lvl) || 0;
           if (n <= 0) return;
           var lk = "lines:" + cat, l = lines[lk];
           if (!l) { l = lines[lk] = { type: "lines", key: lk, title: it.category || it.label, tags: [], count: 0, parts: [] }; order.push(l); }
-          l.count += n; addTag(l.tags, u.tag); l.parts.push({ src: norm(u.tag), n: n });
+          l.count += n; addTag(l.tags, u.tag); l.parts.push({ src: norm(u.tag), n: n }); own(l, u);
         } else if (it.kind === "value") {
           var v = scaleAt(it.values, lvl);
           if (v !== null && v !== "") values.push({ key: "val:" + norm(it.label) + ":" + norm(u.tag), label: it.label, value: String(v), tag: u.tag });
@@ -101,10 +114,10 @@
           // own limited uses the sheet cannot know about: nothing is assumed to be selected, the player names it and marks the uses.
           var nr = scaleAt(it.rows, lvl) || 1;
           for (var ui = 0; ui < nr; ui++) trackers.push({ type: "named", label: it.label, count: it.marks || 3, note: it.note ? String(scaleAt(it.note, lvl)) : "", rest: "", die: null,
-            tag: u.tag, key: "trk:" + norm(it.label) + ":" + norm(u.tag) + ":" + ui, cat: "use" });
+            tag: u.tag, cls: u.cls, sub: u.tag !== u.cls, key: "trk:" + norm(it.label) + ":" + norm(u.tag) + ":" + ui, cat: "use" });
         } else if (it.kind === "tracker" || it.kind === "record") {
           var r = it.kind === "record" ? recordRow(it, lvl) : trackerRow(it, lvl);
-          r.tag = u.tag; r.key = "trk:" + norm(it.label) + ":" + norm(u.tag);
+          r.tag = u.tag; r.cls = u.cls; r.sub = u.tag !== u.cls; r.key = "trk:" + norm(it.label) + ":" + norm(u.tag);
           r.cat = it.kind === "record" ? "rec" : r.die ? "dice" : (it.cat === "pool" || (r.type === "field" && it.cat !== "use")) ? "pool" : "use";
           trackers.push(r);
         }
@@ -144,7 +157,28 @@
       });
     }
     if (values.length) groups.push({ type: "values", key: "values", title: "CLASS VALUES", rows: values });
+    if (opts.byClass) return classGroups(groups, trackers, state);
     return groups;
+  }
+
+  /* Class-grouped variant: every selection group and tracker belongs to the class (or shared pool) that granted it, in the reading order
+   * base class selections, base class trackers, subclass selections, subclass trackers. Trackers are split per class and level of source and
+   * carry no heading of their own (the class block names them). Consolidated groups that several classes feed (Fighting Style) are shared. */
+  function classGroups(groups, trackers, state) {
+    var out = [], pos = 0, colOf = {};
+    state.cols.forEach(function (c, i) { if (c.cls && colOf[c.cls] === undefined) colOf[c.cls] = i; });
+    groups.forEach(function (g) {
+      if (g.type === "trackers") return;
+      var o = g.owners ? ownerOf(g.owners) : { owner: "~shared", rank: 0, ownerSub: "" };
+      g.owner = o.owner; g.rank = o.rank; g.ownerSub = o.ownerSub; g.pos = pos++; g.colIdx = o.owner === "~shared" ? -1 : colOf[o.owner]; out.push(g);
+    });
+    var tg = {};
+    trackers.forEach(function (r) {
+      var k = r.cls + "|" + (r.sub ? 1 : 0);
+      if (!tg[k]) { tg[k] = { type: "trackers", key: "trackers:" + norm(r.cls) + ":" + (r.sub ? "sub" : "base"), title: "RESOURCES", cont: true, rows: [], owner: r.cls, rank: r.sub ? 1 : 0, ownerSub: r.sub ? r.tag : "", pos: pos++, colIdx: colOf[r.cls] }; out.push(tg[k]); }
+      tg[k].rows.push(r);
+    });
+    return out;
   }
 
   /* Fillable marks a group must render (used by tests): circles for options/trackers, lines for write-ins/fields. */

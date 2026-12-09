@@ -18,13 +18,14 @@
     rules.classNames().forEach(function (cn) { [null].concat(rules.getClass(cn).subclasses).forEach(function (sc) { combos.push({ cn: cn, sub: sc ? sc.name : "", w: weight(cn, sc ? sc.name : "", withOpt) }); }); });
     var byClass = {}; combos.forEach(function (c) { (byClass[c.cn] = byClass[c.cn] || []).push(c); });
     var top = []; Object.keys(byClass).forEach(function (k) { byClass[k].sort(function (a, b) { return b.w - a.w; }); top = top.concat(byClass[k].slice(0, 3)); });
-    var res = { n: 0, overflow: [], compact: 0, minComfort: 0, byComfort: {}, withOpt: withOpt }, n = top.length;
+    var res = { n: 0, overflow: [], density: [], compact: 0, minComfort: 0, byComfort: {}, withOpt: withOpt }, n = top.length;
     function one(idx) {
       var b = idx.map(function (i) { return [top[i].cn, 20, top[i].sub]; });
       var cls = {}; for (var q = 0; q < b.length; q++) { if (cls[b[q][0]]) return; cls[b[q][0]] = 1; }
       setCols(b, withOpt); var info = S2.render(app.getSvg2(), app.state);
-      res.n++; if (info.compact) res.compact++;
+      res.n++; res.layouts = res.layouts || {}; res.layouts[info.layout] = (res.layouts[info.layout] || 0) + 1; if (info.compact) res.compact++;
       res.byComfort[info.level] = (res.byComfort[info.level] || 0) + 1;
+      if (info.layout !== "class") res.density.push(b.map(function (x) { return x[0] + "/" + x[2]; }).join(" + "));
       if (info.overflow) res.overflow.push(b.map(function (x) { return x[0] + "/" + x[2]; }).join(" + "));
     }
     for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) { one([i, j]); for (var k = j + 1; k < n; k++) one([i, j, k]); }

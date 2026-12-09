@@ -48,7 +48,7 @@
       trkPitch: (compact ? 8.6 : 9.2) * s, trkR: 3.0 * s, trkStep: 7.8 * s, fieldW: 24 * s, valPitch: 8 * s, gapV: (compact ? 1.2 : GAPV) * s,
     };
   }
-  function titleText(g) { return g.title.toUpperCase(); }
+  function titleText(g) { return (g.runin ? g.runin + " · " : "") + g.title.toUpperCase(); }
   function tagText(g) {
     if (g.type === "style") return g.tag;
     if (g.type === "checklist") return g.picks > 1 ? g.tag + " · choose " + g.picks : g.tag;
@@ -61,6 +61,7 @@
   }
 
   function trackerRowWidth(r, m) {
+    if (r.type === "label") return tw(r.label, m.title, true) + 5;
     var lab = r.label + (r.die ? " (" + r.die + ")" : "");
     var w = tw(lab, m.body) + 6;
     if (r.type === "circles") w += r.count * m.trkStep + (r.note ? tw(r.note, m.tag) + 4 : 0);
@@ -146,6 +147,150 @@
   }
 
   function spanWidth(span) { return span * BOX.colW + (span - 1) * BOX.gap; }
+
+  /* ---- class-grouped layout (preferred) ----
+   * Content is grouped by the class that granted it: a block per class (plus one for groups several classes share, such as Fighting Style), with
+   * the reading order base selections, base trackers, subclass selections, subclass trackers. Each block gets as many columns as it needs (not equal
+   * shares) and several small blocks may share columns. Inside a block the order is kept (no reshuffling for density). Used whenever it fits at some
+   * text size; otherwise the density-first layouts below take over. */
+  function innerPack(groups, m, k, maxH) {
+    // order-preserving beam search: groups are placed in reading order; each may take any span/column that is free, and the best few partial layouts
+    // (lowest tallest column, then lowest total) are kept, so related groups stay together while the block still fills its columns well
+    var W = 24, states = [{ colY: [], placed: [], bottom: 0 }], i, w = function (sp) { return sp * BOX.colW + (sp - 1) * BOX.gap; };
+    for (i = 0; i < k; i++) states[0].colY.push(0);
+    for (var gi = 0; gi < groups.length; gi++) {
+      var next = [], opts = [];
+      for (var sp = 1; sp <= k; sp++) { var sz = sizeGroup(groups[gi], m, w(sp)); if (sz.h < Infinity) opts.push({ sp: sp, sz: sz }); }
+      states.forEach(function (st0) {
+        opts.forEach(function (o) {
+          for (var st = 0; st + o.sp <= k; st++) {
+            var y = 0, c; for (c = st; c < st + o.sp; c++) y = Math.max(y, st0.colY[c]);
+            var bot = y + o.sz.h; if (bot > maxH + 0.001) continue;
+            var cy = st0.colY.slice(); for (c = st; c < st + o.sp; c++) cy[c] = bot + m.gapV;
+            next.push({ colY: cy, placed: st0.placed.concat([{ gi: gi, span: o.sp, start: st, y: y, sz: o.sz }]), bottom: Math.max(st0.bottom, bot) });
+          }
+        });
+      });
+      if (!next.length) return null;
+      next.sort(function (a2, b2) { return a2.bottom - b2.bottom || a2.colY.reduce(function (x, y) { return x + y; }, 0) - b2.colY.reduce(function (x, y) { return x + y; }, 0); });
+      states = next.slice(0, W);
+    }
+    return { placed: states[0].placed, h: states[0].bottom };
+  }
+  function classBlocks(groups) {
+    var order = [], by = {};
+    groups.forEach(function (g, gi) {
+      var k = g.owner || "~shared";
+      if (!by[k]) { by[k] = { owner: k, items: [], sub: "" }; order.push(by[k]); }
+      by[k].items.push({ g: g, gi: gi }); if (g.ownerSub && !by[k].sub) by[k].sub = g.ownerSub;
+    });
+    order.forEach(function (b) { b.col = b.owner === "~shared" ? -1 : Math.min.apply(null, b.items.map(function (x) { return x.g.colIdx; })); });
+    order.sort(function (a, b) { return a.col - b.col; });   // shared groups first, then the classes in the order of the class columns
+    order.forEach(function (b) { b.items.sort(function (x, y) { return x.g.rank - y.g.rank || x.g.pos - y.g.pos; }); });
+    return order;
+  }
+  /* Lay out a list of blocks (a block is a class's groups, or one continuation chunk of it). A continuation chunk has a compact heading.
+   * hmax is the height available (BOX.h, or a large number to measure how much a layout would need). */
+  function withRunin(g, label) {
+    var c = {}; for (var k in g) c[k] = g[k];
+    if (g.type === "trackers") c.rows = [{ type: "label", label: label }].concat(g.rows); else c.runin = label;
+    return c;
+  }
+  function layoutBlocks(blocks, m, hmax, runin) {
+    var clones = {};
+    if (runin) blocks = blocks.map(function (b) {
+      var label = (b.owner === "~shared" ? "SHARED" : b.owner.toUpperCase()) + (b.cont ? " · cont." : "");
+      return { owner: b.owner, sub: b.sub, col: b.col, cont: b.cont, items: b.items.map(function (x, i) { if (i) return x; var c2 = withRunin(x.g, label); clones[x.gi] = c2; return { g: c2, gi: x.gi }; }) };
+    });
+    var n = blocks.length, hbFull = runin ? 0 : m.title + 3, hbCont = runin ? 0 : m.tag + 3.2;
+    var opts = blocks.map(function (b) {
+      var hb = b.cont ? hbCont : hbFull, by = [null];
+      for (var s2 = 1; s2 <= BOX.cols; s2++) {
+        var ip = innerPack(b.items.map(function (x) { return x.g; }), m, s2, hmax - hb);
+        by.push(ip ? { h: hb + ip.h + 1, ip: ip, hb: hb } : null);
+      }
+      return by;
+    });
+    // whole classes may swap places, but the chunks of one class always stay in reading order
+    var units = [], ui = {};
+    blocks.forEach(function (b, bi) { if (ui[b.owner] === undefined) { ui[b.owner] = units.length; units.push([]); } units[ui[b.owner]].push(bi); });
+    var perms = [];
+    (function permute(arr, rest) { if (!rest.length) { perms.push(arr); return; } rest.forEach(function (u, k) { permute(arr.concat(u), rest.slice(0, k).concat(rest.slice(k + 1))); }); })([], units);
+    var best = null, bestOrder = null, order = null;
+    function walk(bi, colY, plan, maxB) {
+      if (bi === n) {
+        var score = maxB * 100 + plan.reduce(function (a, p) { return a + p.y; }, 0);
+        if (!best || score < best.score - 0.001) { best = { score: score, plan: plan.slice(), maxB: maxB }; bestOrder = order; }
+        return;
+      }
+      for (var s3 = 1; s3 <= BOX.cols; s3++) {
+        var o = opts[order[bi]][s3]; if (!o) continue;
+        for (var st = 0; st + s3 <= BOX.cols; st++) {
+          var y = 0, c; for (c = st; c < st + s3; c++) y = Math.max(y, colY[c]);
+          if (y + o.h > hmax + 0.001) continue;
+          var prev = bi > 0 ? plan[bi - 1] : null, pen = 0;
+          // reading order: a continuation chunk comes after its first chunk (further right, or lower), never above or to the left of it
+          if (prev && blocks[order[bi]].owner === blocks[order[bi - 1]].owner && (y < prev.y - 0.5 || (y <= prev.y + 0.5 && st < prev.start))) pen = 1000;
+          var cy = colY.slice(); for (c = st; c < st + s3; c++) cy[c] = y + o.h + m.gapV;
+          plan.push({ span: s3, start: st, y: y, o: o }); walk(bi + 1, cy, plan, Math.max(maxB, y + o.h + pen)); plan.pop();
+        }
+      }
+    }
+    for (var pi = 0; pi < perms.length; pi++) { order = perms[pi]; walk(0, [0, 0, 0], [], 0); if (best && pi === 0 && best.maxB <= hmax) break; }
+    if (!best || best.maxB > hmax + 0.001) return null;
+    var placed = [], blockPl = [];
+    best.plan.forEach(function (pl, bi) {
+      var bk = blocks[bestOrder[bi]];
+      blockPl.push({ block: bk, start: pl.start, span: pl.span, y: pl.y, hb: pl.o.hb, h: pl.o.h });
+      pl.o.ip.placed.forEach(function (q) {
+        placed.push({ gi: bk.items[q.gi].gi, span: q.span, start: pl.start + q.start, y: pl.y + pl.o.hb + q.y, sz: q.sz });
+      });
+    });
+    return { placed: placed, blocks: blockPl, bottom: best.maxB, clones: clones, runin: !!runin };
+  }
+  function classLayout(groups, m, runin) { return layoutBlocks(classBlocks(groups), m, BOX.h, runin); }
+
+  /* A class block that cannot sit in one rectangle continues in another column under a compact heading. Starting from the whole blocks,
+   * the block that is tallest is cut at the point that balances the halves; each cut is tried at three points and the one needing the least
+   * height is kept, until everything fits (at most three cuts). Class identity stays on every piece. */
+  function splitClassLayout(groups, m, runin) {
+    var blocks = classBlocks(groups), LIM = 1000, i;
+    for (var cuts = 0; cuts < 4; cuts++) {
+      var r = layoutBlocks(blocks, m, BOX.h, runin);
+      if (r) return r;
+      var cand = [];
+      blocks.forEach(function (b, bi) {
+        if (b.items.length < 2) return;
+        var tot = b.items.reduce(function (a, x) { return a + sizeGroup(x.g, m, spanWidth(3)).h; }, 0), acc = 0, half = tot / 2, mid = 1;
+        for (i = 0; i < b.items.length - 1; i++) { acc += sizeGroup(b.items[i].g, m, spanWidth(3)).h; if (acc >= half) { mid = i + 1; break; } mid = i + 1; }
+        [mid, mid - 1, mid + 1].forEach(function (k) {
+          if (k < 1 || k > b.items.length - 1) return;
+          var b1 = { owner: b.owner, items: b.items.slice(0, k), sub: b.sub, col: b.col, cont: b.cont }, b2 = { owner: b.owner, items: b.items.slice(k), sub: b.sub, col: b.col, cont: true };
+          var nb = blocks.slice(0, bi).concat([b1, b2], blocks.slice(bi + 1)), t = layoutBlocks(nb, m, LIM, runin);
+          if (t) cand.push({ blocks: nb, need: t.bottom, tot: tot });
+        });
+      });
+      if (!cand.length) return null;
+      cand.sort(function (a, b) { return a.need - b.need || b.tot - a.tot; });
+      blocks = cand[0].blocks;
+    }
+    return layoutBlocks(blocks, m, BOX.h, runin);
+  }
+  function drawBlockHeader(parent, bp, m, groups) {
+    var x = BOX.x + bp.start * (BOX.colW + BOX.gap), y = BOX.y + bp.y, w = spanWidth(bp.span), cont = !!bp.block.cont;
+    var name = bp.block.owner === "~shared" ? "SHARED" : bp.block.owner.toUpperCase();
+    var grp = el("g", { "class": "sp-block", "data-title": name, "data-cont": cont ? "1" : "0" });
+    parent.appendChild(grp);
+    if (cont) {
+      grp.appendChild(el("text", { x: x, y: y + m.tag, "font-size": m.tag, "font-weight": "bold", fill: "#444", "class": "sp-block-title" }, name + " · cont."));
+      if (bp.block.sub) grp.appendChild(el("text", { x: x + w, y: y + m.tag, "font-size": m.tag, fill: "#777", "text-anchor": "end" }, bp.block.sub));
+      grp.appendChild(el("line", { x1: x, y1: y + m.tag + 1.3, x2: x + w, y2: y + m.tag + 1.3, stroke: "#999", "stroke-width": 0.4 }));
+      return;
+    }
+    grp.appendChild(el("text", { x: x, y: y + m.title, "font-size": m.title, "font-weight": "bold", fill: "#1b1b1b", "class": "sp-block-title" }, name));
+    if (bp.block.sub) grp.appendChild(el("text", { x: x + w, y: y + m.title, "font-size": m.tag, fill: "#666", "text-anchor": "end" }, bp.block.sub));
+    grp.appendChild(el("line", { x1: x, y1: y + m.title + 1.4, x2: x + w, y2: y + m.title + 1.4, stroke: "#333", "stroke-width": 0.5 }));
+  }
 
   /* Pack groups into 3 columns with optional spans. Tries several orderings; returns placements or null. */
   function pack(groups, m, tries) {
@@ -327,6 +472,7 @@
         var rx = x, ry = top + li * m.trkPitch + m.trkPitch * 0.7;
         rowIdx.forEach(function (idx) {
           var rw = g.rows[idx], lab = rw.label + (rw.die ? " (" + rw.die + ")" : "");
+          if (rw.type === "label") { grp.appendChild(el("text", { x: rx, y: ry, "font-size": m.title, "font-weight": "bold", fill: "#1b1b1b", "class": "sp-runin" }, rw.label)); rx += sz.widths[idx] + sz.gap; return; }
           grp.appendChild(el("text", { x: rx, y: ry, "font-size": m.body, fill: "#111", "class": "sp-text" }, lab));
           var cx0 = rx + tw(lab, m.body) + 6;
           if (rw.type === "circles") {
@@ -374,22 +520,27 @@
     var dyn = svg.querySelector("#dyn2");
     while (dyn.firstChild) dyn.removeChild(dyn.firstChild);
     var groups = DS.specs.build(state);
-    var info = { groups: groups, scale: null, overflow: false, placed: [] };
+    var info = { groups: groups, blocks: null, scale: null, overflow: false, placed: [] };
     if (!groups.length) return info;
-    var placed = null, m = null, compactGroups = null, flowGroups = null;
-    // Most comfortable size first. At each size the normal layout is tried, then a compact one (tighter gaps, one RESOURCES heading):
-    // those change only spacing and headings, never text size, so they come before any size reduction.
-    // A quick search first; only when nothing fits does the packer try many more orderings (still the same text sizes, no content dropped).
-    // Order of preference: normal layout, compact spacing (tighter gaps, one RESOURCES heading), and only after every text size has failed,
-    // the flow layout that lets long lists continue in another column.
-    function attempt(cv, li, tries) {
-      if (cv && !compactGroups) compactGroups = DS.specs.build(state, { merge: true });
-      if (cv === 2 && !flowGroups) flowGroups = splitGroups(compactGroups);
-      var gs = cv === 2 ? flowGroups : cv ? compactGroups : groups;
-      var mm = M(LEVELS[li], !!cv), pl = pack(gs, mm, tries);
-      if (pl) { placed = pl; m = mm; info.scale = LEVELS[li].s; info.level = li; info.compact = !!cv; info.flow = cv === 2; groups = gs; info.groups = gs; }
-    }
-    [40, 800].forEach(function (tries) {
+    var placed = null, m = null, compactGroups = null, flowGroups = null, blocksPl = null;
+    var classG = DS.specs.build(state, { byClass: true });
+    // Preferences, in order: (1) class blocks with their own heading, whole; (2) blocks that continue in another column under a compact heading;
+    // (3) the same with the class name run into the first line of each block, which saves the heading row. Class identity is never dropped.
+    var tiers = [["class", function (mm) { return classLayout(classG, mm, false); }], ["class-split", function (mm) { return splitClassLayout(classG, mm, false); }],
+      ["class-runin", function (mm) { return classLayout(classG, mm, true); }], ["class-runin-split", function (mm) { return splitClassLayout(classG, mm, true); }]];
+    tiers.forEach(function (tier) {
+      for (var lt = 0; lt < LEVELS.length && !placed; lt++) {
+        for (var ct = 0; ct < 2 && !placed; ct++) {
+          var mt = M(LEVELS[lt], !!ct), rt = tier[1](mt);
+          if (rt) {
+            placed = rt.placed; m = mt; blocksPl = rt.runin ? null : rt.blocks; groups = classG.slice();
+            Object.keys(rt.clones || {}).forEach(function (k) { groups[k] = rt.clones[k]; });
+            info.groups = groups; info.scale = LEVELS[lt].s; info.level = lt; info.compact = !!ct; info.layout = tier[0];
+          }
+        }
+      }
+    });
+    if (!placed) [40, 800].forEach(function (tries) {
       for (var li = 0; li < LEVELS.length && !placed; li++) { attempt(0, li, tries); if (!placed) attempt(1, li, tries); }
       for (var lj = 0; lj < LEVELS.length && !placed; lj++) attempt(2, lj, tries);
     });
@@ -403,7 +554,9 @@
       });
     }
     info.metrics = { body: m.body, tag: m.tag, linePitch: m.linePitch, lineMin: m.lineMin };
+    if (blocksPl) blocksPl.forEach(function (bp) { drawBlockHeader(dyn, bp, m, groups); });
     placed.forEach(function (p) { drawGroup(dyn, groups[p.gi], p, m); });
+    if (!info.layout) info.layout = "density";
     info.placed = placed;
     return info;
   }
@@ -425,5 +578,5 @@
   }
 
   window.DS = window.DS || {};
-  window.DS.sheet2 = { splitGroups: splitGroups, build: build, render: render, LEVELS: LEVELS, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
+  window.DS.sheet2 = { classBlocks: classBlocks, layoutBlocks: layoutBlocks, splitClassLayout: splitClassLayout, splitGroups: splitGroups, build: build, render: render, LEVELS: LEVELS, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
 })();
