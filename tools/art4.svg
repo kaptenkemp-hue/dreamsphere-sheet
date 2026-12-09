@@ -1,0 +1,202 @@
+<path d="M29 51 L583 51 C585.764 51 588 48.764 588 46 L588 27 C588 24.236 585.764 22 583 22 L29 22 C26.236 22 24 24.236 24 27 L24 46 C24 48.764 26.236 51 29 51 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="32" y="32.46" font-size="7" fill="#252525" font-weight="bold">CHARACTER NAME</text>
+<text x="424" y="36.02" font-size="9" fill="#252525" font-weight="bold">EQUIPMENT &amp; INVENTORY</text>
+<path d="M24 57 h184 v17 h-184 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M29 161 L203 161 C205.764 161 208 158.764 208 156 L208 62 C208 59.236 205.764 57 203 57 L29 57 C26.236 57 24 59.236 24 62 L24 156 C24 158.764 26.236 161 29 161 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 74 L208 74" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="91.9195" y="67.63" font-size="8.5" fill="#252525" font-weight="bold">CURRENCY</text>
+<path d="M404 57 h184 v17 h-184 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M409 161 L583 161 C585.764 161 588 158.764 588 156 L588 62 C588 59.236 585.764 57 583 57 L409 57 C406.236 57 404 59.236 404 62 L404 156 C404 158.764 406.236 161 409 161 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M404 74 L588 74" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="450.4315" y="67.63" font-size="8.5" fill="#252525" font-weight="bold">CARRYING CAPACITY</text>
+<path d="M33 102 L110 102 C111.6584 102 113 100.6584 113 99 L113 82 C113 80.3416 111.6584 79 110 79 L33 79 C31.3416 79 30 80.3416 30 82 L30 99 C30 100.6584 31.3416 102 33 102 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="35" y="88.46" font-size="7" fill="#252525" font-weight="bold">CP</text>
+<path d="M122 102 L199 102 C200.6584 102 202 100.6584 202 99 L202 82 C202 80.3416 200.6584 79 199 79 L122 79 C120.3416 79 119 80.3416 119 82 L119 99 C119 100.6584 120.3416 102 122 102 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="124" y="88.46" font-size="7" fill="#252525" font-weight="bold">SP</text>
+<path d="M33 129 L110 129 C111.6584 129 113 127.6584 113 126 L113 109 C113 107.3416 111.6584 106 110 106 L33 106 C31.3416 106 30 107.3416 30 109 L30 126 C30 127.6584 31.3416 129 33 129 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="35" y="115.46" font-size="7" fill="#252525" font-weight="bold">EP</text>
+<path d="M122 129 L199 129 C200.6584 129 202 127.6584 202 126 L202 109 C202 107.3416 200.6584 106 199 106 L122 106 C120.3416 106 119 107.3416 119 109 L119 126 C119 127.6584 120.3416 129 122 129 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="124" y="115.46" font-size="7" fill="#252525" font-weight="bold">PP</text>
+<path d="M33 156 L199 156 C200.6584 156 202 154.6584 202 153 L202 136 C202 134.3416 200.6584 133 199 133 L33 133 C31.3416 133 30 134.3416 30 136 L30 153 C30 154.6584 31.3416 156 33 156 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="35" y="142.46" font-size="7" fill="#252525" font-weight="bold">GP</text>
+<path d="M214 57 h184 v17 h-184 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M219 161 L393 161 C395.764 161 398 158.764 398 156 L398 62 C398 59.236 395.764 57 393 57 L219 57 C216.236 57 214 59.236 214 62 L214 156 C214 158.764 216.236 161 219 161 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M214 74 L398 74" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="293.4837" y="67.63" font-size="8.5" fill="#252525" font-weight="bold">GEMS</text>
+<text x="247.527" y="83.46" font-size="7" fill="#252525" font-weight="bold">GEM</text>
+<path d="M297 74 L297 160" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="301.831" y="83.46" font-size="7" fill="#252525" font-weight="bold">QTY.</text>
+<path d="M323 74 L323 160" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="334.635" y="83.46" font-size="7" fill="#252525" font-weight="bold">GP EA.</text>
+<path d="M370 74 L370 160" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="375.6385" y="83.46" font-size="7" fill="#252525" font-weight="bold">LOC.</text>
+<path d="M214 88 L398 88" fill="none" stroke="#252525" stroke-width="0.5"/>
+<path d="M214 106.25 L398 106.25" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M214 124.5 L398 124.5" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M214 142.75 L398 142.75" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="465.0845" y="83.46" font-size="7" fill="#252525" font-weight="bold">CARRIED WEIGHT</text>
+<path d="M404 103 L588 103" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="460.0305" y="112.46" font-size="7" fill="#252525" font-weight="bold">MAXIMUM CAPACITY</text>
+<path d="M404 132 L588 132" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="462.7465" y="141.46" font-size="7" fill="#252525" font-weight="bold">PUSH / DRAG / LIFT</text>
+<path d="M24 167 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M29 238 L297 238 C299.764 238 302 235.764 302 233 L302 172 C302 169.236 299.764 167 297 167 L29 167 C26.236 167 24 169.236 24 172 L24 233 C24 235.764 26.236 238 29 238 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 184 L302 184" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="133.726" y="177.63" font-size="8.5" fill="#252525" font-weight="bold">ATTUNEMENT</text>
+<text x="32" y="193.24" font-size="8" fill="#252525">1.</text>
+<path d="M47 199 L294 199" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="32" y="209.24" font-size="8" fill="#252525">2.</text>
+<path d="M47 215 L294 215" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="32" y="225.24" font-size="8" fill="#252525">3.</text>
+<path d="M47 231 L294 231" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M24 244 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M29 364 L297 364 C299.764 364 302 361.764 302 359 L302 249 C302 246.236 299.764 244 297 244 L29 244 C26.236 244 24 246.236 24 249 L24 359 C24 361.764 26.236 364 29 364 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 261 L302 261" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="135.3793" y="254.63" font-size="8.5" fill="#252525" font-weight="bold">AMMUNITION</text>
+<text x="109.858" y="270.46" font-size="7" fill="#252525" font-weight="bold">TYPE</text>
+<path d="M214 261 L214 363" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="229.831" y="270.46" font-size="7" fill="#252525" font-weight="bold">QTY.</text>
+<path d="M262 261 L262 363" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="273.6385" y="270.46" font-size="7" fill="#252525" font-weight="bold">LOC.</text>
+<path d="M24 275 L302 275" fill="none" stroke="#252525" stroke-width="0.5"/>
+<path d="M24 292.8 L302 292.8" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M24 310.6 L302 310.6" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M24 328.4 L302 328.4" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M24 346.2 L302 346.2" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M310 167 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M315 364 L583 364 C585.764 364 588 361.764 588 359 L588 172 C588 169.236 585.764 167 583 167 L315 167 C312.236 167 310 169.236 310 172 L310 359 C310 361.764 312.236 364 315 364 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 184 L588 184" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="413.3467" y="177.63" font-size="8.5" fill="#252525" font-weight="bold">CHARGED ITEMS</text>
+<text x="374.1385" y="193.46" font-size="7" fill="#252525" font-weight="bold">ITEM</text>
+<path d="M455 184 L455 363" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="462.223" y="193.46" font-size="7" fill="#252525" font-weight="bold">MAX</text>
+<path d="M485 184 L485 363" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="512.581" y="193.46" font-size="7" fill="#252525" font-weight="bold">USED / TALLY</text>
+<path d="M310 198 L588 198" fill="none" stroke="#252525" stroke-width="0.5"/>
+<path d="M310 225.6667 L588 225.6667" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M310 253.3333 L588 253.3333" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M310 281 L588 281" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M310 308.6667 L588 308.6667" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M310 336.3333 L588 336.3333" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M24 370 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M29 472 L297 472 C299.764 472 302 469.764 302 467 L302 375 C302 372.236 299.764 370 297 370 L29 370 C26.236 370 24 372.236 24 375 L24 467 C24 469.764 26.236 472 29 472 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 387 L302 387" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="108.4555" y="380.63" font-size="8.5" fill="#252525" font-weight="bold">CONTAINERS &amp; STORAGE</text>
+<text x="31.5" y="396.46" font-size="7" fill="#252525" font-weight="bold">ID</text>
+<path d="M46 387 L46 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="79.196" y="396.46" font-size="7" fill="#252525" font-weight="bold">CONTAINER</text>
+<path d="M154 387 L154 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="187.723" y="396.46" font-size="7" fill="#252525" font-weight="bold">LOCATION</text>
+<path d="M258 387 L258 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="271.6385" y="396.46" font-size="7" fill="#252525" font-weight="bold">CAP.</text>
+<path d="M24 401 L302 401" fill="none" stroke="#252525" stroke-width="0.5"/>
+<text x="32.112" y="412.115" font-size="8" fill="#252525" font-weight="bold">A</text>
+<path d="M24 418.75 L302 418.75" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="32.112" y="429.865" font-size="8" fill="#252525" font-weight="bold">B</text>
+<path d="M24 436.5 L302 436.5" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="32.112" y="447.615" font-size="8" fill="#252525" font-weight="bold">C</text>
+<path d="M24 454.25 L302 454.25" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="32.112" y="465.365" font-size="8" fill="#252525" font-weight="bold">D</text>
+<path d="M310 370 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M315 472 L583 472 C585.764 472 588 469.764 588 467 L588 375 C588 372.236 585.764 370 583 370 L315 370 C312.236 370 310 372.236 310 375 L310 467 C310 469.764 312.236 472 315 472 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 387 L588 387" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="377.2217" y="380.63" font-size="8.5" fill="#252525" font-weight="bold">CONTAINERS &amp; STORAGE (CONT.\</text>
+<text x="317.5" y="396.46" font-size="7" fill="#252525" font-weight="bold">ID</text>
+<path d="M332 387 L332 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="365.196" y="396.46" font-size="7" fill="#252525" font-weight="bold">CONTAINER</text>
+<path d="M440 387 L440 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="473.723" y="396.46" font-size="7" fill="#252525" font-weight="bold">LOCATION</text>
+<path d="M544 387 L544 471" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="557.6385" y="396.46" font-size="7" fill="#252525" font-weight="bold">CAP.</text>
+<path d="M310 401 L588 401" fill="none" stroke="#252525" stroke-width="0.5"/>
+<text x="318.332" y="412.115" font-size="8" fill="#252525" font-weight="bold">E</text>
+<path d="M310 418.75 L588 418.75" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="318.556" y="429.865" font-size="8" fill="#252525" font-weight="bold">F</text>
+<path d="M310 436.5 L588 436.5" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="317.888" y="447.615" font-size="8" fill="#252525" font-weight="bold">G</text>
+<path d="M310 454.25 L588 454.25" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="318.112" y="465.365" font-size="8" fill="#252525" font-weight="bold">H</text>
+<path d="M24 478 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M29 759 L297 759 C299.764 759 302 756.764 302 754 L302 483 C302 480.236 299.764 478 297 478 L29 478 C26.236 478 24 480.236 24 483 L24 754 C24 756.764 26.236 759 29 759 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 495 L302 495" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="138.2055" y="488.63" font-size="8.5" fill="#252525" font-weight="bold">INVENTORY</text>
+<text x="97.6385" y="504.46" font-size="7" fill="#252525" font-weight="bold">ITEM</text>
+<path d="M188 495 L188 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="194.831" y="504.46" font-size="7" fill="#252525" font-weight="bold">QTY.</text>
+<path d="M218 495 L218 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="226.5845" y="504.46" font-size="7" fill="#252525" font-weight="bold">WT.</text>
+<path d="M248 495 L248 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="254.6385" y="504.46" font-size="7" fill="#252525" font-weight="bold">LOC.</text>
+<path d="M278 495 L278 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="283.9695" y="504.46" font-size="7" fill="#252525" font-weight="bold">EQ.</text>
+<path d="M24 509 L302 509" fill="none" stroke="#252525" stroke-width="0.5"/>
+<path d="M287.5 521.4286 L292.5 521.4286 C293.0528 521.4286 293.5 520.9814 293.5 520.4286 L293.5 515.4286 C293.5 514.8758 293.0528 514.4286 292.5 514.4286 L287.5 514.4286 C286.9472 514.4286 286.5 514.8758 286.5 515.4286 L286.5 520.4286 C286.5 520.9814 286.9472 521.4286 287.5 521.4286 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 526.8571 L302 526.8571" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 539.2857 L292.5 539.2857 C293.0528 539.2857 293.5 538.8385 293.5 538.2857 L293.5 533.2857 C293.5 532.7329 293.0528 532.2857 292.5 532.2857 L287.5 532.2857 C286.9472 532.2857 286.5 532.7329 286.5 533.2857 L286.5 538.2857 C286.5 538.8385 286.9472 539.2857 287.5 539.2857 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 544.7143 L302 544.7143" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 557.1429 L292.5 557.1429 C293.0528 557.1429 293.5 556.6957 293.5 556.1429 L293.5 551.1429 C293.5 550.5901 293.0528 550.1429 292.5 550.1429 L287.5 550.1429 C286.9472 550.1429 286.5 550.5901 286.5 551.1429 L286.5 556.1429 C286.5 556.6957 286.9472 557.1429 287.5 557.1429 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 562.5714 L302 562.5714" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 575 L292.5 575 C293.0528 575 293.5 574.5528 293.5 574 L293.5 569 C293.5 568.4472 293.0528 568 292.5 568 L287.5 568 C286.9472 568 286.5 568.4472 286.5 569 L286.5 574 C286.5 574.5528 286.9472 575 287.5 575 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 580.4286 L302 580.4286" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 592.8571 L292.5 592.8571 C293.0528 592.8571 293.5 592.4099 293.5 591.8571 L293.5 586.8571 C293.5 586.3043 293.0528 585.8571 292.5 585.8571 L287.5 585.8571 C286.9472 585.8571 286.5 586.3043 286.5 586.8571 L286.5 591.8571 C286.5 592.4099 286.9472 592.8571 287.5 592.8571 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 598.2857 L302 598.2857" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 610.7143 L292.5 610.7143 C293.0528 610.7143 293.5 610.2671 293.5 609.7143 L293.5 604.7143 C293.5 604.1615 293.0528 603.7143 292.5 603.7143 L287.5 603.7143 C286.9472 603.7143 286.5 604.1615 286.5 604.7143 L286.5 609.7143 C286.5 610.2671 286.9472 610.7143 287.5 610.7143 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 616.1429 L302 616.1429" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 628.5714 L292.5 628.5714 C293.0528 628.5714 293.5 628.1242 293.5 627.5714 L293.5 622.5714 C293.5 622.0186 293.0528 621.5714 292.5 621.5714 L287.5 621.5714 C286.9472 621.5714 286.5 622.0186 286.5 622.5714 L286.5 627.5714 C286.5 628.1242 286.9472 628.5714 287.5 628.5714 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 634 L302 634" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 646.4286 L292.5 646.4286 C293.0528 646.4286 293.5 645.9814 293.5 645.4286 L293.5 640.4286 C293.5 639.8758 293.0528 639.4286 292.5 639.4286 L287.5 639.4286 C286.9472 639.4286 286.5 639.8758 286.5 640.4286 L286.5 645.4286 C286.5 645.9814 286.9472 646.4286 287.5 646.4286 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 651.8571 L302 651.8571" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 664.2857 L292.5 664.2857 C293.0528 664.2857 293.5 663.8385 293.5 663.2857 L293.5 658.2857 C293.5 657.7329 293.0528 657.2857 292.5 657.2857 L287.5 657.2857 C286.9472 657.2857 286.5 657.7329 286.5 658.2857 L286.5 663.2857 C286.5 663.8385 286.9472 664.2857 287.5 664.2857 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 669.7143 L302 669.7143" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 682.1429 L292.5 682.1429 C293.0528 682.1429 293.5 681.6957 293.5 681.1429 L293.5 676.1429 C293.5 675.5901 293.0528 675.1429 292.5 675.1429 L287.5 675.1429 C286.9472 675.1429 286.5 675.5901 286.5 676.1429 L286.5 681.1429 C286.5 681.6957 286.9472 682.1429 287.5 682.1429 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 687.5714 L302 687.5714" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 700 L292.5 700 C293.0528 700 293.5 699.5528 293.5 699 L293.5 694 C293.5 693.4472 293.0528 693 292.5 693 L287.5 693 C286.9472 693 286.5 693.4472 286.5 694 L286.5 699 C286.5 699.5528 286.9472 700 287.5 700 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 705.4286 L302 705.4286" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 717.8571 L292.5 717.8571 C293.0528 717.8571 293.5 717.4099 293.5 716.8571 L293.5 711.8571 C293.5 711.3043 293.0528 710.8571 292.5 710.8571 L287.5 710.8571 C286.9472 710.8571 286.5 711.3043 286.5 711.8571 L286.5 716.8571 C286.5 717.4099 286.9472 717.8571 287.5 717.8571 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 723.2857 L302 723.2857" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 735.7143 L292.5 735.7143 C293.0528 735.7143 293.5 735.2671 293.5 734.7143 L293.5 729.7143 C293.5 729.1615 293.0528 728.7143 292.5 728.7143 L287.5 728.7143 C286.9472 728.7143 286.5 729.1615 286.5 729.7143 L286.5 734.7143 C286.5 735.2671 286.9472 735.7143 287.5 735.7143 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M24 741.1429 L302 741.1429" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M287.5 753.5714 L292.5 753.5714 C293.0528 753.5714 293.5 753.1242 293.5 752.5714 L293.5 747.5714 C293.5 747.0186 293.0528 746.5714 292.5 746.5714 L287.5 746.5714 C286.9472 746.5714 286.5 747.0186 286.5 747.5714 L286.5 752.5714 C286.5 753.1242 286.9472 753.5714 287.5 753.5714 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 478 h278 v17 h-278 Z" fill="#f1f1f1" fill-rule="evenodd"/>
+<path d="M315 759 L583 759 C585.764 759 588 756.764 588 754 L588 483 C588 480.236 585.764 478 583 478 L315 478 C312.236 478 310 480.236 310 483 L310 754 C310 756.764 312.236 759 315 759 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 495 L588 495" fill="none" stroke="#252525" stroke-width="0.55"/>
+<text x="424.2055" y="488.63" font-size="8.5" fill="#252525" font-weight="bold">INVENTORY</text>
+<text x="383.6385" y="504.46" font-size="7" fill="#252525" font-weight="bold">ITEM</text>
+<path d="M474 495 L474 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="480.831" y="504.46" font-size="7" fill="#252525" font-weight="bold">QTY.</text>
+<path d="M504 495 L504 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="512.5845" y="504.46" font-size="7" fill="#252525" font-weight="bold">WT.</text>
+<path d="M534 495 L534 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="540.6385" y="504.46" font-size="7" fill="#252525" font-weight="bold">LOC.</text>
+<path d="M564 495 L564 758" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<text x="569.9695" y="504.46" font-size="7" fill="#252525" font-weight="bold">EQ.</text>
+<path d="M310 509 L588 509" fill="none" stroke="#252525" stroke-width="0.5"/>
+<path d="M573.5 521.4286 L578.5 521.4286 C579.0528 521.4286 579.5 520.9814 579.5 520.4286 L579.5 515.4286 C579.5 514.8758 579.0528 514.4286 578.5 514.4286 L573.5 514.4286 C572.9472 514.4286 572.5 514.8758 572.5 515.4286 L572.5 520.4286 C572.5 520.9814 572.9472 521.4286 573.5 521.4286 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 526.8571 L588 526.8571" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 539.2857 L578.5 539.2857 C579.0528 539.2857 579.5 538.8385 579.5 538.2857 L579.5 533.2857 C579.5 532.7329 579.0528 532.2857 578.5 532.2857 L573.5 532.2857 C572.9472 532.2857 572.5 532.7329 572.5 533.2857 L572.5 538.2857 C572.5 538.8385 572.9472 539.2857 573.5 539.2857 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 544.7143 L588 544.7143" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 557.1429 L578.5 557.1429 C579.0528 557.1429 579.5 556.6957 579.5 556.1429 L579.5 551.1429 C579.5 550.5901 579.0528 550.1429 578.5 550.1429 L573.5 550.1429 C572.9472 550.1429 572.5 550.5901 572.5 551.1429 L572.5 556.1429 C572.5 556.6957 572.9472 557.1429 573.5 557.1429 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 562.5714 L588 562.5714" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 575 L578.5 575 C579.0528 575 579.5 574.5528 579.5 574 L579.5 569 C579.5 568.4472 579.0528 568 578.5 568 L573.5 568 C572.9472 568 572.5 568.4472 572.5 569 L572.5 574 C572.5 574.5528 572.9472 575 573.5 575 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 580.4286 L588 580.4286" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 592.8571 L578.5 592.8571 C579.0528 592.8571 579.5 592.4099 579.5 591.8571 L579.5 586.8571 C579.5 586.3043 579.0528 585.8571 578.5 585.8571 L573.5 585.8571 C572.9472 585.8571 572.5 586.3043 572.5 586.8571 L572.5 591.8571 C572.5 592.4099 572.9472 592.8571 573.5 592.8571 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 598.2857 L588 598.2857" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 610.7143 L578.5 610.7143 C579.0528 610.7143 579.5 610.2671 579.5 609.7143 L579.5 604.7143 C579.5 604.1615 579.0528 603.7143 578.5 603.7143 L573.5 603.7143 C572.9472 603.7143 572.5 604.1615 572.5 604.7143 L572.5 609.7143 C572.5 610.2671 572.9472 610.7143 573.5 610.7143 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 616.1429 L588 616.1429" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 628.5714 L578.5 628.5714 C579.0528 628.5714 579.5 628.1242 579.5 627.5714 L579.5 622.5714 C579.5 622.0186 579.0528 621.5714 578.5 621.5714 L573.5 621.5714 C572.9472 621.5714 572.5 622.0186 572.5 622.5714 L572.5 627.5714 C572.5 628.1242 572.9472 628.5714 573.5 628.5714 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 634 L588 634" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 646.4286 L578.5 646.4286 C579.0528 646.4286 579.5 645.9814 579.5 645.4286 L579.5 640.4286 C579.5 639.8758 579.0528 639.4286 578.5 639.4286 L573.5 639.4286 C572.9472 639.4286 572.5 639.8758 572.5 640.4286 L572.5 645.4286 C572.5 645.9814 572.9472 646.4286 573.5 646.4286 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 651.8571 L588 651.8571" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 664.2857 L578.5 664.2857 C579.0528 664.2857 579.5 663.8385 579.5 663.2857 L579.5 658.2857 C579.5 657.7329 579.0528 657.2857 578.5 657.2857 L573.5 657.2857 C572.9472 657.2857 572.5 657.7329 572.5 658.2857 L572.5 663.2857 C572.5 663.8385 572.9472 664.2857 573.5 664.2857 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 669.7143 L588 669.7143" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 682.1429 L578.5 682.1429 C579.0528 682.1429 579.5 681.6957 579.5 681.1429 L579.5 676.1429 C579.5 675.5901 579.0528 675.1429 578.5 675.1429 L573.5 675.1429 C572.9472 675.1429 572.5 675.5901 572.5 676.1429 L572.5 681.1429 C572.5 681.6957 572.9472 682.1429 573.5 682.1429 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 687.5714 L588 687.5714" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 700 L578.5 700 C579.0528 700 579.5 699.5528 579.5 699 L579.5 694 C579.5 693.4472 579.0528 693 578.5 693 L573.5 693 C572.9472 693 572.5 693.4472 572.5 694 L572.5 699 C572.5 699.5528 572.9472 700 573.5 700 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 705.4286 L588 705.4286" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 717.8571 L578.5 717.8571 C579.0528 717.8571 579.5 717.4099 579.5 716.8571 L579.5 711.8571 C579.5 711.3043 579.0528 710.8571 578.5 710.8571 L573.5 710.8571 C572.9472 710.8571 572.5 711.3043 572.5 711.8571 L572.5 716.8571 C572.5 717.4099 572.9472 717.8571 573.5 717.8571 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 723.2857 L588 723.2857" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 735.7143 L578.5 735.7143 C579.0528 735.7143 579.5 735.2671 579.5 734.7143 L579.5 729.7143 C579.5 729.1615 579.0528 728.7143 578.5 728.7143 L573.5 728.7143 C572.9472 728.7143 572.5 729.1615 572.5 729.7143 L572.5 734.7143 C572.5 735.2671 572.9472 735.7143 573.5 735.7143 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<path d="M310 741.1429 L588 741.1429" fill="none" stroke="#a0a0a0" stroke-width="0.45"/>
+<path d="M573.5 753.5714 L578.5 753.5714 C579.0528 753.5714 579.5 753.1242 579.5 752.5714 L579.5 747.5714 C579.5 747.0186 579.0528 746.5714 578.5 746.5714 L573.5 746.5714 C572.9472 746.5714 572.5 747.0186 572.5 747.5714 L572.5 752.5714 C572.5 753.1242 572.9472 753.5714 573.5 753.5714 Z" fill="none" stroke="#252525" stroke-width="0.8"/>
+<text x="24" y="778.46" font-size="7" fill="#252525">WT. = weight per item  |  LOC. = container ID  |  EQ. = equipped  |  CAP. = capacity</text>
+<text x="582" y="779.24" font-size="8" fill="#252525" font-weight="bold">4</text>

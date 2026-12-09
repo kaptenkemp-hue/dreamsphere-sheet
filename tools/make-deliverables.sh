@@ -58,3 +58,12 @@ render3 7-no-spellcasting "Fighter|10|Champion|;Barbarian|5|Path%20of%20the%20Be
 "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=3 --window-size=816,1056 --screenshot="$ROOT/out/p3-3x.png" "file:///$ROOT/index.html?sheet=3&fill=1#$C2" >/dev/null 2>&1
 python -I tools/crop_png.py out/p3-3x.png previews/page3/closeup-top-and-cantrips.png 14 14 310 352
 python -I tools/crop_png.py out/p3-3x.png previews/page3/closeup-levelled-boxes.png 300 200 598 450
+
+# Page 4 (Equipment & Inventory): blank, standard (3 attunement slots), Artificer 10 / 14 / 18 (4 / 5 / 6 slots), multiclass with an Artificer
+render p4-1-blank 4 ""
+"$EDGE" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$ROOT/previews/blank-complete-four-pages.pdf" "file:///$ROOT/index.html" >/dev/null 2>&1
+render p4-2-standard-fighter5 4 "Fighter|5|Champion|"
+render p4-3-artificer10 4 "Artificer|10|Alchemist|"
+render p4-4-artificer14 4 "Artificer|14|Armorer|"
+render p4-5-artificer18 4 "Artificer|18|Battle%20Smith|"
+render p4-6-multiclass-fighter20-artificer14-bard6 4 "Fighter|20|Champion|;Artificer|14|Artillerist|;Bard|6|College%20of%20Lore|"

@@ -707,16 +707,16 @@
   /* ---- 12. one Print button: every page with content prints automatically ---- */
   function testAutoPrint() {
     clearAll(); app.update();
-    check("blank sheet prints Page 1 only", JSON.stringify(app.printablePages()) === "[1]" && document.documentElement.getAttribute("data-print-pages") === "1", document.documentElement.getAttribute("data-print-pages"));
+    check("blank sheet (no class selected) prints the complete four-page sheet", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4", document.documentElement.getAttribute("data-print-pages"));
     app.onClass(0, "Fighter"); app.onLevel(0, "3"); app.onSub(0, "Champion");
-    check("a non-spellcasting class still prints all three pages (Page 3 serves every character)", JSON.stringify(app.printablePages()) === "[1,2,3]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3");
+    check("a non-spellcasting class still prints all four pages (Page 3 and Page 4 serve every character)", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
     app.onClass(0, "Wizard");
-    check("a spellcaster prints all three pages", JSON.stringify(app.printablePages()) === "[1,2,3]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3");
+    check("a spellcaster prints all four pages", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
     app.setPage(2);
-    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2 3");
+    check("switching the visible tab does not change what prints", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
     app.setPage(1);
     app.onClass(0, "");
-    check("clearing the selection returns to Page 1 only", document.documentElement.getAttribute("data-print-pages") === "1");
+    check("clearing the selection still prints all four pages", document.documentElement.getAttribute("data-print-pages") === "1 2 3 4");
     check("there is no separate All pages control", !document.getElementById("print-all"));
     clearAll(); app.update();
   }
@@ -857,9 +857,9 @@
     check("spellcasting data matches the Spellcasting / Pact Magic feature levels for every class and subclass", inc.length === 0, inc.join(","));
     // Page 3 prints only for casters
     setP3([["Fighter", 10, "Champion"], ["Barbarian", 5, ""], ["Monk", 8, ""]]);
-    check("a character with no spellcasting prints all three pages; the spellcasting boxes stay blank for manual entry", JSON.stringify(app.printablePages()) === "[1,2,3]" && boxTexts().length === 0);
+    check("a character with no spellcasting prints all four pages; the spellcasting boxes stay blank for manual entry", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && boxTexts().length === 0);
     setP3([["Fighter", 3, "Eldritch Knight"]]);
-    check("a subclass-granted caster prints all three pages and fills a box", JSON.stringify(app.printablePages()) === "[1,2,3]" && boxTexts().length === 1);
+    check("a subclass-granted caster prints all four pages and fills a box", JSON.stringify(app.printablePages()) === "[1,2,3,4]" && boxTexts().length === 1);
     setP3([["Warlock", 4, "The Fiend"]]);
     var p1 = rules.page1Features("Warlock", 4, "The Fiend", []).map(function (f) { return f.name; }), p2 = DS.specs.build(app.state).map(function (g) { return g.title; });
     check("Warlock keeps Pact Boon on Pages 1 and 2; Page 3 adds no Pact Magic tracking", p1.indexOf("Pact Boon") !== -1 && p2.indexOf("Pact Boon") !== -1 && !/pact/i.test(p3svg().textContent));
@@ -872,26 +872,26 @@
 
   function testNameField() {
     DS.entries.setPersist(false); DS.entries.clear(); DS.name.refresh();
-    function vals() { return [1, 2, 3].map(function (n) { var e = document.querySelector("#name" + n + " .name-val"); return e ? e.textContent : null; }); }
-    check("blank sheet: the name fields are empty and writable", JSON.stringify(vals()) === '["","",""]' && document.querySelectorAll(".name-hit").length === 3);
+    function vals() { return [1, 2, 3, 4].map(function (n) { var e = document.querySelector("#name" + n + " .name-val"); return e ? e.textContent : null; }); }
+    check("blank sheet: the name fields are empty and writable", JSON.stringify(vals()) === '["","","",""]' && document.querySelectorAll(".name-hit").length === 4);
     DS.name.set("Thorin Oakenshield");
-    check("the name shows on Pages 1, 2 and 3", JSON.stringify(vals()) === JSON.stringify(["Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield"]), JSON.stringify(vals()));
+    check("the name shows on Pages 1, 2, 3 and 4", JSON.stringify(vals()) === JSON.stringify(["Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield", "Thorin Oakenshield"]), JSON.stringify(vals()));
     // typing on Page 1 mirrors to the others
     var hit = svg.querySelector("#name1 .name-hit");
     hit.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     var inp = svg.querySelector("#name1 input.sp-input");
     check("clicking the Page 1 name box opens an input prefilled with the name", !!inp && inp.value === "Thorin Oakenshield");
     if (inp) { inp.value = "Brynn the Bold"; inp.dispatchEvent(new Event("blur")); }
-    check("typing on Page 1 updates Pages 2 and 3", JSON.stringify(vals()) === JSON.stringify(["Brynn the Bold", "Brynn the Bold", "Brynn the Bold"]) && !svg.querySelector("input.sp-input"), JSON.stringify(vals()));
-    check("the name survives class and level changes", (function () { clearAll(); app.onClass(0, "Wizard"); app.onLevel(0, "5"); return vals()[2] === "Brynn the Bold"; })());
+    check("typing on Page 1 updates Pages 2, 3 and 4", JSON.stringify(vals()) === JSON.stringify(["Brynn the Bold", "Brynn the Bold", "Brynn the Bold", "Brynn the Bold"]) && !svg.querySelector("input.sp-input"), JSON.stringify(vals()));
+    check("the name survives class and level changes", (function () { clearAll(); app.onClass(0, "Wizard"); app.onLevel(0, "5"); return vals()[3] === "Brynn the Bold"; })());
     // a very long name is compressed, never clipped or dropped
     DS.name.set("Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria");
     var els = [svg.querySelector("#name1 .name-val"), document.querySelector("#name2 .name-val"), document.querySelector("#name3 .name-val")];
     var full = "Bartholomew Archibald Featherstonehaugh-Cholmondeley the Third of Northumbria";
     check("a very long name is never truncated; the narrower Page 1 and 3 fields compress it to fit", els.every(function (e) { return e.textContent === full; }) && !!els[0].getAttribute("textLength") && !!els[2].getAttribute("textLength") && +els[0].getAttribute("textLength") <= 284.5 && +els[2].getAttribute("textLength") <= 339.5, els.map(function (e) { return e.getAttribute("textLength"); }).join(","));
     document.getElementById("reset").click();
-    check("Clear empties the name too", JSON.stringify(vals()) === '["","",""]', JSON.stringify(vals()));
-    check("no auto-generated name text on a fresh sheet", JSON.stringify(vals()) === '["","",""]' && DS.name.get() === "");
+    check("Clear empties the name too", JSON.stringify(vals()) === '["","","",""]', JSON.stringify(vals()));
+    check("no auto-generated name text on a fresh sheet", JSON.stringify(vals()) === '["","","",""]' && DS.name.get() === "");
     clearAll(); app.update();
   }
 
@@ -1087,11 +1087,102 @@
     clearAll(); app.update();
   }
 
+  /* ---- 14. Page 4: equipment and inventory (owner-approved reference) ---- */
+  function p4svg() { return DS.app.getSvg4(); }
+  function p4texts() { return Array.prototype.map.call(p4svg().querySelectorAll("text"), function (t) { return t.textContent; }); }
+  function testPage4() {
+    DS.app.setPage(4); DS.entries.setPersist(false); DS.entries.clear(); DS.name.refresh();
+    var svg4 = p4svg(), T = p4texts().join("|");
+    // every required section is present
+    ["CURRENCY", "GEMS", "CARRYING CAPACITY", "ATTUNEMENT", "AMMUNITION", "CHARGED ITEMS", "CONTAINERS & STORAGE", "INVENTORY", "EQUIPMENT & INVENTORY", "CHARACTER NAME"].forEach(function (h) {
+      check("Page 4 has the " + h + " heading", T.indexOf(h) !== -1);
+    });
+    ["CP", "SP", "EP", "GP", "PP"].forEach(function (c) { check("Page 4 currency box " + c, p4texts().indexOf(c) !== -1); });
+    check("Page 4 gems columns GEM / QTY. / GP EA. / LOC.", ["GEM", "QTY.", "GP EA.", "LOC."].every(function (h) { return p4texts().indexOf(h) !== -1; }));
+    check("Page 4 carrying capacity fields", ["CARRIED WEIGHT", "MAXIMUM CAPACITY", "PUSH / DRAG / LIFT"].every(function (h) { return p4texts().indexOf(h) !== -1; }));
+    check("Page 4 ammunition TYPE / QTY. / LOC., charged items ITEM / MAX / USED / TALLY, inventory ITEM / QTY. / WT. / LOC. / EQ.", ["TYPE", "MAX", "USED / TALLY", "WT.", "EQ."].every(function (h) { return p4texts().indexOf(h) !== -1; }));
+    check("Page 4 storage identifiers A to H", ["A", "B", "C", "D", "E", "F", "G", "H"].every(function (l) { return p4texts().indexOf(l) !== -1; }));
+    // entry counts, from the drawn rules of each box
+    function hlines(x1, x2, y1, y2) {   // horizontal rules spanning a box between two heights
+      return Array.prototype.filter.call(svg4.querySelectorAll("#art4 path"), function (p) {
+        var d = p.getAttribute("d"), m = /^M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)$/.exec(d); if (!m) return false;
+        return Math.abs(+m[2] - +m[4]) < 0.01 && +m[1] <= x1 + 1 && +m[3] >= x2 - 1 && +m[2] > y1 && +m[2] < y2;
+      }).length;
+    }
+    check("Gems: 4 entry rows", hlines(214, 398, 88, 160) + 1 === 4, String(hlines(214, 398, 88, 160)));
+    check("Ammunition: 5 entry rows", hlines(24, 302, 275, 364) + 1 === 5, String(hlines(24, 302, 275, 364)));
+    check("Charged items: 6 entry rows", hlines(310, 588, 198, 364) + 1 === 6, String(hlines(310, 588, 198, 364)));
+    check("Containers and storage: 8 rows (A-D and E-H)", hlines(24, 302, 401, 472) + 1 === 4 && hlines(310, 588, 401, 472) + 1 === 4);
+    check("General inventory: 28 rows (two columns of 14), 28 equipped checkboxes", hlines(24, 302, 509, 759) + 1 === 14 && hlines(310, 588, 509, 759) + 1 === 14 &&
+      svg4.querySelectorAll("#art4 path[d^='M287.5'], #art4 path[d^='M573.5']").length === 28, hlines(24, 302, 509, 759) + "/" + svg4.querySelectorAll("#art4 path[d^='M287.5'], #art4 path[d^='M573.5']").length);
+    check("inventory rows are about a quarter inch (17.9 pt) high, never reduced", Math.abs((759 - 509) / 14 - 17.857) < 0.01);
+    // attunement: 3 by default, from the Artificer's own class level only
+    function slots() { return svg4.querySelectorAll("#dyn4 .att-slot").length; }
+    function setA(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2]); }); app.update(); return slots(); }
+    check("blank sheet: three attunement slots", setA([]) === 3);
+    check("standard character: three attunement slots", setA([["Fighter", 20, "Champion"]]) === 3);
+    check("Artificer 9: three slots", setA([["Artificer", 9, ""]]) === 3);
+    check("Artificer 10: four slots", setA([["Artificer", 10, ""]]) === 4);
+    check("Artificer 13: four slots", setA([["Artificer", 13, ""]]) === 4);
+    check("Artificer 14: five slots", setA([["Artificer", 14, ""]]) === 5);
+    check("Artificer 17: five slots", setA([["Artificer", 17, ""]]) === 5);
+    check("Artificer 18: six slots", setA([["Artificer", 18, ""]]) === 6);
+    check("Artificer 20: six slots (no more)", setA([["Artificer", 20, "Battle Smith"]]) === 6);
+    check("multiclass: Artificer 10 with a level-20 Fighter and level-20 Wizard: four slots (levels are never added)", setA([["Fighter", 20, "Champion"], ["Artificer", 10, ""], ["Wizard", 20, "School of Evocation"]]) === 4);
+    check("gestalt-style: Artificer 9 beside two level-20 classes: still three slots (no combined level)", setA([["Artificer", 9, ""], ["Cleric", 20, "War Domain"], ["Rogue", 20, "Thief"]]) === 3);
+    check("Artificer in the third column: six slots at 18", setA([["Bard", 3, ""], ["Monk", 3, ""], ["Artificer", 18, "Alchemist"]]) === 6);
+    // geometry: slots stay inside the attunement box with comfortable rows; the box and the sections below never move
+    var bad = [];
+    [3, 4, 5, 6].forEach(function (n) {
+      setA(n === 3 ? [["Artificer", 1, ""]] : [["Artificer", { 4: 10, 5: 14, 6: 18 }[n], ""]]);
+      Array.prototype.forEach.call(svg4.querySelectorAll("#dyn4 .att-slot"), function (g, i) {
+        var line = g.querySelector("path"), b = line.getBBox(), t = g.querySelector("text").getBBox();
+        if (b.x < 29 || b.x + b.width > 297 || b.y < 186 || b.y + b.height > 236) bad.push(n + ":" + (i + 1) + " outside box");
+        if (b.width < 100) bad.push(n + ":" + (i + 1) + " line only " + Math.round(b.width) + "pt");
+        if (t.x + t.width > b.x + 0.5) bad.push(n + ":" + (i + 1) + " number touches line");
+      });
+      var ys = {}; Array.prototype.forEach.call(svg4.querySelectorAll("#dyn4 path"), function (p) { ys[p.getBBox().y.toFixed(1) + "|" + Math.round(p.getBBox().x)] = 1; });
+      if (Object.keys(ys).length !== n) bad.push(n + ": overlapping lines");
+    });
+    check("attunement slots (3 to 6) stay inside the fixed box, never overlap, lines at least 100 pt (1.4 in) wide", bad.length === 0, bad.join("; "));
+    function lineOf(n, k) { var m = /^M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+)$/.exec(svg4.querySelectorAll("#dyn4 .att-slot")[k].querySelector("path").getAttribute("d")); return { x1: +m[1], y: +m[2], x2: +m[3] }; }
+    setA([["Artificer", 10, ""]]);
+    check("4 slots: two columns, two evenly spaced rows (lines at y 206 and 228, 22 pt apart)", (function () { var l = [0, 1, 2, 3].map(function (k) { return lineOf(4, k); }); return l[0].y === 206 && l[1].y === 206 && l[2].y === 228 && l[3].y === 228 && l[0].x1 === 47 && l[1].x1 === 183 && l[0].x2 === 158 && l[1].x2 === 294; })());
+    setA([["Artificer", 14, ""]]);
+    check("5 slots: two columns over three rows, the fifth slot spans the full width (x 47 to 294)", (function () { var l = [0, 1, 2, 3, 4].map(function (k) { return lineOf(5, k); }); return l[0].y === 199 && l[2].y === 215 && l[4].y === 231 && l[4].x1 === 47 && l[4].x2 === 294 && l[0].x2 === 158 && l[1].x1 === 183 && l[3].x1 === 183; })());
+    setA([["Artificer", 18, ""]]);
+    check("6 slots: two columns, three rows (lines at y 199, 215, 231)", (function () { var l = [0, 1, 2, 3, 4, 5].map(function (k) { return lineOf(6, k); }); return [l[0].y, l[2].y, l[4].y].join() === "199,215,231" && l[5].x1 === 183 && l[4].x2 === 158; })());
+    check("the attunement box, ammunition box and every section below keep their reference positions for 3, 4, 5 and 6 slots", (function () {
+      var ref = null, same = true;
+      [[["Fighter", 3, ""]], [["Artificer", 10, ""]], [["Artificer", 14, ""]], [["Artificer", 18, ""]]].forEach(function (cols) {
+        setA(cols); var sig = Array.prototype.map.call(svg4.querySelectorAll("#art4 path, #art4 text"), function (e) { var b = e.getBBox(); return [b.x, b.y, b.width, b.height].map(function (v) { return v.toFixed(2); }).join(","); }).join("|");
+        if (ref === null) ref = sig; else if (sig !== ref) same = false;
+      }); return same; })());
+    check("the three-slot attunement box is exactly the reference (full-width lines at y 199, 215, 231)", (function () { setA([]); return Array.prototype.map.call(svg4.querySelectorAll("#dyn4 path"), function (p) { return p.getAttribute("d"); }).join("|") === "M47 199 L294 199|M47 215 L294 215|M47 231 L294 231"; })());
+    // character name: same shared field as the other pages
+    DS.name.set("Aldric Stormwind");
+    check("Page 4 character name is the shared name", document.querySelector("#name4 .name-val").textContent === "Aldric Stormwind");
+    DS.name.set("");
+    // no clipping: everything drawn is inside the printable page, art included
+    var out = [];
+    Array.prototype.forEach.call(svg4.querySelectorAll("text, path"), function (e) { var b = e.getBBox(); if (b.width === 0 && b.height === 0) return; if (b.x < 22 || b.x + b.width > 590 || b.y < 20 || b.y + b.height > 790) out.push((e.textContent || e.getAttribute("d") || "").slice(0, 24) + " " + [b.x, b.y, b.width, b.height].map(Math.round).join(",")); });
+    check("Page 4 content stays inside the printable area (about 0.33 in margins)", out.length === 0, out.slice(0, 3).join("; "));
+    // no overlapping text between headings and the rest of the art
+    var tx = Array.prototype.filter.call(svg4.querySelectorAll("#art4 text"), function (t) { return t.textContent.length > 0; }).map(function (t) { var b = t.getBBox(); return { t: t.textContent, x: b.x, y: b.y, w: b.width, h: b.height }; }), clash = [];
+    for (var i = 0; i < tx.length; i++) for (var j = i + 1; j < tx.length; j++) { var a = tx[i], c = tx[j]; if (a.x < c.x + c.w - 0.3 && c.x < a.x + a.w - 0.3 && a.y < c.y + c.h - 0.3 && c.y < a.y + a.h - 0.3) clash.push(a.t + "/" + c.t); }
+    check("Page 4 printed labels never overlap each other", clash.length === 0, clash.join(","));
+    // nothing that belongs elsewhere or is out of scope
+    check("Page 4 holds no roleplay, spell or class-specialization content and no interactive trackers", !/PERSONALITY|BACKSTORY|ALLIES|ENEMIES|SPELL/i.test(T) && svg4.querySelectorAll(".sp-circle, .sp-tick, input").length === 0);
+    // the complete four-page sheet
+    check("four sheets exist and a character prints Pages 1-4", ["sheet", "sheet2", "sheet3", "sheet4"].every(function (id) { return !!document.getElementById(id); }) && (function () { setA([["Fighter", 5, "Champion"]]); return JSON.stringify(app.printablePages()) === "[1,2,3,4]"; })());
+    clearAll(); app.update(); DS.app.setPage(1);
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testSpecAudit(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testSpecAudit(); testPage4(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

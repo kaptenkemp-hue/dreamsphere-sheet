@@ -141,8 +141,21 @@
     };
   }
 
+  /* Attunement slots (Page 4): 3 for every character, more only from class features (the Artificer's, by that class's OWN level).
+   * Levels are never added together: standard multiclass and gestalt characters have no shared total level. Takes the best of the columns. */
+  function attunementSlots(cols) {
+    var n = 3;
+    (cols || []).forEach(function (col) {
+      var c = col && col.cls ? getClass(col.cls) : null;
+      if (!c || !c.attunement || !col.level) return;
+      n = Math.max(n, scaleValue(c.attunement, col.level) || 0);
+    });
+    return n;
+  }
+
   window.DS = window.DS || {};
   window.DS.rules = {
+    attunementSlots: attunementSlots,
     classNames: classNames, getClass: getClass, subclassesFor: subclassesFor, getSubclass: getSubclass,
     grantLevel: grantLevel, classGrantLevel: classGrantLevel, scaleValue: scaleValue,
     optionalGroups: optionalGroups, page1Features: page1Features,

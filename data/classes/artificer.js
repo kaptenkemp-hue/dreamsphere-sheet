@@ -2,6 +2,7 @@
   name: "Artificer",
   hitDie: 8,
   spellcasting: { ability: "INT", level: 1 },
+  attunement: { 10: 4, 14: 5, 18: 6 },   // attunement slots by this class's own level (Magic Item Adept / Savant / Master); 3 for every character otherwise
   features: [
     { level: 1, name: "Magical Tinkering", page1: true, source: "TCoE" },
     { level: 1, name: "Spellcasting", page1: false, source: "TCoE" },
