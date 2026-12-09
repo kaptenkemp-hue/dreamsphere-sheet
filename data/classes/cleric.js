@@ -24,14 +24,14 @@
   ],
   specializations: [
     { kind: "tracker", label: "Channel Divinity", level: 2, capacity: { 2: 1, 6: 2, 18: 3 }, rest: "SR" },
+    { kind: "tracker", label: "Harness Divine Power", level: 2, capacity: { 2: 1, 6: 2, 18: 3 }, rest: "LR", opt: "tcoe-cleric-harness", note: "slot ≤ ½ PB" },
+    { kind: "tracker", label: "Divine Intervention", level: 10, capacity: 1, rest: "Special", note: "7 days if it works" },
   ],
   subclasses: [
     {
       name: "Arcana Domain",
       source: "SCAG p.125",
       grantLevel: 1,
-      specializations: [
-      ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "SCAG" },
         { level: 1, name: "Arcane Initiate", page1: true, source: "SCAG" },
@@ -45,16 +45,13 @@
       name: "Death Domain",
       source: "DMG p.96",
       grantLevel: 1,
-      specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
-      ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "DMG" },
         { level: 1, name: "Bonus Proficiency", page1: true, source: "DMG" },
         { level: 1, name: "Reaper", page1: true, source: "DMG" },
         { level: 2, name: "Channel Divinity: Touch of Death", page1: true, source: "DMG" },
         { level: 6, name: "Inescapable Destruction", page1: true, source: "DMG" },
-        { level: 8, name: "Divine Strike", page1: true, source: "DMG" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "DMG" },
         { level: 17, name: "Improved Reaper", page1: true, source: "DMG" },
       ],
     },
@@ -63,7 +60,7 @@
       source: "XGtE p.18",
       grantLevel: 1,
       specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
+        { kind: "tracker", label: "Blessing of the Forge", level: 1, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "XGtE" },
@@ -71,7 +68,7 @@
         { level: 1, name: "Blessing of the Forge", page1: true, source: "XGtE" },
         { level: 2, name: "Channel Divinity: Artisan's Blessing", page1: true, source: "XGtE" },
         { level: 6, name: "Soul of the Forge", page1: true, source: "XGtE" },
-        { level: 8, name: "Divine Strike", page1: true, source: "XGtE" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "XGtE" },
         { level: 17, name: "Saint of Forge and Fire", page1: true, source: "XGtE" },
       ],
     },
@@ -81,6 +78,7 @@
       grantLevel: 1,
       specializations: [
         { kind: "tracker", label: "Eyes of the Grave", level: 1, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Sentinel at Death's Door", level: 6, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "XGtE" },
@@ -97,6 +95,7 @@
       source: "PHB p.59",
       grantLevel: 1,
       specializations: [
+        { kind: "tracker", label: "Visions of the Past", level: 17, capacity: 1, rest: "SR" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
@@ -112,7 +111,7 @@
       source: "PHB p.60",
       grantLevel: 1,
       specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
+        { kind: "tracker", label: "Preserve Life", level: 2, capacity: { per: 5, of: "level" }, cat: "pool", note: "per use" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
@@ -120,7 +119,7 @@
         { level: 1, name: "Disciple of Life", page1: true, source: "PHB" },
         { level: 2, name: "Channel Divinity: Preserve Life", page1: true, source: "PHB" },
         { level: 6, name: "Blessed Healer", page1: true, source: "PHB" },
-        { level: 8, name: "Divine Strike", page1: true, source: "PHB" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "PHB" },
         { level: 17, name: "Supreme Healing", page1: true, source: "PHB" },
       ],
     },
@@ -145,16 +144,13 @@
       name: "Nature Domain",
       source: "PHB p.61",
       grantLevel: 1,
-      specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
-      ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
         { level: 1, name: "Acolyte of Nature", page1: true, source: "PHB" },
         { level: 1, name: "Bonus Proficiency", page1: true, source: "PHB" },
         { level: 2, name: "Channel Divinity: Charm Animals and Plants", page1: true, source: "PHB" },
         { level: 6, name: "Dampen Elements", page1: true, source: "PHB" },
-        { level: 8, name: "Divine Strike", page1: true, source: "PHB" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "PHB" },
         { level: 17, name: "Master of Nature", page1: true, source: "PHB" },
       ],
     },
@@ -162,16 +158,13 @@
       name: "Order Domain",
       source: "TCoE p.31",
       grantLevel: 1,
-      specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
-      ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "TCoE" },
         { level: 1, name: "Bonus Proficiencies", page1: true, source: "TCoE" },
         { level: 1, name: "Voice of Authority", page1: true, source: "TCoE" },
         { level: 2, name: "Channel Divinity: Order's Demand", page1: true, source: "TCoE" },
         { level: 6, name: "Embodiment of the Law", page1: true, source: "TCoE" },
-        { level: 8, name: "Divine Strike", page1: true, source: "TCoE" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "TCoE" },
         { level: 17, name: "Order's Wrath", page1: true, source: "TCoE" },
       ],
     },
@@ -180,7 +173,7 @@
       source: "TCoE p.32",
       grantLevel: 1,
       specializations: [
-        { kind: "tracker", label: "Emboldening Bond", level: 1, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Emboldening Bond", level: 1, capacity: { pb: true }, rest: "LR", note: "d4" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "TCoE" },
@@ -197,8 +190,7 @@
       source: "PHB p.62",
       grantLevel: 1,
       specializations: [
-        { kind: "tracker", label: "Wrath of the Storm", level: 1, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
+        { kind: "tracker", label: "Wrath of the Storm", level: 1, capacity: { mod: "WIS", min: 1 }, rest: "LR", note: "2d8" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
@@ -206,7 +198,7 @@
         { level: 1, name: "Wrath of the Storm", page1: true, source: "PHB" },
         { level: 2, name: "Channel Divinity: Destructive Wrath", page1: true, source: "PHB" },
         { level: 6, name: "Thunderbolt Strike", page1: true, source: "PHB" },
-        { level: 8, name: "Divine Strike", page1: true, source: "PHB" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "PHB" },
         { level: 17, name: "Stormborn", page1: true, source: "PHB" },
       ],
     },
@@ -214,15 +206,12 @@
       name: "Trickery Domain",
       source: "PHB p.62",
       grantLevel: 1,
-      specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
-      ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
         { level: 1, name: "Blessing of the Trickster", page1: true, source: "PHB" },
         { level: 2, name: "Channel Divinity: Invoke Duplicity", page1: true, source: "PHB" },
         { level: 6, name: "Channel Divinity: Cloak of Shadows", page1: true, source: "PHB" },
-        { level: 8, name: "Divine Strike", page1: true, source: "PHB" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "PHB" },
         { level: 17, name: "Improved Duplicity", page1: true, source: "PHB" },
       ],
     },
@@ -231,7 +220,8 @@
       source: "TCoE p.34",
       grantLevel: 1,
       specializations: [
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
+        { kind: "tracker", label: "Eyes of Night", level: 1, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Steps of Night", level: 6, capacity: { pb: true }, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "TCoE" },
@@ -240,7 +230,7 @@
         { level: 1, name: "Vigilant Blessing", page1: true, source: "TCoE" },
         { level: 2, name: "Channel Divinity: Twilight Sanctuary", page1: true, source: "TCoE" },
         { level: 6, name: "Steps of Night", page1: true, source: "TCoE" },
-        { level: 8, name: "Divine Strike", page1: true, source: "TCoE" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "TCoE" },
         { level: 17, name: "Twilight Shroud", page1: true, source: "TCoE" },
       ],
     },
@@ -250,7 +240,6 @@
       grantLevel: 1,
       specializations: [
         { kind: "tracker", label: "War Priest", level: 1, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
-        { kind: "value", label: "Divine Strike", level: 8, values: { 8: "1d8", 14: "2d8" } },
       ],
       features: [
         { level: 1, name: "Domain Spells", page1: true, source: "PHB" },
@@ -258,7 +247,7 @@
         { level: 1, name: "War Priest", page1: true, source: "PHB" },
         { level: 2, name: "Channel Divinity: Guided Strike", page1: true, source: "PHB" },
         { level: 6, name: "Channel Divinity: War God's Blessing", page1: true, source: "PHB" },
-        { level: 8, name: "Divine Strike", page1: true, source: "PHB" },
+        { level: 8, name: "Divine Strike", scale: { 8: "1d8", 14: "2d8" }, page1: true, source: "PHB" },
         { level: 17, name: "Avatar of Battle", page1: true, source: "PHB" },
       ],
     },

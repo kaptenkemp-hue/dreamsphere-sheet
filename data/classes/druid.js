@@ -21,7 +21,7 @@
     { level: 4, name: "Cantrip Versatility", replaces: null, group: "tcoe-druid-cantrip-versatility", page1: true, source: "TCoE" },
   ],
   specializations: [
-    { kind: "tracker", label: "Wild Shape Uses", level: 2, capacity: 2, rest: "SR" },
+    { kind: "tracker", label: "Wild Shape Uses", level: 2, capacity: { 2: 2, 20: "unlimited" }, rest: "SR", note: { 2: "1 hr", 4: "2 hr", 6: "3 hr", 8: "4 hr", 10: "5 hr", 12: "6 hr", 14: "7 hr", 16: "8 hr", 18: "9 hr", 20: "10 hr" } },
   ],
   subclasses: [
     {
@@ -60,7 +60,7 @@
       source: "XGtE p.22",
       grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Balm of the Summer Court", level: 2, capacity: "level", die: { 2: "d6" }, rest: "LR" },
+        { kind: "tracker", label: "Balm of the Summer Court", level: 2, capacity: "level", rest: "LR", die: { 2: "d6" }, cat: "pool", note: "spend ≤ ½ lvl" },
         { kind: "tracker", label: "Hidden Paths", level: 10, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
       ],
       features: [
@@ -74,6 +74,9 @@
       name: "Circle of the Shepherd",
       source: "XGtE p.23",
       grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Spirit Totem", level: 2, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 2, name: "Speech of the Woods", page1: true, source: "XGtE" },
         { level: 2, name: "Spirit Totem", page1: true, source: "XGtE" },
@@ -87,6 +90,7 @@
       source: "TCoE p.36",
       grantLevel: 2,
       specializations: [
+        { kind: "tracker", label: "Symbiotic Entity THP", level: 2, capacity: { per: 4, of: "level" }, cat: "pool", note: "1 Wild Shape use" },
         { kind: "tracker", label: "Fungal Infestation", level: 6, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
       ],
       features: [
@@ -103,12 +107,11 @@
       source: "TCoE p.38",
       grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Free Guiding Bolt", level: 2, capacity: { pb: true }, rest: "LR" },
         { kind: "tracker", label: "Cosmic Omen", level: 6, capacity: { pb: true }, rest: "LR" },
       ],
       features: [
         { level: 2, name: "Star Map", page1: true, source: "TCoE" },
-        { level: 2, name: "Starry Form", page1: true, source: "TCoE" },
+        { level: 2, name: "Starry Form", scale: { 2: "1d8", 10: "2d8" }, page1: true, source: "TCoE" },
         { level: 6, name: "Cosmic Omen", page1: true, source: "TCoE" },
         { level: 10, name: "Twinkling Constellations", page1: true, source: "TCoE" },
         { level: 14, name: "Full of Stars", page1: true, source: "TCoE" },
@@ -120,6 +123,7 @@
       grantLevel: 2,
       specializations: [
         { kind: "tracker", label: "Cauterizing Flames", level: 10, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Blazing Revival", level: 14, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 2, name: "Circle Spells", page1: true, source: "TCoE" },

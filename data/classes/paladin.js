@@ -25,7 +25,10 @@
   ],
   specializations: [
     { kind: "style", level: 2, picks: 1, options: [{ n: "Blessed Warrior", s: "TCoE" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }] },
-    { kind: "tracker", label: "Lay on Hands", level: 1, capacity: { per: 5, of: "level" }, rest: "LR" },
+    { kind: "tracker", label: "Divine Sense", level: 1, capacity: { mod: "CHA", plus: 1 }, rest: "LR" },
+    { kind: "tracker", label: "Lay on Hands", level: 1, capacity: { per: 5, of: "level" }, rest: "LR", cat: "pool", note: "5 HP: cure" },
+    { kind: "tracker", label: "Channel Divinity", level: 3, capacity: 1, rest: "SR" },
+    { kind: "tracker", label: "Harness Divine Power", level: 3, capacity: { 3: 1, 7: 2, 15: 3 }, rest: "LR", opt: "tcoe-paladin-harness", note: "slot ≤ ½ PB" },
     { kind: "tracker", label: "Cleansing Touch", level: 14, capacity: { mod: "CHA", min: 1 }, rest: "LR" },
   ],
   subclasses: [
@@ -33,6 +36,10 @@
       name: "Oath of the Ancients",
       source: "PHB p.86",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Undying Sentinel", level: 15, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Elder Champion", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "PHB" },
         { level: 3, name: "Channel Divinity: Nature's Wrath", page1: true, source: "PHB" },
@@ -46,6 +53,9 @@
       name: "Oath of Conquest",
       source: "XGtE p.37",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Invincible Conqueror", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "XGtE" },
         { level: 3, name: "Channel Divinity: Conquering Presence", page1: true, source: "XGtE" },
@@ -59,6 +69,9 @@
       name: "Oath of the Crown",
       source: "SCAG p.132",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Exalted Champion", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "SCAG" },
         { level: 3, name: "Channel Divinity: Champion Challenge", page1: true, source: "SCAG" },
@@ -72,6 +85,9 @@
       name: "Oath of Devotion",
       source: "PHB p.85",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Holy Nimbus", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "PHB" },
         { level: 3, name: "Channel Divinity: Sacred Weapon", page1: true, source: "PHB" },
@@ -85,6 +101,10 @@
       name: "Oath of Glory",
       source: "TCoE p.53",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Glorious Defense", level: 15, capacity: { mod: "CHA", min: 1 }, rest: "LR", note: "+CHA AC" },
+        { kind: "tracker", label: "Living Legend", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "TCoE" },
         { level: 3, name: "Channel Divinity: Peerless Athlete", page1: true, source: "TCoE" },
@@ -111,6 +131,9 @@
       name: "Oath of Vengeance",
       source: "PHB p.87",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Avenging Angel", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "PHB" },
         { level: 3, name: "Channel Divinity: Abjure Enemy", page1: true, source: "PHB" },
@@ -124,6 +147,9 @@
       name: "Oath of the Watchers",
       source: "TCoE p.54",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Mortal Bulwark", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oath Spells", page1: true, source: "TCoE" },
         { level: 3, name: "Channel Divinity: Watcher's Will", page1: true, source: "TCoE" },
@@ -137,6 +163,9 @@
       name: "Oathbreaker",
       source: "DMG p.97",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Dread Lord", level: 20, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Oathbreaker Spells", page1: true, source: "DMG" },
         { level: 3, name: "Channel Divinity: Control Undead", page1: true, source: "DMG" },

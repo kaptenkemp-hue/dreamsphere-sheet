@@ -22,6 +22,10 @@
   ],
   specializations: [
     { kind: "style", level: 1, picks: 1, options: [{ n: "Archery", s: "PHB" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }, { n: "Superior Technique", s: "TCoE" }, { n: "Thrown Weapon Fighting", s: "TCoE" }, { n: "Two-Weapon Fighting", s: "PHB" }, { n: "Unarmed Fighting", s: "TCoE" }] },
+    { kind: "tracker", label: "Second Wind", level: 1, capacity: 1, rest: "SR", note: "1d10 + level" },
+    { kind: "tracker", label: "Action Surge", level: 2, capacity: { 2: 1, 17: 2 }, rest: "SR" },
+    { kind: "tracker", label: "Indomitable", level: 9, capacity: { 9: 1, 13: 2, 17: 3 }, rest: "LR" },
+    { kind: "usetrack", label: "Style option use", level: 1, rows: 1, marks: 3, opt: "tcoe-fighter-style" },
   ],
   subclasses: [
     {
@@ -32,10 +36,10 @@
         { kind: "style", level: 10, picks: 1, options: [{ n: "Archery", s: "PHB" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Great Weapon Fighting", s: "PHB" }, { n: "Interception", s: "TCoE" }, { n: "Protection", s: "PHB" }, { n: "Superior Technique", s: "TCoE" }, { n: "Thrown Weapon Fighting", s: "TCoE" }, { n: "Two-Weapon Fighting", s: "PHB" }, { n: "Unarmed Fighting", s: "TCoE" }] },
       ],
       features: [
-        { level: 3, name: "Improved Critical", page1: true, source: "PHB" },
+        { level: 3, name: "Improved Critical", scale: { 3: "19-20" }, page1: true, source: "PHB" },
         { level: 7, name: "Remarkable Athlete", page1: true, source: "PHB" },
         { level: 10, name: "Additional Fighting Style", page1: true, source: "PHB" },
-        { level: 15, name: "Superior Critical", page1: true, source: "PHB" },
+        { level: 15, name: "Superior Critical", scale: { 15: "18-20" }, page1: true, source: "PHB" },
         { level: 18, name: "Survivor", page1: true, source: "PHB" },
       ],
     },
@@ -44,8 +48,8 @@
       source: "PHB p.73",
       grantLevel: 3,
       specializations: [
-        { kind: "lines", label: "Maneuvers Known", level: 3, count: { 3: 3, 7: 5, 10: 7, 15: 9 } },
-        { kind: "tracker", label: "Superiority Dice", level: 3, capacity: { 3: 4, 7: 5, 15: 6 }, die: { 3: "d8", 10: "d10", 18: "d12" }, rest: "SR" },
+        { kind: "lines", label: "Maneuvers Known", level: 3, count: { 3: 3, 7: 5, 10: 7, 15: 9 }, category: "Maneuvers Known" },
+        { kind: "tracker", label: "Superiority Dice", level: 3, capacity: { 3: 4, 7: 5, 15: 6 }, rest: "SR", die: { 3: "d8", 10: "d10", 18: "d12" }, note: "DC 8+PB+STR/DEX" },
       ],
       features: [
         { level: 3, name: "Combat Superiority", scale: { 3: "4 d8", 7: "5 d8", 10: "5 d10", 15: "6 d10", 18: "6 d12" }, page1: true, source: "PHB" },
@@ -62,6 +66,9 @@
       name: "Eldritch Knight",
       source: "PHB p.74",
       grantLevel: 3,
+      specializations: [
+        { kind: "lines", label: "Bonded Weapons", level: 3, count: 2 },
+      ],
       spellcasting: { ability: "INT", level: 3 },
       features: [
         { level: 3, name: "Spellcasting", page1: false, source: "PHB" },
@@ -89,7 +96,7 @@
       grantLevel: 3,
       specializations: [
         { kind: "lines", label: "Arcane Shot Options", level: 3, count: { 3: 2, 7: 3, 10: 4, 15: 5, 18: 6 } },
-        { kind: "tracker", label: "Arcane Shot Uses", level: 3, capacity: 2, rest: "SR" },
+        { kind: "tracker", label: "Arcane Shot Uses", level: 3, capacity: 2, rest: "SR", note: { 3: "2d6 · DC 8+PB+INT", 18: "4d6 · DC 8+PB+INT" } },
       ],
       features: [
         { level: 3, name: "Arcane Archer Lore", page1: true, source: "XGtE" },
@@ -104,7 +111,8 @@
       source: "XGtE p.30",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Unwavering Mark", level: 3, capacity: { mod: "STR", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Unwavering Mark", level: 3, capacity: { mod: "STR", min: 1 }, rest: "LR", note: "+½ lvl dmg" },
+        { kind: "tracker", label: "Warding Maneuver", level: 7, capacity: { mod: "CON", min: 1 }, rest: "LR", note: "+1d8 AC" },
       ],
       features: [
         { level: 3, name: "Bonus Proficiency", page1: true, source: "XGtE" },
@@ -121,7 +129,8 @@
       source: "XGtE p.31",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Fighting Spirit", level: 3, capacity: 3, rest: "LR" },
+        { kind: "tracker", label: "Fighting Spirit", level: 3, capacity: 3, rest: "LR", note: { 3: "THP 5", 10: "THP 10", 15: "THP 15" } },
+        { kind: "tracker", label: "Strength before Death", level: 18, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 3, name: "Bonus Proficiency", page1: true, source: "XGtE" },
@@ -138,6 +147,8 @@
       grantLevel: 3,
       specializations: [
         { kind: "tracker", label: "Unleash Incarnation", level: 3, capacity: { mod: "CON", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Shadow Martyr", level: 10, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Reclaim Potential", level: 15, capacity: { mod: "CON", min: 1 }, rest: "LR", note: "2d6+CON THP" },
       ],
       features: [
         { level: 3, name: "Manifest Echo", page1: true, source: "EGtW" },
@@ -153,7 +164,12 @@
       source: "TCoE p.42",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" }, rest: "LR" },
+        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, rest: "LR", die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" } },
+        { kind: "tracker", label: "Recover Psionic Die", level: 3, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Telekinetic Movement", level: 3, capacity: 1, rest: "SR", note: "free use" },
+        { kind: "tracker", label: "Psi-Powered Leap", level: 7, capacity: 1, rest: "SR", note: "free use" },
+        { kind: "tracker", label: "Bulwark of Force", level: 15, capacity: 1, rest: "LR", note: "free use" },
+        { kind: "tracker", label: "Telekinetic Master", level: 18, capacity: 1, rest: "LR", note: "free cast" },
       ],
       features: [
         { level: 3, name: "Psionic Power", page1: true, source: "TCoE" },
@@ -169,7 +185,9 @@
       grantLevel: 3,
       specializations: [
         { kind: "lines", label: "Runes Known", level: 3, count: { 3: 2, 7: 3, 10: 4, 15: 5 } },
-        { kind: "tracker", label: "Giant's Might", level: 3, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Rune Uses", level: 3, capacity: { 3: 2, 7: 3, 10: 4, 15: 10 }, rest: "SR", note: { 3: "1 per rune", 15: "2 per rune" } },
+        { kind: "tracker", label: "Giant's Might", level: 3, capacity: { pb: true }, rest: "LR", note: { 3: "+1d6", 10: "+1d8", 18: "+1d10" } },
+        { kind: "tracker", label: "Runic Shield", level: 7, capacity: { pb: true }, rest: "LR" },
       ],
       features: [
         { level: 3, name: "Bonus Proficiencies", page1: true, source: "TCoE" },

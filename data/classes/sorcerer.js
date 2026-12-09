@@ -20,7 +20,7 @@
     { level: 5, name: "Magical Guidance", replaces: null, group: "tcoe-sorcerer-guidance", page1: true, source: "TCoE" },
   ],
   specializations: [
-    { kind: "tracker", label: "Sorcery Points", level: 2, capacity: "level", rest: "LR" },
+    { kind: "tracker", label: "Sorcery Points", level: 2, capacity: "level", rest: "LR", cat: "pool" },
     { kind: "lines", label: "Metamagic", level: 3, count: { 3: 2, 10: 3, 17: 4 } },
   ],
   subclasses: [
@@ -43,6 +43,9 @@
       name: "Wild Magic",
       source: "PHB p.103",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Tides of Chaos", level: 1, capacity: 1, rest: "Special" },
+      ],
       features: [
         { level: 1, name: "Wild Magic Surge", page1: true, source: "PHB" },
         { level: 1, name: "Tides of Chaos", page1: true, source: "PHB" },
@@ -57,6 +60,8 @@
       grantLevel: 1,
       specializations: [
         { kind: "checklist", label: "Divine Magic Affinity", level: 1, picks: 1, options: [{ n: "Good", s: "XGtE" }, { n: "Evil", s: "XGtE" }, { n: "Law", s: "XGtE" }, { n: "Chaos", s: "XGtE" }, { n: "Neutrality", s: "XGtE" }] },
+        { kind: "tracker", label: "Favored by the Gods", level: 1, capacity: 1, rest: "SR", note: "+2d4" },
+        { kind: "tracker", label: "Unearthly Recovery", level: 18, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Divine Magic", page1: true, source: "XGtE" },
@@ -70,6 +75,9 @@
       name: "Shadow Magic",
       source: "XGtE p.50",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Strength of the Grave", level: 1, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Eyes of the Dark", page1: true, source: "XGtE" },
         { level: 1, name: "Strength of the Grave", page1: true, source: "XGtE" },
@@ -82,6 +90,9 @@
       name: "Storm Sorcery",
       source: "XGtE p.51",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Wind Soul", level: 18, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 1, name: "Wind Speaker", page1: true, source: "XGtE" },
         { level: 1, name: "Tempestuous Magic", page1: true, source: "XGtE" },
@@ -95,6 +106,9 @@
       name: "Aberrant Mind",
       source: "TCoE p.66",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Warping Implosion", level: 18, capacity: 1, rest: "LR", note: "or 5 SP" },
+      ],
       features: [
         { level: 1, name: "Psionic Spells", page1: true, source: "TCoE" },
         { level: 1, name: "Telepathic Speech", page1: true, source: "TCoE" },
@@ -110,6 +124,9 @@
       grantLevel: 1,
       specializations: [
         { kind: "tracker", label: "Restore Balance", level: 1, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Bastion of Law", level: 6, capacity: 5, rest: "LR", die: { 6: "d8" }, note: "1 die per SP" },
+        { kind: "tracker", label: "Trance of Order", level: 14, capacity: 1, rest: "LR", note: "or 5 SP" },
+        { kind: "tracker", label: "Clockwork Cavalcade", level: 18, capacity: 1, rest: "LR", note: "or 7 SP" },
       ],
       features: [
         { level: 1, name: "Clockwork Magic", page1: true, source: "TCoE" },
@@ -123,6 +140,11 @@
       name: "Lunar Sorcery",
       source: "DSotDQ p.34",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Lunar Boons", level: 6, capacity: { pb: true }, rest: "LR" },
+        { kind: "checklist", label: "Lunar Phase", level: 1, picks: 1, options: [{ n: "Full Moon", s: "DSotDQ" }, { n: "New Moon", s: "DSotDQ" }, { n: "Crescent Moon", s: "DSotDQ" }] },
+        { kind: "tracker", label: "Lunar Phenomenon", level: 18, capacity: 3, rest: "LR", note: "Full · New · Crescent" },
+      ],
       features: [
         { level: 1, name: "Lunar Embodiment", page1: true, source: "DSotDQ" },
         { level: 1, name: "Moon Fire", page1: true, source: "DSotDQ" },

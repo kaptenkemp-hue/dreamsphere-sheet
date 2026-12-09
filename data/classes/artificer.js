@@ -29,7 +29,7 @@
   ],
   specializations: [
     { kind: "lines", label: "Infusions Known", level: 2, count: { 2: 4, 6: 6, 10: 8, 14: 10, 18: 12 } },
-    { kind: "tracker", label: "Infused Items", level: 2, capacity: { 2: 2, 6: 3, 10: 4, 14: 5, 18: 6 } },
+    { kind: "tracker", label: "Infused Items", level: 2, capacity: { 2: 2, 6: 3, 10: 4, 14: 5, 18: 6 }, rest: "LR", cat: "pool" },
     { kind: "tracker", label: "Flash of Genius", level: 7, capacity: { mod: "INT", min: 1 }, rest: "LR" },
   ],
   subclasses: [
@@ -38,7 +38,7 @@
       source: "TCoE p.14",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Restorative Reagents", level: 9, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Experimental Elixir", level: 3, capacity: { 3: 1, 6: 2, 15: 3 }, rest: "LR" },
       ],
       features: [
         { level: 3, name: "Tool Proficiency", page1: true, source: "TCoE" },
@@ -54,8 +54,10 @@
       source: "TCoE p.15",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Defensive Field", level: 3, capacity: { pb: true }, rest: "LR" },
-        { kind: "tracker", label: "Guardian Pull", level: 15, capacity: { pb: true }, rest: "LR" },
+        { kind: "checklist", label: "Armor Model", level: 3, picks: 1, options: [{ n: "Guardian", s: "TCoE" }, { n: "Infiltrator", s: "TCoE" }] },
+        { kind: "tracker", label: "Defensive Field", level: 3, capacity: { pb: true }, rest: "LR", note: "Guardian · THP = level" },
+        { kind: "tracker", label: "Guardian Pull", level: 15, capacity: { pb: true }, rest: "LR", note: "Guardian" },
+        { kind: "tracker", label: "Armor Infusions (extra)", level: 9, capacity: 2, rest: "LR", note: "Arcane Armor parts" },
       ],
       features: [
         { level: 3, name: "Tools of the Trade", page1: true, source: "TCoE" },
@@ -71,6 +73,9 @@
       name: "Artillerist",
       source: "TCoE p.17",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Eldritch Cannon (free)", level: 3, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Tool Proficiency", page1: true, source: "TCoE" },
         { level: 3, name: "Artillerist Spells", page1: true, source: "TCoE" },
@@ -85,7 +90,7 @@
       source: "TCoE p.18",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Arcane Jolt", level: 9, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Arcane Jolt", level: 9, capacity: { mod: "INT", min: 1 }, rest: "LR", note: { 9: "2d6", 15: "4d6" } },
       ],
       features: [
         { level: 3, name: "Tool Proficiency", page1: true, source: "TCoE" },

@@ -58,6 +58,19 @@
     return groups;
   }
 
+  /* Optional features the player has switched on (one checkbox per optional feature; ids are unique per feature), and the original
+   * features they replace. Page 1 and Page 2 both read these, so a replacement updates both pages from the same state and class data.
+   * Only a feature that replaces something suppresses it, and only once its own level is reached; additive options suppress nothing. */
+  function enabledOptional(className, subName, level, optionalOn) {
+    optionalOn = optionalOn || [];
+    return optionalList(className, subName, level).filter(function (f) { return optionalOn.indexOf(f.group || f.name) !== -1; });
+  }
+  function replacedNames(opts, level) {
+    var replaced = {};
+    opts.forEach(function (f) { if (f.level <= level) [].concat(f.replaces || []).forEach(function (n) { replaced[n] = true; }); });
+    return replaced;
+  }
+
   /* Page-1 features for one class column.
    * optionalOn: array of optional group ids switched on. Returns [{text, name, level, source, origin}] */
   function page1Features(className, level, subName, optionalOn) {
@@ -66,13 +79,8 @@
     optionalOn = optionalOn || [];
     var sub = subName ? getSubclass(className, subName) : null;
     if (sub && sub.grantLevel > level) sub = null;
-    var opts = optionalList(className, sub ? sub.name : "", level).filter(function (f) {
-      return optionalOn.indexOf(f.group || f.name) !== -1;
-    });
-    var replaced = {};
-    opts.forEach(function (f) {
-      [].concat(f.replaces || []).forEach(function (n) { replaced[n] = true; });
-    });
+    var opts = enabledOptional(className, sub ? sub.name : "", level, optionalOn);
+    var replaced = replacedNames(opts, level);
     var items = [], order = 0;
     function push(f, origin) {
       if (!f.page1 || f.level > level || replaced[f.name]) return;
@@ -109,13 +117,18 @@
   /* Page 2 specializations unlocked for one column: [{item, tag}]. Same gating as page1Features: the class's own
    * items at their `level`, the chosen subclass's items once the class level reaches both the subclass grant level
    * and the item's level. Specializations live in the same class / subclass definitions as the Page 1 features. */
-  function specializations(className, level, subName) {
+  function specializations(className, level, subName, optionalOn) {
     var c = getClass(className), out = [];
     if (!c || !level) return out;
-    (c.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: className, cls: className }); });
+    optionalOn = optionalOn || [];
+    var replacedOrig = replacedNames(enabledOptional(className, subName && getSubclass(className, subName) && getSubclass(className, subName).grantLevel <= level ? subName : "", level, optionalOn), level);
+    // an item with `of` belongs to a Page 1 feature: when an optional feature replaces that feature, the item is suppressed on Page 2 as well
+    // an item with `opt` (a Tasha's optional-feature group id) shows only while that optional group is switched on in the existing optional-features panel
+    function live(it) { return it.level <= level && (!it.opt || optionalOn.indexOf(it.opt) !== -1) && !(it.of && replacedOrig[it.of]); }
+    (c.specializations || []).forEach(function (it) { if (live(it)) out.push({ item: it, tag: className, cls: className }); });
     var sub = subName ? getSubclass(className, subName) : null;
     if (sub && sub.grantLevel <= level) {
-      (sub.specializations || []).forEach(function (it) { if (it.level <= level) out.push({ item: it, tag: sub.name, cls: className }); });
+      (sub.specializations || []).forEach(function (it) { if (live(it)) out.push({ item: it, tag: sub.name, cls: className }); });
     }
     return out;
   }
@@ -124,7 +137,7 @@
   function columnModel(col) {
     return {
       features: page1Features(col.cls, col.level, col.sub, col.optional),
-      specializations: specializations(col.cls, col.level, col.sub),
+      specializations: specializations(col.cls, col.level, col.sub, col.optional),
     };
   }
 

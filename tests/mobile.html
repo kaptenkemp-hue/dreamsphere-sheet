@@ -8,13 +8,42 @@
 /* Loads the real app in iframes of true phone widths (the iframe viewport is what media queries see).
  * Needs http(s) so the frame is same-origin: python -m http.server from the project root, then open /tests/mobile.html */
 var WIDTHS = [360, 390], HASH = location.hash || "#Fighter|20|Battle%20Master|;Wizard|20|School%20of%20Evocation|;Monk|20|Way%20of%20Mercy|";
-var failures = [], stats = [], pending = WIDTHS.length;
+var failures = [], stats = [], pending = WIDTHS.length * 2;   // Page 1 and Page 2 at each width
+var PAGE2_HASH = location.hash || HASH;
 WIDTHS.forEach(function (w) {
   var f = document.createElement("iframe");
   f.width = w; f.height = 1300; f.src = "../index.html" + HASH;
   document.getElementById("frames").appendChild(f);
   f.addEventListener("load", function () { setTimeout(function () { check(w, f); }, 400); });
+  // the same build on the Page 2 tab (?page=2): the fixed specialization box must fit the phone viewport, hold every mark and not overflow
+  var f2 = document.createElement("iframe");
+  f2.width = w; f2.height = 1300; f2.src = "../index.html?page=2" + PAGE2_HASH;
+  document.getElementById("frames").appendChild(f2);
+  f2.addEventListener("load", function () { setTimeout(function () { checkPage2(w, f2); }, 600); });
 });
+function checkPage2(w, f) {
+  var d = f.contentDocument, root = d.documentElement, win = f.contentWindow;
+  function fail(m) { failures.push(w + "px Page 2: " + m); }
+  if (root.scrollWidth > w) fail("horizontal overflow: scrollWidth " + root.scrollWidth);
+  var svg = d.getElementById("sheet2-svg");
+  if (!svg) { fail("Page 2 sheet not shown"); } else {
+    var r = svg.getBoundingClientRect();
+    if (r.right > w + 0.5 || r.left < -0.5 || r.width < 200) fail("Page 2 sheet outside viewport " + Math.round(r.left) + ".." + Math.round(r.right));
+    if (Math.abs(r.width / r.height - 8.5 / 11) > 0.01) fail("Page 2 aspect ratio " + (r.width / r.height));
+    var groups = svg.querySelectorAll("#dyn2 g.sp-group");
+    var box = svg.querySelector("#dyn2").getBBox(), over = groups.length && (box.y + box.height > 614.5 + 136 + 0.5 || box.y < 614.5 - 3);
+    if (over) fail("specializations extend outside the fixed box (" + Math.round(box.y) + ".." + Math.round(box.y + box.height) + ")");
+    var smallest = 99; Array.prototype.forEach.call(svg.querySelectorAll("#dyn2 text"), function (t) { smallest = Math.min(smallest, parseFloat(t.getAttribute("font-size"))); });
+    var circ = svg.querySelector("#dyn2 circle.sp-circle");
+    stats.push(w + "px Page 2: sheet=" + Math.round(r.width) + "x" + Math.round(r.height) + " groups=" + groups.length + " smallest text=" + smallest.toFixed(1) + "pt = " + (groups.length ? smallest * r.width / 612 : 0).toFixed(1) + " css px on screen (zoomable); circle=" + (circ ? (2 * parseFloat(circ.getAttribute("r"))).toFixed(1) + "pt" : "none"));
+    var tick = svg.querySelector("#dyn2 .sp-tick");
+    if (tick) { tick.dispatchEvent(new win.MouseEvent("click", { bubbles: true })); if (tick.getAttribute("aria-checked") !== "true") fail("tick circle did not toggle"); tick.dispatchEvent(new win.MouseEvent("click", { bubbles: true })); }
+  }
+  if (--pending === 0) {
+    document.title = failures.length ? "FAIL" : "PASS";
+    document.getElementById("result").textContent = JSON.stringify({ failures: failures, stats: stats }, null, 1);
+  }
+}
 function check(w, f) {
   var d = f.contentDocument, root = d.documentElement;
   function fail(m) { failures.push(w + "px: " + m); }

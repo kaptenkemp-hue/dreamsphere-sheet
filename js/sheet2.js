@@ -40,12 +40,12 @@
   function tw(text, size, bold) { return w10(text, bold) * size / 10; }
 
   /* ---- sizes at scale s ---- */
-  function M(lv) {
+  function M(lv, compact) {
     var s = lv.s;
     return {
-      s: s, title: 6.6 * s, tag: 5.8 * s, body: 6.4 * s, head: 8.6 * s,
-      optPitch: 8 * s, optR: 2.3 * s, linePitch: lv.lp, lineMin: lv.lw,
-      trkPitch: 8.6 * s, trkR: 2.4 * s, trkStep: 6.6 * s, valPitch: 8 * s, gapV: GAPV * s,
+      s: s, title: 6.6 * s, tag: 5.8 * s, body: 6.4 * s, head: (compact ? 8.0 : 8.6) * s,
+      optPitch: (compact ? 7.9 : 8.4) * s, optR: 3.0 * s, linePitch: lv.lp, lineMin: lv.lw,
+      trkPitch: (compact ? 8.6 : 9.2) * s, trkR: 3.0 * s, trkStep: 7.8 * s, fieldW: 24 * s, valPitch: 8 * s, gapV: (compact ? 1.2 : GAPV) * s,
     };
   }
   function titleText(g) { return g.title.toUpperCase(); }
@@ -64,7 +64,9 @@
     var lab = r.label + (r.die ? " (" + r.die + ")" : "");
     var w = tw(lab, m.body) + 6;
     if (r.type === "circles") w += r.count * m.trkStep + (r.note ? tw(r.note, m.tag) + 4 : 0);
-    else if (r.type === "field") w += 34 + tw(" / " + r.total, m.body);
+    else if (r.type === "field") w += 34 + tw(" / " + r.total, m.body) + (r.note ? tw(r.note, m.tag) + 4 : 0);
+    else if (r.type === "named") w += 6 + m.fieldW * 2.4 + 3 + r.count * m.trkStep + (r.note ? tw(r.note, m.tag) + 4 : 0);
+    else if (r.type === "fields") w += r.count * (m.fieldW * (r.w || 1) + 3) + (r.note ? tw(r.note, m.tag) + 4 : 0);
     else w += tw(r.text, m.body, true);
     if (r.rest) w += tw(r.rest, m.tag) + 6;
     return w;
@@ -79,7 +81,7 @@
 
   /* Layout of one group at width w: returns {h, k, rows, cellW} */
   function sizeGroup(g, m, w) {
-    var hh = headHeight(g, m, w), k, rows, i;
+    var hh = g.cont ? 0 : headHeight(g, m, w), k, rows, i;
     if (g.type === "style" || g.type === "checklist") {
       var cw = 0;
       g.options.forEach(function (o) { cw = Math.max(cw, tw(o, m.body) + (g.suffix && g.suffix[o] ? tw(g.suffix[o], m.tag) + 3 : 0)); });
@@ -88,7 +90,7 @@
       if (cw > w) return { h: Infinity };
       rows = Math.ceil(g.options.length / k);
       var stdC = { h: hh + rows * m.optPitch + 1, k: k, rows: rows, cellW: (w - 0) / k };
-      if (g.type === "checklist") {   // inline variant: the title sits in a left gutter, no header row
+      if (g.type === "checklist" && !g.cont) {   // inline variant: the title sits in a left gutter, no header row
         var gw = inlineGutter(g, m, g.options.length), wc = w - gw, k2 = Math.floor((wc + 4) / (cw + 4));
         if (k2 >= 1) {
           var rows2 = Math.ceil(g.options.length / Math.min(k2, g.options.length)), kk = Math.min(k2, g.options.length);
@@ -103,7 +105,7 @@
       rows = Math.ceil(g.count / k);
       var stdL = { h: hh + rows * m.linePitch + 1, k: k, rows: rows, cellW: (w - (k - 1) * 8) / k };
       var gwL = inlineGutter(g, m, g.count), wcL = w - gwL, kL = Math.min(g.count, Math.floor((wcL + 8) / (m.lineMin + 8)));
-      if (kL >= 1) {
+      if (kL >= 1 && !g.cont) {
         var rowsL = Math.ceil(g.count / kL), inL = { h: rowsL * m.linePitch + 1, k: kL, rows: rowsL, cellW: (wcL - (kL - 1) * 8) / kL, inline: true, gw: gwL };
         if (inL.h <= stdL.h - 2) return inL;
       }
@@ -124,10 +126,29 @@
     return { h: Infinity };
   }
 
+  /* Last-resort layout: long write-in lists and tracker lists are cut into pieces that can sit in different columns.
+   * Only the first piece carries the heading; every mark keeps its own key, so manual entries are unaffected. */
+  function splitGroups(groups) {
+    var out = [];
+    groups.forEach(function (g) {
+      if (g.type === "lines" && g.count >= 6) {
+        var per = 4, n = Math.ceil(g.count / per);
+        for (var i = 0; i < n; i++) {
+          var from = i * per, to = Math.min(g.count, from + per), c = {}; for (var k in g) c[k] = g[k];
+          c.count = to - from; c.lineKeys = g.lineKeys.slice(from, to); c.cont = i > 0; c.key = g.key + (i ? "#" + i : ""); out.push(c);
+        }
+      } else if (g.type === "trackers" && g.rows.length > 3) {
+        var pieces = Math.ceil(g.rows.length / 3), size = Math.ceil(g.rows.length / pieces);
+        for (var j = 0; j < pieces; j++) { var d = {}; for (var q in g) d[q] = g[q]; d.rows = g.rows.slice(j * size, (j + 1) * size); d.cont = j > 0; d.key = g.key + (j ? "#" + j : ""); out.push(d); }
+      } else out.push(g);
+    });
+    return out;
+  }
+
   function spanWidth(span) { return span * BOX.colW + (span - 1) * BOX.gap; }
 
   /* Pack groups into 3 columns with optional spans. Tries several orderings; returns placements or null. */
-  function pack(groups, m) {
+  function pack(groups, m, tries) {
     var sizes = groups.map(function (g) {
       var by = [null];
       for (var sp = 1; sp <= BOX.cols; sp++) by.push(sizeGroup(g, m, spanWidth(sp)));
@@ -143,7 +164,7 @@
     ];
     var seed = 7;
     function rnd(n) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; }
-    for (var sh = 0; sh < 40 && idx.length > 2; sh++) {
+    for (var sh = 0; sh < (tries || 40) && idx.length > 2; sh++) {
       var ord = idx.slice();
       for (var q = ord.length - 1; q > 0; q--) { var z = rnd(q + 1), tmp = ord[q]; ord[q] = ord[z]; ord[z] = tmp; }
       orders.push(ord);
@@ -271,6 +292,7 @@
     var grp = el("g", { "class": "sp-group", "data-type": g.type, "data-title": g.title });
     parent.appendChild(grp);
     if (sz.inline) { drawInline(grp, g, x, y, w, sz, m); return; }
+    if (g.cont) { drawBody(grp, g, x, y, sz, m); return; }
     var tags = tagText(g), title = titleText(g);
     var needTwo = tw(title, m.title, true) + (tags ? tw(tags, m.tag) + 8 : 0) > w;
     grp.appendChild(el("text", { x: x, y: y + m.title, "font-size": m.title, "font-weight": "bold", fill: "#1b1b1b" }, title));
@@ -280,7 +302,12 @@
     }
     var hh = headHeight(g, m, w);
     grp.appendChild(el("line", { x1: x, y1: y + m.title + 1.6, x2: x + w, y2: y + m.title + 1.6, stroke: "#999", "stroke-width": 0.4 }));
-    var top = y + hh, i, cell;
+    drawBody(grp, g, x, y + hh, sz, m);
+  }
+
+  function drawBody(grp, g, x, top, sz, m) {
+    var i, cell;
+    if (g.cont) top = top;
     if (g.type === "style" || g.type === "checklist") {
       g.options.forEach(function (o, idx) {
         var r = Math.floor(idx / sz.k), c = idx % sz.k;
@@ -310,6 +337,18 @@
             writeLine(grp, cx0, cx0 + 30, ry + 0.8, m.trkPitch, rw.key + ":field", rw.label + " current", Math.min(7, m.trkPitch * 0.75));
             grp.appendChild(el("text", { x: cx0 + 32, y: ry, "font-size": m.body, fill: "#111" }, " / " + rw.total));
             cx0 += 34 + tw(" / " + rw.total, m.body);
+            if (rw.note) { grp.appendChild(el("text", { x: cx0 + 1, y: ry, "font-size": m.tag, fill: "#666" }, rw.note)); cx0 += tw(rw.note, m.tag) + 4; }
+          } else if (rw.type === "named") {
+            var nw = m.fieldW * 2.4;
+            writeLine(grp, cx0, cx0 + nw, ry + 0.8, m.trkPitch, rw.key + ":name", rw.label + " name", Math.min(7, m.trkPitch * 0.75));
+            for (var nn = 0; nn < rw.count; nn++) tickCircle(grp, cx0 + nw + 4 + m.trkR + nn * m.trkStep, ry - m.body * 0.32, m.trkR, rw.key + ":" + nn, rw.label + " mark " + (nn + 1));
+            cx0 += nw + 3 + rw.count * m.trkStep;
+            if (rw.note) { grp.appendChild(el("text", { x: cx0 + 1, y: ry, "font-size": m.tag, fill: "#666" }, rw.note)); cx0 += tw(rw.note, m.tag) + 4; }
+          } else if (rw.type === "fields") {
+            var fw = m.fieldW * (rw.w || 1);
+            for (var fn = 0; fn < rw.count; fn++) writeLine(grp, cx0 + fn * (fw + 3), cx0 + fn * (fw + 3) + fw, ry + 0.8, m.trkPitch, rw.key + ":f" + fn, rw.label + " " + (fn + 1), Math.min(7, m.trkPitch * 0.75));
+            cx0 += rw.count * (fw + 3);
+            if (rw.note) { grp.appendChild(el("text", { x: cx0 + 1, y: ry, "font-size": m.tag, fill: "#666" }, rw.note)); cx0 += tw(rw.note, m.tag) + 4; }
           } else {
             grp.appendChild(el("text", { x: cx0, y: ry, "font-size": m.body, "font-weight": "bold", fill: "#111" }, rw.text));
             cx0 += tw(rw.text, m.body, true);
@@ -337,12 +376,23 @@
     var groups = DS.specs.build(state);
     var info = { groups: groups, scale: null, overflow: false, placed: [] };
     if (!groups.length) return info;
-    var placed = null, m = null;
-    for (var li = 0; li < LEVELS.length; li++) {
-      m = M(LEVELS[li]);
-      placed = pack(groups, m);
-      if (placed) { info.scale = LEVELS[li].s; info.level = li; break; }
+    var placed = null, m = null, compactGroups = null, flowGroups = null;
+    // Most comfortable size first. At each size the normal layout is tried, then a compact one (tighter gaps, one RESOURCES heading):
+    // those change only spacing and headings, never text size, so they come before any size reduction.
+    // A quick search first; only when nothing fits does the packer try many more orderings (still the same text sizes, no content dropped).
+    // Order of preference: normal layout, compact spacing (tighter gaps, one RESOURCES heading), and only after every text size has failed,
+    // the flow layout that lets long lists continue in another column.
+    function attempt(cv, li, tries) {
+      if (cv && !compactGroups) compactGroups = DS.specs.build(state, { merge: true });
+      if (cv === 2 && !flowGroups) flowGroups = splitGroups(compactGroups);
+      var gs = cv === 2 ? flowGroups : cv ? compactGroups : groups;
+      var mm = M(LEVELS[li], !!cv), pl = pack(gs, mm, tries);
+      if (pl) { placed = pl; m = mm; info.scale = LEVELS[li].s; info.level = li; info.compact = !!cv; info.flow = cv === 2; groups = gs; info.groups = gs; }
     }
+    [40, 800].forEach(function (tries) {
+      for (var li = 0; li < LEVELS.length && !placed; li++) { attempt(0, li, tries); if (!placed) attempt(1, li, tries); }
+      for (var lj = 0; lj < LEVELS.length && !placed; lj++) attempt(2, lj, tries);
+    });
     if (!placed) {   // never drop content: draw everything at the tightest level and flag the overflow
       info.overflow = true; info.scale = S_MIN; info.level = LEVELS.length - 1; m = M(LEVELS[LEVELS.length - 1]);
       placed = [];
@@ -375,5 +425,5 @@
   }
 
   window.DS = window.DS || {};
-  window.DS.sheet2 = { build: build, render: render, LEVELS: LEVELS, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
+  window.DS.sheet2 = { splitGroups: splitGroups, build: build, render: render, LEVELS: LEVELS, BOX: BOX, pack: pack, M: M, sizeGroup: sizeGroup, clearCache: function () { cache = {}; } };
 })();

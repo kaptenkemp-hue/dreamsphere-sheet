@@ -32,24 +32,41 @@
   var ABBR = { Artificer: "Art", Barbarian: "Bbn", Bard: "Brd", Cleric: "Clr", Druid: "Drd", Fighter: "Ftr", Monk: "Mnk", Paladin: "Pal",
     Ranger: "Rgr", Rogue: "Rog", Sorcerer: "Sor", Warlock: "Wlk", Wizard: "Wiz" };
 
+  /* One tracker row. Large pools (more than POOL_CIRCLES) become a "current / max" write-in field instead of dozens of circles.
+   * `note` (optional, text or scale map) is a compact formula/die label shown after the marks; `cat:"pool"` files the row under RESOURCE POOLS. */
+  var POOL_CIRCLES = 12;
   function trackerRow(it, level) {
-    var cap = it.capacity, row = { label: it.label, rest: it.rest || "", die: it.die ? scaleAt(it.die, level) : null };
-    if (cap === "level") { row.type = "circles"; row.count = Math.min(20, level); return row; }
-    if (typeof cap === "number") { row.type = "circles"; row.count = cap; return row; }
-    if (cap && cap.mod) { row.type = "circles"; row.count = 5; row.note = cap.mod + " mod"; return row; }
-    if (cap && cap.pb) { row.type = "circles"; row.count = 6; row.note = "PB"; return row; }
-    if (cap && cap.per !== undefined) { row.type = "field"; row.total = cap.per * level + (cap.plus || 0); return row; }
+    var cap = it.capacity, row = { label: it.label, rest: scaleAt(it.rest, level) || "", die: it.die ? scaleAt(it.die, level) : null }, extra = it.note !== undefined ? scaleAt(it.note, level) : null;
+    function done(r) { if (extra) r.note = r.note ? r.note + " · " + extra : String(extra); return r; }
+    function circles(n) {
+      if (n > POOL_CIRCLES) { row.type = "field"; row.total = String(n); return done(row); }
+      row.type = "circles"; row.count = n; return done(row);
+    }
+    if (cap === "level") return circles(Math.min(20, level));
+    if (typeof cap === "number") return circles(cap);
+    if (cap && cap.mod) { var mu = cap.mult || 1; row.type = "circles"; row.count = 5 * mu + (cap.plus || 0); row.note = (cap.plus ? cap.plus + " + " : "") + (mu > 1 ? mu + "× " : "") + cap.mod + " mod"; return done(row); }
+    if (cap && cap.pb) { row.type = "circles"; row.count = 6; row.note = "PB"; return done(row); }
+    if (cap && cap.per !== undefined) { row.type = "field"; row.total = String(cap.per * level + (cap.plus || 0)) + (cap.addMod ? " + " + cap.addMod : ""); return done(row); }
     var v = scaleAt(cap, level);
-    if (typeof v === "string") { row.type = "text"; row.text = v === "unlimited" ? "Unlimited" : v; return row; }
-    row.type = "circles"; row.count = v || 0;
+    if (typeof v === "string") { row.type = "text"; row.text = v === "unlimited" ? "Unlimited" : v; return done(row); }
+    return circles(v || 0);
+  }
+  /* RECORD row: N blank write-in fields for values that change in play (Portent rolls, Arcane Ward HP, ...) */
+  function recordRow(it, level) {
+    var n = scaleAt(it.count, level) || 1;
+    var row = { label: it.label, rest: scaleAt(it.rest, level) || "", die: null, type: "fields", count: n, w: it.w || 1 };
+    var extra = it.note !== undefined ? scaleAt(it.note, level) : null;
+    if (extra) row.note = String(extra);
     return row;
   }
+  var TRK_TITLES = { use: "ABILITY USES", pool: "RESOURCE POOLS", dice: "DICE POOLS", rec: "RECORD" };
 
   /* Build the consolidated groups for a state: [{type, key, title, ...}] in a stable reading order.
    * Categories shared between classes are merged: fighting styles (one list, picks summed), write-in lines and option
    * checklists with the same label or `category` (counts/picks summed, options united), so e.g. Bard + Rogue share one
    * EXPERTISE group. Trackers and values stay one row per source. */
-  function build(state) {
+  function build(state, opts) {
+    opts = opts || {};
     var style = null, checklists = {}, lines = {}, order = [], values = [], trackers = [];
     state.cols.forEach(function (col) {
       if (!col.cls || !col.level) return;
@@ -79,9 +96,17 @@
         } else if (it.kind === "value") {
           var v = scaleAt(it.values, lvl);
           if (v !== null && v !== "") values.push({ key: "val:" + norm(it.label) + ":" + norm(u.tag), label: it.label, value: String(v), tag: u.tag });
-        } else if (it.kind === "tracker") {
-          var r = trackerRow(it, lvl);
-          r.tag = u.tag; r.key = "trk:" + norm(it.label) + ":" + norm(u.tag); trackers.push(r);
+        } else if (it.kind === "usetrack") {
+          // manual option-resource rows: a write-in name plus tick circles. For manually chosen options (invocations, a fighting style) whose
+          // own limited uses the sheet cannot know about: nothing is assumed to be selected, the player names it and marks the uses.
+          var nr = scaleAt(it.rows, lvl) || 1;
+          for (var ui = 0; ui < nr; ui++) trackers.push({ type: "named", label: it.label, count: it.marks || 3, note: it.note ? String(scaleAt(it.note, lvl)) : "", rest: "", die: null,
+            tag: u.tag, key: "trk:" + norm(it.label) + ":" + norm(u.tag) + ":" + ui, cat: "use" });
+        } else if (it.kind === "tracker" || it.kind === "record") {
+          var r = it.kind === "record" ? recordRow(it, lvl) : trackerRow(it, lvl);
+          r.tag = u.tag; r.key = "trk:" + norm(it.label) + ":" + norm(u.tag);
+          r.cat = it.kind === "record" ? "rec" : r.die ? "dice" : (it.cat === "pool" || (r.type === "field" && it.cat !== "use")) ? "pool" : "use";
+          trackers.push(r);
         }
       });
     });
@@ -109,8 +134,14 @@
     if (trackers.length) {
       var seenLabel = {};
       trackers.forEach(function (r) { seenLabel[r.label] = (seenLabel[r.label] || 0) + 1; });
-      trackers.forEach(function (r) { if (seenLabel[r.label] > 1) r.label = r.label + " · " + r.tag; });
-      groups.push({ type: "trackers", key: "trackers", title: "RESOURCES", rows: trackers });
+      trackers.forEach(function (r) { if (r.type !== "named" && seenLabel[r.label] > 1) r.label = r.label + " · " + r.tag; });
+      if (opts.merge) {   // compact variant: one RESOURCES heading instead of up to four (row keys, and so manual entries, are unchanged)
+        var order = { use: 0, pool: 1, dice: 2, rec: 3 }, all = trackers.map(function (r, i) { return [r, i]; }).sort(function (a, b) { return order[a[0].cat] - order[b[0].cat] || a[1] - b[1]; }).map(function (x) { return x[0]; });
+        groups.push({ type: "trackers", key: "trackers:all", cat: "all", title: "RESOURCES", rows: all });
+      } else ["use", "pool", "dice", "rec"].forEach(function (c) {
+        var rows = trackers.filter(function (r) { return r.cat === c; });
+        if (rows.length) groups.push({ type: "trackers", key: "trackers:" + c, cat: c, title: TRK_TITLES[c], rows: rows });
+      });
     }
     if (values.length) groups.push({ type: "values", key: "values", title: "CLASS VALUES", rows: values });
     return groups;
@@ -122,7 +153,7 @@
     if (g.type === "lines") return { circles: 0, lines: g.count };
     if (g.type === "trackers") {
       var c = 0, f = 0;
-      g.rows.forEach(function (r) { if (r.type === "circles") c += r.count; if (r.type === "field") f++; });
+      g.rows.forEach(function (r) { if (r.type === "circles") c += r.count; if (r.type === "field") f++; if (r.type === "fields") f += r.count; if (r.type === "named") { c += r.count; f++; } });
       return { circles: c, lines: f };
     }
     return { circles: 0, lines: 0 };

@@ -21,7 +21,7 @@
     {
       name: "School of Abjuration", source: "PHB p.115", grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Arcane Ward HP", level: 2, capacity: { per: 2, of: "level" }, rest: "LR" },
+        { kind: "tracker", label: "Arcane Ward HP", level: 2, capacity: { per: 2, of: "level", addMod: "INT" }, rest: "LR", cat: "pool" },
       ],
       features: [
         { level: 2, name: "Abjuration Savant", page1: true, source: "PHB" },
@@ -34,7 +34,7 @@
     {
       name: "Bladesinging", source: "SCAG", grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Bladesong", level: 2, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Bladesong", level: 2, capacity: { pb: true }, rest: "LR", note: "AC, conc. +INT" },
       ],
       features: [
         { level: 2, name: "Training in War and Song", page1: true, source: "SCAG" },
@@ -60,6 +60,9 @@
     },
     {
       name: "School of Conjuration", source: "PHB p.116", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Benign Transposition", level: 6, capacity: 1, rest: "Special", note: "or cast conj. spell" },
+      ],
       features: [
         { level: 2, name: "Conjuration Savant", page1: true, source: "PHB" },
         { level: 2, name: "Minor Conjuration", page1: true, source: "PHB" },
@@ -71,7 +74,8 @@
     {
       name: "School of Divination", source: "PHB p.116", grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Portent Dice", level: 2, capacity: { 2: 2, 14: 3 }, rest: "LR" },
+        { kind: "tracker", label: "Portent Dice", level: 2, capacity: { 2: 2, 14: 3 }, rest: "LR", die: { 2: "d20" } },
+        { kind: "record", label: "Portent Rolls", level: 2, count: { 2: 2, 14: 3 }, w: 0.8, note: "rolled values" },
       ],
       features: [
         { level: 2, name: "Divination Savant", page1: true, source: "PHB" },
@@ -93,6 +97,9 @@
     },
     {
       name: "School of Evocation", source: "PHB p.117", grantLevel: 2,
+      specializations: [
+        { kind: "record", label: "Overchannel uses", level: 14, count: 1, rest: "LR", w: 0.8 },
+      ],
       features: [
         { level: 2, name: "Evocation Savant", page1: true, source: "PHB" },
         { level: 2, name: "Sculpt Spells", page1: true, source: "PHB" },
@@ -103,6 +110,10 @@
     },
     {
       name: "Graviturgy Magic", source: "EGtW p.185", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Violent Attraction", level: 10, capacity: { mod: "INT", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Event Horizon", level: 14, capacity: 1, rest: "Special" },
+      ],
       features: [
         { level: 2, name: "Adjust Density", page1: true, source: "EGtW" },
         { level: 6, name: "Gravity Well", page1: true, source: "EGtW" },
@@ -112,6 +123,9 @@
     },
     {
       name: "School of Illusion", source: "PHB p.118", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Illusory Self", level: 10, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 2, name: "Illusion Savant", page1: true, source: "PHB" },
         { level: 2, name: "Improved Minor Illusion", page1: true, source: "PHB" },
@@ -132,6 +146,10 @@
     },
     {
       name: "Order of Scribes", source: "TCoE p.77", grantLevel: 2,
+      specializations: [
+        { kind: "tracker", label: "Manifest Mind", level: 6, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "One with the Word", level: 14, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 2, name: "Wizardly Quill", page1: true, source: "TCoE" },
         { level: 2, name: "Awakened Spellbook", page1: true, source: "TCoE" },
@@ -142,6 +160,10 @@
     },
     {
       name: "School of Transmutation", source: "PHB p.119", grantLevel: 2,
+      specializations: [
+        { kind: "checklist", label: "Transmuter's Stone", level: 6, picks: 1, options: [{ n: "Darkvision", s: "PHB" }, { n: "Speed +10 ft", s: "PHB" }, { n: "CON save prof.", s: "PHB" }, { n: "Resistance", s: "PHB" }] },
+        { kind: "tracker", label: "Master Transmuter", level: 14, capacity: 1, rest: "Special" },
+      ],
       features: [
         { level: 2, name: "Transmutation Savant", page1: true, source: "PHB" },
         { level: 2, name: "Minor Alchemy", page1: true, source: "PHB" },
@@ -153,7 +175,7 @@
     {
       name: "War Magic", source: "XGtE p.59", grantLevel: 2,
       specializations: [
-        { kind: "tracker", label: "Power Surges", level: 6, capacity: { mod: "INT", min: 1 } },
+        { kind: "tracker", label: "Power Surges", level: 6, capacity: { mod: "INT", min: 1 }, rest: "Special", note: "resets to 1 on LR" },
       ],
       features: [
         { level: 2, name: "Arcane Deflection", page1: true, source: "XGtE" },

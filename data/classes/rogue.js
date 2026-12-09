@@ -27,6 +27,7 @@
   ],
   specializations: [
     { kind: "lines", label: "Tool Expertise", level: 1, count: 1 },
+    { kind: "tracker", label: "Stroke of Luck", level: 20, capacity: 1, rest: "SR" },
   ],
   subclasses: [
     {
@@ -58,6 +59,9 @@
       name: "Inquisitive",
       source: "XGtE p.45",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Unerring Eye", level: 13, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Ear for Deceit", page1: true, source: "XGtE" },
         { level: 3, name: "Eye for Detail", page1: true, source: "XGtE" },
@@ -85,7 +89,8 @@
       grantLevel: 3,
       specializations: [
         { kind: "tracker", label: "Wails from the Grave", level: 3, capacity: { pb: true }, rest: "LR" },
-        { kind: "tracker", label: "Soul Trinkets", level: 9, capacity: { pb: true } },
+        { kind: "tracker", label: "Soul Trinkets", level: 9, capacity: { pb: true }, rest: "Special" },
+        { kind: "tracker", label: "Ghost Walk", level: 13, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 3, name: "Whispers of the Dead", page1: true, source: "TCoE" },
@@ -112,11 +117,15 @@
       source: "TCoE p.63",
       grantLevel: 3,
       specializations: [
-        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" }, rest: "LR" },
+        { kind: "tracker", label: "Psionic Energy Dice", level: 3, capacity: { 3: 4, 5: 6, 9: 8, 13: 10, 17: 12 }, rest: "LR", die: { 3: "d6", 5: "d8", 11: "d10", 17: "d12" } },
+        { kind: "tracker", label: "Recover Psionic Die", level: 3, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Psychic Whispers", level: 3, capacity: 1, rest: "LR", note: "free use" },
+        { kind: "tracker", label: "Psychic Veil", level: 13, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Rend Mind", level: 17, capacity: 1, rest: "LR", note: "DC 8+DEX+PB" },
       ],
       features: [
         { level: 3, name: "Psionic Power", page1: true, source: "TCoE" },
-        { level: 3, name: "Psychic Blades", page1: true, source: "TCoE" },
+        { level: 3, name: "Psychic Blades", scale: { 3: "1d6 / 1d4" }, page1: true, source: "TCoE" },
         { level: 9, name: "Soul Blades", page1: true, source: "TCoE" },
         { level: 13, name: "Psychic Veil", page1: true, source: "TCoE" },
         { level: 17, name: "Rend Mind", page1: true, source: "TCoE" },
@@ -126,6 +135,9 @@
       name: "Swashbuckler",
       source: "XGtE p.48",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Master Duelist", level: 17, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 3, name: "Fancy Footwork", page1: true, source: "XGtE" },
         { level: 3, name: "Rakish Audacity", page1: true, source: "XGtE" },

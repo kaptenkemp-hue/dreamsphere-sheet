@@ -243,6 +243,7 @@
 
   /* ---- 7. Page 2: class specializations ---- */
   function p2svg() { return DS.app.getSvg2(); }
+  function trkRows(info) { var o = []; info.groups.forEach(function (g) { if (g.type === "trackers") g.rows.forEach(function (r) { o.push(r); }); }); return o; }
   function setP2(cols) { clearAll(); cols.forEach(function (c, i) { setCol(i, c[0], c[1], c[2], c[3]); }); return DS.sheet2.render(p2svg(), app.state); }
   var BOX = null, LV = {};
   function validateP2(tag, info, problems) {
@@ -301,13 +302,13 @@
     info = setP2([["Sorcerer", 1, ""]]);
     check("Sorcerer 1: no Sorcery Points yet", !info.groups.some(function (g) { return g.type === "trackers"; }));
     info = setP2([["Sorcerer", 2, ""]]);
-    var sp = info.groups.filter(function (g) { return g.type === "trackers"; })[0];
-    check("Sorcerer 2: Sorcery Points = 2 circles", sp && sp.rows[0].label === "Sorcery Points" && sp.rows[0].count === 2);
+    var sp = trkRows(info)[0];
+    check("Sorcerer 2: Sorcery Points = 2 circles", sp && sp.label === "Sorcery Points" && sp.count === 2);
     info = setP2([["Paladin", 7, ""]]);
-    sp = info.groups.filter(function (g) { return g.type === "trackers"; })[0];
-    check("Paladin 7: Lay on Hands pool 35", sp && sp.rows.some(function (r) { return r.label === "Lay on Hands" && r.type === "field" && r.total === 35; }));
+    check("Paladin 7: Lay on Hands pool 35", trkRows(info).some(function (r) { return r.label === "Lay on Hands" && r.type === "field" && r.total === "35"; }));
     info = setP2([["Cleric", 14, "Life Domain"]]);
-    check("Life Domain 14: Divine Strike 2d8 shown on Page 2 (Page 1 prints no number for it)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })[0].rows).indexOf("2d8") !== -1);
+    check("Life Domain 14: no standalone Divine Strike value on Page 2 (decision 4: no unjustified standalone values)", !info.groups.some(function (g) { return g.type === "values"; }));
+    check("Life Domain 14: Preserve Life pool field = 5 x level", trkRows(info).some(function (r) { return r.label === "Preserve Life" && r.type === "field" && r.total === "70"; }));
     // fighting styles merge
     info = setP2([["Fighter", 5, ""], ["Paladin", 5, ""]]);
     var st = info.groups.filter(function (g) { return g.type === "style"; });
@@ -326,13 +327,16 @@
     st = info.groups.filter(function (g) { return g.type === "style"; })[0];
     check("allowedBooks=PHB: TCoE styles hidden", st && st.options.indexOf("Blind Fighting") === -1 && st.options.indexOf("Archery") !== -1, st ? st.options.join(",") : "none");
     window.DS_CONFIG.allowedBooks = saved;
-    // no duplication of ordinary Page 1 features
-    var banned = /second wind|action surge|indomitable|extra attack|cunning action|arcane recovery/i, dup = [];
+    // a Page 1 feature keeps its functional tracker on Page 2 (corrected principle, owner 2026-12-08); only features without a use limit stay off Page 2
+    var banned = /extra attack|cunning action/i, dup = [];
     rules.classNames().forEach(function (cn) { for (var l = 1; l <= 20; l++) {
       var gi = setP2([[cn, l, ""]]).groups;
       if (banned.test(JSON.stringify(gi))) dup.push(cn + "@" + l);
     } });
-    check("no ordinary-feature duplicates (Second Wind, Action Surge, ...)", dup.length === 0, dup.slice(0, 4).join(","));
+    check("no unlimited-use features (Extra Attack, Cunning Action) get a Page 2 entry", dup.length === 0, dup.slice(0, 4).join(","));
+    info = setP2([["Fighter", 17, ""]]);
+    var ft = trkRows(info).reduce(function (o, r) { o[r.label] = r.count; return o; }, {});
+    check("Fighter 17: Second Wind 1, Action Surge 2, Indomitable 3 trackers", ft["Second Wind"] === 1 && ft["Action Surge"] === 2 && ft["Indomitable"] === 3, JSON.stringify(ft));
 
     // exhaustive single class
     var problems = [], cases = 0, minScale = 1, minCase = "", compact = 0;
@@ -446,7 +450,7 @@
     var st = info.groups.filter(function (g) { return g.type === "style"; });
     check("three style classes: one Fighting Style group, 3 picks, unique options", st.length === 1 && st[0].picks === 3 && new Set(st[0].options).size === st[0].options.length);
     info = setP2([["Fighter", 10, "Psi Warrior"], ["Rogue", 9, "Soulknife"]]);
-    var rows = info.groups.filter(function (g) { return g.type === "trackers"; })[0].rows.filter(function (r) { return /Psionic Energy Dice/.test(r.label); });
+    var rows = trkRows(info).filter(function (r) { return /Psionic Energy Dice/.test(r.label); });
     check("same-named trackers from different sources stay separate and are labelled by source", rows.length === 2 && rows[0].label !== rows[1].label, rows.map(function (r) { return r.label; }).join("|"));
   }
 
@@ -636,14 +640,14 @@
 
   /* ---- 11. page responsibilities: no skill / proficiency / language / spell fields or repeated numbers on Page 2 ---- */
   function testPageResponsibilities() {
-    var offenders = [], allowed = /^(tool expertise|kensei weapons)$/i;
+    var offenders = [], allowed = /^(tool expertise|kensei weapons|armor model|armor infusions \(extra\)|bonded weapons|maneuvers known)$/i;
     rules.classNames().forEach(function (cn) {
       var c = rules.getClass(cn), all = (c.specializations || []).map(function (it) { return [cn, it]; });
       c.subclasses.forEach(function (sc) { (sc.specializations || []).forEach(function (it) { all.push([sc.name, it]); }); });
       all.forEach(function (pr) {
         var it = pr[1], label = String(it.label || "");
-        if (/cantrip|spell|arcanum|secret/i.test(label)) offenders.push(pr[0] + ": spell field " + label);
-        if (/language|proficien|armor|armour/i.test(label)) offenders.push(pr[0] + ": proficiency/language field " + label);
+        if (it.kind !== "tracker" && /cantrip|spell|arcanum|secret/i.test(label)) offenders.push(pr[0] + ": spell field " + label);
+        if (!allowed.test(label) && /language|proficien|armor|armour/i.test(label)) offenders.push(pr[0] + ": proficiency/language field " + label);
         if (/\btool\b|weapon/i.test(label) && !allowed.test(label)) offenders.push(pr[0] + ": tool/weapon field " + label);
         (it.options || []).forEach(function (o) { if (/^(druidcraft|thaumaturgy|fire bolt|light|mage hand)$/i.test(o.n)) offenders.push(pr[0] + ": cantrip option " + o.n); });
       });
@@ -680,16 +684,16 @@
     check("Class Values repeats no number that Page 1 already prints", dup.length === 0, dup.length + ": " + dup.slice(0, 3).join("; "));
     // values Page 1 does not show are retained
     var info = setP2([["Cleric", 8, "War Domain"]]);
-    check("Divine Strike value retained (Page 1 shows no number)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Divine Strike") !== -1);
+    check("Divine Strike gets no standalone value row", !info.groups.some(function (g) { return g.type === "values"; }));
     info = setP2([["Druid", 9, "Circle of the Moon"]]);
     check("Circle Forms resolved CR retained from level 6 (Page 1 only prints 'lvl/3' there)", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Circle Forms") !== -1);
     info = setP2([["Ranger", 3, "Swarmkeeper"]]);
-    check("Gathered Swarm damage retained", JSON.stringify(info.groups.filter(function (g) { return g.type === "values"; })).indexOf("Gathered Swarm") !== -1);
+    check("Gathered Swarm gets no standalone value row", !info.groups.some(function (g) { return g.type === "values"; }));
     // resource trackers and their capacities are untouched
     info = setP2([["Monk", 5, ""]]);
-    check("Ki tracker retained with capacity 5", info.groups.some(function (g) { return g.type === "trackers" && g.rows.some(function (r) { return r.label === "Ki Points" && r.count === 5; }); }));
+    check("Ki tracker retained with capacity 5", trkRows(info).some(function (r) { return r.label === "Ki Points" && r.count === 5; }));
     info = setP2([["Barbarian", 9, ""]]);
-    check("Rage tracker retained, Rage Damage / Brutal Critical values removed", info.groups.some(function (g) { return g.type === "trackers" && g.rows.some(function (r) { return /Rage/.test(r.label); }); }) && !info.groups.some(function (g) { return g.type === "values"; }));
+    check("Rage tracker retained, Rage Damage / Brutal Critical values removed", trkRows(info).some(function (r) { return /Rage/.test(r.label); }) && !info.groups.some(function (g) { return g.type === "values"; }));
     info = setP2([["Kensei" === "" ? "" : "Monk", 6, "Way of the Kensei"]]);
     check("Kensei Weapons write-in lines retained (3 at level 6)", info.groups.some(function (g) { return g.title === "Kensei Weapons" && g.count === 3; }));
     clearAll(); app.update();
@@ -886,11 +890,135 @@
     clearAll(); app.update();
   }
 
+  /* ---- 12. Page 2 re-audit (owner decisions 2026-12-08): trackers, pools, dice, records, optional gating, circle size ---- */
+  function testSpecAudit() {
+    var info, rows, r;
+    // Tasha's optional features appear only while their optional group is switched on in the existing panel
+    info = setP2([["Cleric", 6, "Life Domain"]]);
+    check("Harness Divine Power hidden while the optional feature is off", !trkRows(info).some(function (x) { return x.label === "Harness Divine Power"; }));
+    info = setP2([["Cleric", 6, "Life Domain", ["tcoe-cleric-harness"]]]);
+    r = trkRows(info).filter(function (x) { return x.label === "Harness Divine Power"; })[0];
+    check("Harness Divine Power appears with the optional feature on: 2 uses at level 6, LR", r && r.count === 2 && r.rest === "LR");
+    info = setP2([["Ranger", 5, "Hunter"]]);
+    check("Favored Foe / Tireless / Nature's Veil / Primal Awareness hidden while optional is off", !trkRows(info).some(function (x) { return /Favored Foe|Tireless|Veil|Primal Awareness/.test(x.label); }));
+    info = setP2([["Ranger", 6, "Hunter", ["tcoe-ranger-foe", "tcoe-ranger-awareness"]]]);
+    check("Favored Foe (PB, +1d6) appears with its optional group on; Primal Awareness (a spell tracker) does not", trkRows(info).some(function (x) { return x.label === "Favored Foe" && x.count === 6 && x.note.indexOf("+1d6") !== -1; }) && !trkRows(info).some(function (x) { return x.label === "Primal Awareness"; }));
+    // recharge by level: Bardic Inspiration is long rest only until Font of Inspiration (level 5)
+    info = setP2([["Bard", 4, ""]]); r = trkRows(info)[0];
+    check("Bardic Inspiration level 4: d6 dice pool, LR", r.die === "d6" && r.rest === "LR" && info.groups.some(function (g) { return g.title === "DICE POOLS"; }));
+    info = setP2([["Bard", 5, ""]]); r = trkRows(info)[0];
+    check("Bardic Inspiration level 5: d8, SR", r.die === "d8" && r.rest === "SR");
+    // categories
+    info = setP2([["Fighter", 3, "Battle Master"]]);
+    check("Fighter / Battle Master: ability uses (Second Wind), dice pool (Superiority Dice d8 x4), Maneuvers write-in lines",
+      info.groups.some(function (g) { return g.title === "ABILITY USES" && g.rows[0].label === "Second Wind"; }) && info.groups.some(function (g) { return g.title === "DICE POOLS" && g.rows[0].label === "Superiority Dice" && g.rows[0].count === 4 && g.rows[0].die === "d8"; }) && info.groups.some(function (g) { return g.title === "Maneuvers Known" && g.count === 3; }));
+    // large pools are a current / max field, small ones circles
+    info = setP2([["Sorcerer", 12, ""]]); r = trkRows(info)[0];
+    check("Sorcery Points level 12: 12 circles", r.type === "circles" && r.count === 12);
+    info = setP2([["Sorcerer", 13, ""]]); r = trkRows(info)[0];
+    check("Sorcery Points level 13: current / max field (___ / 13)", r.type === "field" && r.total === "13" && info.groups.some(function (g) { return g.title === "RESOURCE POOLS"; }));
+    info = setP2([["Wizard", 2, "School of Abjuration"]]); r = trkRows(info)[0];
+    check("Abjuration Wizard: Arcane Ward HP current field with max 2 x level + INT mod", r.type === "field" && r.total === "4 + INT");
+    info = setP2([["Wizard", 14, "School of Divination"]]);
+    check("Divination Wizard 14: three d20 Portent dice and three recording fields", trkRows(info).some(function (x) { return x.label === "Portent Dice" && x.count === 3 && x.die === "d20"; }) && trkRows(info).some(function (x) { return x.label === "Portent Rolls" && x.type === "fields" && x.count === 3; }));
+    info = setP2([["Wizard", 20, ""]]);
+    check("Wizard class alone: no Page 2 resource (Arcane Recovery and Signature Spells belong to Page 3)", info.groups.length === 0);
+    // Pact Slots / Mystic Arcanum / companion statistics are not on Page 2
+    var allLabels = [];
+    rules.classNames().forEach(function (cn) { for (var l = 1; l <= 20; l += 19) { setP2([[cn, l, ""]]).groups.forEach(function (g) { if (g.rows) g.rows.forEach(function (x) { allLabels.push(x.label); }); }); } });
+    check("no Pact Slots, Mystic Arcanum or companion HP rows on Page 2", !allLabels.some(function (n) { return /pact slot|arcanum|companion hp|beast hp|cannon hp|defender hp|spirit hp/i.test(n); }));
+    // marks are drawn at a hand-markable size
+    var circ = [], svg2 = p2svg(), worst = 99;
+    [["Monk", 20, "Way of the Ascendant Dragon"], ["Paladin", 20, "Oath of Glory"], ["Fighter", 17, "Battle Master"]].forEach(function (b) {
+      setP2([b]); Array.prototype.forEach.call(svg2.querySelectorAll("#dyn2 circle.sp-circle"), function (c) { worst = Math.min(worst, 2 * parseFloat(c.getAttribute("r"))); });
+    });
+    check("tracker and selection circles are at least 6 pt across at the standard comfort level", worst >= 5.99, String(worst));
+    // every mark of the new groups is drawn and clickable
+    info = setP2([["Paladin", 20, "Oath of Glory"], ["Cleric", 20, "Life Domain", ["tcoe-cleric-harness"]]]);
+    var want = 0, want2 = 0; info.groups.forEach(function (g) { var m = DS.specs.expectedMarks(g); want += m.circles; want2 += m.lines; });
+    check("Paladin/Cleric dual build: every circle and write-in field of every group is rendered", svg2.querySelectorAll("#dyn2 .sp-circle").length === want && svg2.querySelectorAll("#dyn2 .sp-edit").length === want2, want + "/" + want2);
+    // nothing in the single-class builds is shrunk or overflows
+    var bad = [];
+    rules.classNames().forEach(function (cn) { var c = rules.getClass(cn); [null].concat(c.subclasses).forEach(function (sc) { var i2 = setP2([[cn, 20, sc ? sc.name : ""]]); if (i2.overflow || (i2.scale && i2.scale < 1)) bad.push(cn + "/" + (sc ? sc.name : "")); }); });
+    check("every single class and subclass at level 20 fits at the most comfortable size without overflow", bad.length === 0, bad.join(","));
+    // second-round corrections (owner 2026-12-08)
+    info = setP2([["Fighter", 5, "Battle Master"]]);
+    check("no Superior Technique tracker is ever created automatically", !trkRows(info).some(function (x) { return /Superior Technique/.test(x.label); }) && !trkRows(setP2([["Fighter", 5, "Battle Master", ["tcoe-fighter-style"]]])).some(function (x) { return /Superior Technique/.test(x.label); }));
+    check("no manual option row while Tasha's fighting-style options are off", !trkRows(info).some(function (x) { return x.type === "named"; }));
+    info = setP2([["Fighter", 5, "Battle Master", ["tcoe-fighter-style"]]]);
+    r = trkRows(info).filter(function (x) { return x.type === "named"; });
+    check("Tasha's fighting-style options on: one blank manual 'Style option use' row (write-in name + 3 marks), no digital selection", r.length === 1 && r[0].count === 3 && r[0].label === "Style option use");
+    info = setP2([["Fighter", 3, "Eldritch Knight"]]);
+    check("Eldritch Knight: two Bonded Weapons write-in lines", info.groups.some(function (g) { return g.title === "Bonded Weapons" && g.count === 2; }));
+    info = setP2([["Fighter", 20, "Purple Dragon Knight (Banneret)"]]);
+    check("Banneret adds no tracker of its own (Rallying Cry, Inspiring Surge, Bulwark ride on Second Wind, Action Surge, Indomitable)", trkRows(info).map(function (x) { return x.label; }).join("|") === "Second Wind|Action Surge|Indomitable");
+    info = setP2([["Warlock", 12, "The Fiend"]]);
+    var wl = trkRows(info), named = wl.filter(function (x) { return x.type === "named"; });
+    check("Warlock 12: three blank manual 'Invocation use' rows (name + 6 marks); no specific invocation tracker is created", named.length === 3 && named[0].count === 6 && !wl.some(function (x) { return /Cloak|Tomb|Talisman|Protectors|Bewitching|Dreadful|Mire|Sign of Ill|Minions|Sculptor/.test(x.label); }));
+    info = setP2([["Warlock", 5, "The Fiend"]]);
+    check("Warlock 5: two manual invocation-use rows", trkRows(info).filter(function (x) { return x.type === "named"; }).length === 2);
+    info = setP2([["Warlock", 4, "The Fiend"]]);
+    check("Warlock 4: no invocation-use rows yet (limited-use invocations start at level 5)", !trkRows(info).some(function (x) { return x.type === "named"; }));
+    info = setP2([["Artificer", 9, "Armorer"]]);
+    check("Armorer 9: Armor Modifications add 2 infused Arcane Armor items (separate row)", trkRows(info).some(function (x) { return x.label === "Armor Infusions (extra)" && x.count === 2; }));
+    info = setP2([["Sorcerer", 18, "Lunar Sorcery"]]);
+    check("Lunar Sorcery 18: Lunar Phase checklist (3 phases) and Lunar Phenomenon 3 uses (one per phase benefit)", info.groups.some(function (g) { return g.title === "Lunar Phase" && g.options.length === 3; }) && trkRows(info).some(function (x) { return x.label === "Lunar Phenomenon" && x.count === 3; }));
+    info = setP2([["Bard", 6, "College of Spirits"]]);
+    check("Spirits Bard: Tale Held recording field, no Spirit Session spell ritual on Page 2", trkRows(info).some(function (x) { return x.label === "Tale Held" && x.type === "fields"; }) && !trkRows(info).some(function (x) { return /Spirit Session/.test(x.label); }));
+    // spell-casting trackers belong to Page 3
+    var spellRows = /Misty Wanderer|Fey Reinforcements|Grasping Tentacles|Primal Awareness|Chemical Mastery|Faithful Summons|Ethereal Step|Walker in Dreams|Embodiment of the Law|Limited Wish|Spell Thief|Spell-Storing|Restorative Reagents|Free Guiding Bolt|Consult the Spirits|Arcane Abeyance|Awakened Spellbook|Master Scrivener|Shapechanger/, hit = [];
+    rules.classNames().forEach(function (cn) { var cc = rules.getClass(cn); [null].concat(cc.subclasses).forEach(function (sc) { setP2([[cn, 20, sc ? sc.name : "", cc.optional ? cc.optional.map(function (o) { return o.group || o.name; }) : []]]); trkRows(DS.sheet2.render(p2svg(), app.state)).forEach(function (x) { if (spellRows.test(x.label)) hit.push(cn + ":" + x.label); }); }); });
+    check("no spell-casting use trackers on Page 2 (moved to the Page 3 record)", hit.length === 0, hit.join(","));
+    // Page 1 level-dependent mechanical values (owner 2026-12-08), 2014 rules
+    function t1(cls, lvl, sub) { return rules.page1Features(cls, lvl, sub, []).map(function (f) { return f.text; }); }
+    var pv = [["Cleric", 8, "War Domain", "Divine Strike (1d8)"], ["Cleric", 14, "Death Domain", "Divine Strike (2d8)"], ["Fighter", 3, "Champion", "Improved Critical (19-20)"], ["Fighter", 15, "Champion", "Superior Critical (18-20)"],
+      ["Bard", 3, "College of Whispers", "Psychic Blades (2d6)"], ["Bard", 10, "College of Whispers", "Psychic Blades (5d6)"], ["Bard", 15, "College of Whispers", "Psychic Blades (8d6)"], ["Rogue", 3, "Soulknife", "Psychic Blades (1d6 / 1d4)"],
+      ["Bard", 10, "College of Glamour", "Mantle of Inspiration (11 THP)"], ["Ranger", 11, "Swarmkeeper", "Gathered Swarm (1d8)"], ["Ranger", 3, "Horizon Walker", "Planar Warrior (1d8)"], ["Ranger", 11, "Horizon Walker", "Planar Warrior (2d8)"],
+      ["Ranger", 11, "Fey Wanderer", "Dreadful Strikes (1d6)"], ["Monk", 17, "Way of the Sun Soul", "Radiant Sun Bolt (d10)"], ["Warlock", 10, "The Fathomless", "Guardian Coil (2d8)"], ["Druid", 10, "Circle of Stars", "Starry Form (2d8)"], ["Barbarian", 14, "Path of the Giant", "Elemental Cleaver (2d6)"]];
+    var pbad = pv.filter(function (x) { return t1(x[0], x[1], x[2]).indexOf(x[3]) === -1; }).map(function (x) { return x[2] + "@" + x[1] + " " + x[3]; });
+    check("Page 1 prints the added level-dependent damage dice and critical ranges at the right levels", pbad.length === 0, pbad.join("; "));
+    var ds = []; ["Death Domain", "Forge Domain", "Life Domain", "Nature Domain", "Order Domain", "Tempest Domain", "Trickery Domain", "Twilight Domain", "War Domain"].forEach(function (d) { if (t1("Cleric", 20, d).indexOf("Divine Strike (2d8)") === -1) ds.push(d); });
+    check("all nine Divine Strike domains show 1d8 then 2d8 on Page 1", ds.length === 0, ds.join(","));
+    // optional-feature replacement: one checkbox per feature; both pages follow the same state and class data
+    var rids = rules.optionalGroups("Ranger", "Hunter", 20).map(function (g) { return g.group; });
+    check("each Ranger optional feature has its own checkbox id (Deft Explorer, Roving, Tireless are separate)", ["tcoe-ranger-explorer", "tcoe-ranger-roving", "tcoe-ranger-tireless", "tcoe-ranger-foe", "tcoe-ranger-awareness", "tcoe-ranger-veil"].every(function (g) { return rids.indexOf(g) !== -1; }) && new Set(rids).size === rids.length);
+    var seenGroup = {}, dupGroup = [];
+    rules.classNames().forEach(function (cn) { var cc = rules.getClass(cn); [null].concat(cc.subclasses).forEach(function (sc) { rules.optionalGroups(cn, sc ? sc.name : "", 20).forEach(function (g) { if (g.features.length !== 1) dupGroup.push(cn + ":" + g.group); }); }); });
+    check("every optional group holds exactly one optional feature (no bundled checkboxes)", dupGroup.length === 0, dupGroup.join(","));
+    function p1(col) { return rules.page1Features(col.cls, col.level, col.sub, col.optional).map(function (f) { return f.name; }); }
+    function titles(info) { return info.groups.map(function (g) { return g.title; }); }
+    info = setP2([["Ranger", 10, "Hunter"]]);
+    check("Ranger 10, nothing optional: Favored Enemy and Natural Explorer on both pages", p1(app.state.cols[0]).indexOf("Favored Enemy") !== -1 && p1(app.state.cols[0]).indexOf("Natural Explorer") !== -1 && titles(info).indexOf("Favored Enemy") !== -1 && titles(info).indexOf("Natural Explorer") !== -1);
+    info = setP2([["Ranger", 10, "Hunter", ["tcoe-ranger-tireless"]]]);
+    check("Tireless only (additive): nothing is suppressed on either page; its tracker appears", p1(app.state.cols[0]).indexOf("Natural Explorer") !== -1 && p1(app.state.cols[0]).indexOf("Tireless") !== -1 && titles(info).indexOf("Natural Explorer") !== -1 && titles(info).indexOf("Favored Enemy") !== -1 && trkRows(info).some(function (x) { return x.label === "Tireless"; }));
+    info = setP2([["Ranger", 10, "Hunter", ["tcoe-ranger-explorer"]]]);
+    check("Deft Explorer replaces Natural Explorer on BOTH pages and nothing else (Favored Enemy stays, Tireless tracker not enabled)", p1(app.state.cols[0]).indexOf("Natural Explorer") === -1 && p1(app.state.cols[0]).indexOf("Deft Explorer") !== -1 && titles(info).indexOf("Natural Explorer") === -1 && titles(info).indexOf("Favored Enemy") !== -1 && !trkRows(info).some(function (x) { return x.label === "Tireless"; }));
+    info = setP2([["Ranger", 10, "Hunter", ["tcoe-ranger-foe"]]]);
+    check("Favored Foe replaces Favored Enemy on BOTH pages (write-in lines gone, Favored Foe tracker present, Natural Explorer stays)", p1(app.state.cols[0]).indexOf("Favored Enemy") === -1 && titles(info).indexOf("Favored Enemy") === -1 && trkRows(info).some(function (x) { return x.label === "Favored Foe"; }) && titles(info).indexOf("Natural Explorer") !== -1);
+    var keep = DS.entries.get("lines:favored-enemy:ranger:0");
+    setP2([["Ranger", 10, "Hunter"]]); DS.entries.set("lines:favored-enemy:ranger:0", "orcs"); setP2([["Ranger", 10, "Hunter", ["tcoe-ranger-foe"]]]); setP2([["Ranger", 10, "Hunter"]]);
+    check("text typed in a suppressed Favored Enemy line is kept and returns when the option is switched off", DS.entries.get("lines:favored-enemy:ranger:0") === "orcs");
+    DS.entries.set("lines:favored-enemy:ranger:0", keep || "");
+    info = setP2([["Ranger", 2, "", ["tcoe-ranger-awareness", "tcoe-ranger-veil"]]]);
+    check("a replacing feature suppresses the original only once its own level is reached (Primal Awareness 3, Nature's Veil 10)", p1(app.state.cols[0]).indexOf("Favored Enemy") !== -1);
+    info = setP2([["Cleric", 10, "War Domain", ["tcoe-cleric-blessed-strikes"]]]);
+    check("Blessed Strikes replaces Divine Strike on Page 1", p1(app.state.cols[0]).indexOf("Divine Strike") === -1 && p1(app.state.cols[0]).indexOf("Blessed Strikes") !== -1);
+    info = setP2([["Cleric", 10, "War Domain", ["tcoe-cleric-harness"]]]);
+    check("Harness Divine Power is additive: Divine Strike stays", p1(app.state.cols[0]).indexOf("Divine Strike") !== -1);
+    // the shared link keeps working: unknown old ids are dropped, known ids kept
+    clearAll(); app.update();
+    // compact layout: crowded builds that need it fit without overflow and without going below the text floors
+    info = setP2([["Ranger", 20, "Hunter"], ["Fighter", 20, "Battle Master"], ["Artificer", 20, "Armorer"]]);
+    check("most crowded known build fits the fixed box (compact spacing / one RESOURCES heading), no overflow", !info.overflow && info.compact === true && info.groups.some(function (g) { return g.title === "RESOURCES"; }));
+    var kept = DS.entries.get("trk:second-wind:fighter:0");
+    clearAll(); app.update();
+  }
+
   function run() {
     app = DS.app; svg = document.getElementById("sheet-svg");
     var started = Date.now();
     try {
-      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
+      testDatabase(); testExamples(); testUi(); testThree(); testOptional(); testExclusions(); testConfig(); testSingleSource(); testBothPages(); testConsolidation(); testPreservation(); testEligibility(); testOwnership(); testExpertiseNoDup(); testSkillMarks(); testPageResponsibilities(); testSpecAudit(); testAutoPrint(); testPage3(); testSpellcastingPopulation(); testNameField(); testPage2(); testExhaustive();
     } catch (e) { failures.push("EXCEPTION " + e + " " + (e.stack || "")); }
     var summary = { passed: results.filter(function (r) { return r.ok; }).length, failed: failures.length, ms: Date.now() - started, failures: failures.slice(0, 60),
       stats: results.filter(function (r) { return /^STAT/.test(r.name); }).map(function (r) { return r.name; }) };

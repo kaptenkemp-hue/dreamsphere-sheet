@@ -53,3 +53,24 @@ Page 2 shows only what Page 1 does NOT: things the player must write in or tick.
 - Do not duplicate: Page 1 shows feature names and their scaling. A `value` is allowed (the owner explicitly wants Sneak Attack / Martial Arts / Rage damage style values), but keep to genuine level-scaling numbers/dice, at most about 4 per class and 2 per subclass. Do not add a `lines`/`tracker` for something already fully covered by a Page 1 scale such as "Eldritch Invocations (2)" -- that line DOES need write-in lines, so keep it.
 - Labels are short Title Case (<= 26 characters).
 - Use the exact subclass `name` strings of `data/classes/<slug>.js` as keys.
+
+
+## Revision 2026-12-08 (re-audit; supersedes the "Principle" and "Rules for the author" above where they conflict)
+A Page 1 feature keeps its functional tracker, selection or label on Page 2. Page 2 never carries skills, proficiencies, languages, equipment, attunement, spells or slots (Page 3), companions (Page 5).
+- Tracker groups are drawn as ABILITY USES, RESOURCE POOLS, DICE POOLS (any tracker with `die`) and RECORD.
+- `note` (text or level scale map): compact label after the marks, e.g. `"DC 8+PB+STR/DEX"`, `{3:"+1d6",10:"+1d8"}`.
+- `rest`: text or level scale map (`{1:"LR",5:"SR"}`). SR = regained on a short rest (and a long rest), LR = long rest only, Special = see `note`.
+- `capacity` additions: `{mod:"CHA",min:1,plus:1}` (1 + CHA mod), `{mod:"INT",min:2,mult:2}` (2 x INT mod), `{per:2,of:"level",addMod:"INT"}` (current / max field "___ / 4 + INT"). More than 12 marks becomes a `___ / max` field. `cat:"pool"` files a tracker under RESOURCE POOLS.
+- `{kind:"record",label,level,count,w,rest,note}`: `count` blank write-in fields (width factor `w`) for values that change in play (Portent rolls, Overchannel uses, Fiendish Resilience type).
+- `opt: "<optional group id>"` (any item): shown only while that Tasha's optional group is switched on in the optional-features panel.
+- Do not add trackers for unlimited abilities, per-use or per-rest choices, or one-off rolls (Wild Magic Surge).
+
+## Layout fallbacks (second round, 2026-12-08)
+The Class Specializations box is fixed. The packer tries, in order, at each text size from most to least comfortable (floors unchanged: body 5.6 pt, tags 5.1 pt, write-in rows 9 pt x 54 pt): the normal layout; the compact layout (one RESOURCES heading instead of up to four, smaller gaps and row pitches, same text sizes); and only after every size fails, the flow layout (long write-in lists and tracker lists continue in another column; only the first piece has a heading). Nothing is removed. If even that fails, the content is drawn at the tightest size and `info.overflow` is set; `tests` and `tools/crowd-search.js` report it.
+- `category` on `lines` items consolidates them into one list (Superior Technique's maneuver joins Maneuvers Known).
+- `of` (proposed, not built): ties a specialization to a Page 1 feature so an optional replacement hides both (`docs/audit/OPTIONAL-REPLACEMENTS.md`).
+
+## Third round (owner, 2026-12-08)
+- **Optional features:** one checkbox per optional feature (unique `group` id each; Ranger's explorer bundle is now `tcoe-ranger-explorer` = Deft Explorer, `tcoe-ranger-roving`, `tcoe-ranger-tireless`). A feature with `replaces` suppresses the named original once its own level is reached; additive options suppress nothing. Page 1 and Page 2 read the same `replacedNames()` result in `js/rules.js`. A specialization item with `of: "<Page 1 feature name>"` is suppressed on Page 2 when that feature is replaced; text typed in it stays in storage and returns when the option is switched off.
+- **`{kind:"usetrack", label, level, rows, marks, opt?}`:** blank manual option-use rows (write-in name + tick circles). Used where a manually chosen option may carry its own limited uses and the sheet cannot know whether it was chosen: Warlock "Invocation use" (2 rows from level 5, 3 from 12, 6 marks), Fighter "Style option use" (only while Tasha's fighting-style options are on, 3 marks). No specific invocation or fighting-style tracker is ever created automatically.
+- **Page 1 `scale`** now also carries damage dice, critical ranges and temp HP that depend only on level (Divine Strike, Improved/Superior Critical, Psychic Blades, Mantle of Inspiration, Gathered Swarm, Planar Warrior, Dreadful Strikes, Radiant Sun Bolt, Guardian Coil, Starry Form, Elemental Cleaver).

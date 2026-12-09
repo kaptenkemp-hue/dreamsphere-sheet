@@ -21,12 +21,18 @@
   specializations: [
     { kind: "lines", label: "Eldritch Invocations", level: 2, count: { 2: 2, 5: 3, 7: 4, 9: 5, 12: 6, 15: 7, 18: 8 } },
     { kind: "checklist", label: "Pact Boon", level: 3, picks: 1, options: [{ n: "Chain", s: "PHB" }, { n: "Blade", s: "PHB" }, { n: "Tome", s: "PHB" }, { n: "Talisman", s: "TCoE" }] },
+    { kind: "usetrack", label: "Invocation use", level: 5, rows: { 5: 2, 12: 3 }, marks: 6 },
   ],
   subclasses: [
     {
       name: "The Archfey",
       source: "PHB p.108",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Fey Presence", level: 1, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Misty Escape", level: 6, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Dark Delirium", level: 14, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "PHB" },
         { level: 1, name: "Fey Presence", page1: true, source: "PHB" },
@@ -40,7 +46,8 @@
       source: "XGtE p.54",
       grantLevel: 1,
       specializations: [
-        { kind: "tracker", label: "Healing Light Dice", level: 1, capacity: { per: 1, of: "level", plus: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Healing Light Dice", level: 1, capacity: { per: 1, of: "level", plus: 1 }, rest: "LR", die: { 1: "d6" }, note: "max CHA mod/use" },
+        { kind: "tracker", label: "Searing Vengeance", level: 14, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "XGtE" },
@@ -56,14 +63,15 @@
       source: "TCoE p.72",
       grantLevel: 1,
       specializations: [
-        { kind: "tracker", label: "Tentacle of the Deeps", level: 1, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Tentacle of the Deeps", level: 1, capacity: { pb: true }, rest: "LR", note: { 1: "1d8", 10: "2d8" } },
+        { kind: "tracker", label: "Fathomless Plunge", level: 14, capacity: 1, rest: "SR" },
       ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "TCoE" },
         { level: 1, name: "Tentacle of the Deeps", page1: true, source: "TCoE" },
         { level: 1, name: "Gift of the Sea", page1: true, source: "TCoE" },
         { level: 6, name: "Oceanic Soul", page1: true, source: "TCoE" },
-        { level: 6, name: "Guardian Coil", page1: true, source: "TCoE" },
+        { level: 6, name: "Guardian Coil", scale: { 6: "1d8", 10: "2d8" }, page1: true, source: "TCoE" },
         { level: 10, name: "Grasping Tentacles", page1: true, source: "TCoE" },
         { level: 14, name: "Fathomless Plunge", page1: true, source: "TCoE" },
       ],
@@ -72,6 +80,11 @@
       name: "The Fiend",
       source: "PHB p.109",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Dark One's Own Luck", level: 6, capacity: 1, rest: "SR", note: "+d10" },
+        { kind: "record", label: "Fiendish Resilience", level: 10, count: 1, rest: "Special", w: 2.2, note: "resist type" },
+        { kind: "tracker", label: "Hurl Through Hell", level: 14, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "PHB" },
         { level: 1, name: "Dark One's Blessing", page1: true, source: "PHB" },
@@ -84,6 +97,11 @@
       name: "The Genie",
       source: "TCoE p.73",
       grantLevel: 1,
+      specializations: [
+        { kind: "checklist", label: "Genie Kind", level: 1, picks: 1, options: [{ n: "Dao", s: "TCoE" }, { n: "Djinni", s: "TCoE" }, { n: "Efreeti", s: "TCoE" }, { n: "Marid", s: "TCoE" }] },
+        { kind: "tracker", label: "Bottled Respite", level: 1, capacity: 1, rest: "LR", note: "2×PB hr" },
+        { kind: "tracker", label: "Elemental Gift", level: 6, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "TCoE" },
         { level: 1, name: "Genie's Wrath", page1: true, source: "TCoE" },
@@ -98,6 +116,9 @@
       name: "The Great Old One",
       source: "PHB p.109",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Entropic Ward", level: 6, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "PHB" },
         { level: 1, name: "Awakened Mind", page1: true, source: "PHB" },
@@ -110,6 +131,10 @@
       name: "The Hexblade",
       source: "XGtE p.55",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Hexblade's Curse", level: 1, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Accursed Specter", level: 6, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "XGtE" },
         { level: 1, name: "Hexblade's Curse", page1: true, source: "XGtE" },
@@ -124,7 +149,9 @@
       source: "VRGtR p.30",
       grantLevel: 1,
       specializations: [
-        { kind: "tracker", label: "Form of Dread", level: 1, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Form of Dread", level: 1, capacity: { pb: true }, rest: "LR", note: "THP 1d10+lvl" },
+        { kind: "tracker", label: "Necrotic Husk", level: 10, capacity: 1, rest: "Special", note: "then 1d4 LRs" },
+        { kind: "tracker", label: "Spirit Projection", level: 14, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "VRGtR" },
@@ -138,6 +165,10 @@
       name: "The Undying",
       source: "SCAG p.139",
       grantLevel: 1,
+      specializations: [
+        { kind: "tracker", label: "Defy Death", level: 6, capacity: 1, rest: "LR", note: "1d8+CON" },
+        { kind: "tracker", label: "Indestructible Life", level: 14, capacity: 1, rest: "SR", note: "1d8+lvl" },
+      ],
       features: [
         { level: 1, name: "Expanded Spell List", page1: true, source: "SCAG" },
         { level: 1, name: "Among the Dead", page1: true, source: "SCAG" },

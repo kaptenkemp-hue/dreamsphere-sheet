@@ -24,7 +24,7 @@
     { level: 4, name: "Bardic Versatility", replaces: null, group: "tcoe-bard-versatility", page1: true, source: "TCoE" },
   ],
   specializations: [
-    { kind: "tracker", label: "Bardic Inspiration", level: 1, capacity: { mod: "CHA", min: 1 }, rest: "SR/LR", die: { 1: "d6", 5: "d8", 10: "d10", 15: "d12" } },
+    { kind: "tracker", label: "Bardic Inspiration", level: 1, capacity: { mod: "CHA", min: 1 }, rest: { 1: "LR", 5: "SR" }, die: { 1: "d6", 5: "d8", 10: "d10", 15: "d12" } },
   ],
   subclasses: [
     {
@@ -53,8 +53,13 @@
       name: "College of Glamour",
       source: "XGtE p.14",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Enthralling Performance", level: 3, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Mantle of Majesty", level: 6, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Unbreakable Majesty", level: 14, capacity: 1, rest: "SR" },
+      ],
       features: [
-        { level: 3, name: "Mantle of Inspiration", page1: true, source: "XGtE" },
+        { level: 3, name: "Mantle of Inspiration", scale: { 3: "5 THP", 5: "8 THP", 10: "11 THP", 15: "14 THP" }, page1: true, source: "XGtE" },
         { level: 3, name: "Enthralling Performance", page1: true, source: "XGtE" },
         { level: 6, name: "Mantle of Majesty", page1: true, source: "XGtE" },
         { level: 14, name: "Unbreakable Majesty", page1: true, source: "XGtE" },
@@ -79,8 +84,13 @@
       name: "College of Whispers",
       source: "XGtE p.16",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Words of Terror", level: 3, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Mantle of Whispers", level: 6, capacity: 1, rest: "SR" },
+        { kind: "tracker", label: "Shadow Lore", level: 14, capacity: 1, rest: "LR" },
+      ],
       features: [
-        { level: 3, name: "Psychic Blades", page1: true, source: "XGtE" },
+        { level: 3, name: "Psychic Blades", scale: { 3: "2d6", 5: "3d6", 10: "5d6", 15: "8d6" }, page1: true, source: "XGtE" },
         { level: 3, name: "Words of Terror", page1: true, source: "XGtE" },
         { level: 6, name: "Mantle of Whispers", page1: true, source: "XGtE" },
         { level: 14, name: "Shadow Lore", page1: true, source: "XGtE" },
@@ -90,6 +100,10 @@
       name: "College of Creation",
       source: "TCoE p.28",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Performance of Creation", level: 3, capacity: 1, rest: "LR", note: "≤ 20 gp × level" },
+        { kind: "tracker", label: "Animating Performance", level: 6, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Mote of Potential", page1: true, source: "TCoE" },
         { level: 3, name: "Performance of Creation", page1: true, source: "TCoE" },
@@ -101,6 +115,10 @@
       name: "College of Eloquence",
       source: "TCoE p.29",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Universal Speech", level: 6, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Infectious Inspiration", level: 14, capacity: { mod: "CHA", min: 1 }, rest: "LR", note: "free die" },
+      ],
       features: [
         { level: 3, name: "Silver Tongue", page1: true, source: "TCoE" },
         { level: 3, name: "Unsettling Words", page1: true, source: "TCoE" },
@@ -113,6 +131,9 @@
       name: "College of Spirits",
       source: "VRGtR p.28",
       grantLevel: 3,
+      specializations: [
+        { kind: "record", label: "Tale Held", level: 3, count: 1, rest: "SR", w: 0.8, note: "die roll" },
+      ],
       features: [
         { level: 3, name: "Guiding Whispers", page1: true, source: "VRGtR" },
         { level: 3, name: "Spiritual Focus", page1: true, source: "VRGtR" },

@@ -39,3 +39,7 @@ Reference: the approved `Dreamsphere_Page_3_Character_Name.pdf`, converted to ve
 - **Character name:** the name is typed on the Page 1 Character Name box (click it) and mirrored on Pages 2 and 3; any of the three fields can be typed in. It is kept in this browser only, drawn as SVG text so it prints, and left as the blank handwriting field when empty. "Clear" empties it.
 - **Typeface:** Pages 1, 2 and 3 all use Helvetica, as in the supplied references. (Page 2 previously inherited the page font; it now matches.)
 - Four pages are the maximum; Page 4 is not started.
+
+
+## Five-page responsibilities and Page 2 re-audit (owner, 2026-12-08)
+Page 1 character sheet; Page 2 character capabilities (functional trackers, class-specific selections, resource pools, clarifications); Page 3 spellcasting (spells, cantrips, slots, spell-specific tracking, Pact Slots, Mystic Arcanum); Page 4 equipment (inventory, ammunition, attunement, items); Page 5 background and companions (companion, beast, familiar, summon, cannon and construct statistics and HP). A feature on Page 1 keeps its functional tracker on Page 2. Selections stay manual; capacities determined by class level populate automatically; ability-dependent counts show as "CHA mod" circles; nothing is enforced. Tasha's optional features appear only while their existing optional group is on. See `docs/audit/DISPOSITION.md`, `AS-BUILT.md`, `REPORT.md`.

@@ -37,13 +37,16 @@
     { level: 5, name: "Focused Aim", replaces: null, group: "tcoe-monk-focused-aim", page1: true, source: "TCoE" },
   ],
   specializations: [
-    { kind: "tracker", label: "Ki Points", level: 2, capacity: "level", rest: "SR" },
+    { kind: "tracker", label: "Ki Points", level: 2, capacity: "level", rest: "SR", cat: "pool", note: "DC 8+PB+WIS" },
   ],
   subclasses: [
     {
       name: "Way of the Open Hand",
       source: "PHB p.79",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Wholeness of Body", level: 6, capacity: 1, rest: "LR", note: "heal 3× lvl" },
+      ],
       features: [
         { level: 3, name: "Open Hand Technique", page1: true, source: "PHB" },
         { level: 6, name: "Wholeness of Body", page1: true, source: "PHB" },
@@ -109,7 +112,7 @@
       source: "XGtE p.35",
       grantLevel: 3,
       features: [
-        { level: 3, name: "Radiant Sun Bolt", page1: true, source: "XGtE" },
+        { level: 3, name: "Radiant Sun Bolt", scale: { 3: "d4", 5: "d6", 11: "d8", 17: "d10" }, page1: true, source: "XGtE" },
         { level: 6, name: "Searing Arc Strike", page1: true, source: "XGtE" },
         { level: 11, name: "Searing Sunburst", page1: true, source: "XGtE" },
         { level: 17, name: "Sun Shield", page1: true, source: "XGtE" },
@@ -130,6 +133,9 @@
       name: "Way of Mercy",
       source: "TCoE p.49",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Hand of Ultimate Mercy", level: 17, capacity: 1, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Implements of Mercy", page1: true, source: "TCoE" },
         { level: 3, name: "Hand of Healing", page1: true, source: "TCoE" },
@@ -154,6 +160,12 @@
       name: "Way of the Ascendant Dragon",
       source: "FToD p.13",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Draconic Disciple", level: 3, capacity: 1, rest: "LR" },
+        { kind: "tracker", label: "Breath of the Dragon", level: 3, capacity: { pb: true }, rest: "LR", note: "or 2 ki" },
+        { kind: "tracker", label: "Wings Unfurled", level: 6, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Aspect of the Wyrm", level: 11, capacity: 1, rest: "LR", note: "or 3 ki" },
+      ],
       features: [
         { level: 3, name: "Draconic Disciple", page1: true, source: "FToD" },
         { level: 3, name: "Breath of the Dragon", page1: true, source: "FToD" },

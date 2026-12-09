@@ -23,8 +23,8 @@
   ],
   optional: [
     { level: 1, name: "Deft Explorer", replaces: "Natural Explorer", group: "tcoe-ranger-explorer", page1: true, source: "TCoE" },
-    { level: 6, name: "Roving", replaces: null, group: "tcoe-ranger-explorer", page1: true, source: "TCoE" },
-    { level: 10, name: "Tireless", replaces: null, group: "tcoe-ranger-explorer", page1: true, source: "TCoE" },
+    { level: 6, name: "Roving", replaces: null, group: "tcoe-ranger-roving", page1: true, source: "TCoE" },
+    { level: 10, name: "Tireless", replaces: null, group: "tcoe-ranger-tireless", page1: true, source: "TCoE" },
     { level: 1, name: "Favored Foe", replaces: "Favored Enemy", group: "tcoe-ranger-foe", page1: true, source: "TCoE" },
     { level: 2, name: "Spellcasting Focus", replaces: null, group: "tcoe-ranger-focus", page1: true, source: "TCoE" },
     { level: 3, name: "Primal Awareness", replaces: "Primeval Awareness", group: "tcoe-ranger-awareness", page1: true, source: "TCoE" },
@@ -33,8 +33,11 @@
   ],
   specializations: [
     { kind: "style", level: 2, picks: 1, options: [{ n: "Archery", s: "PHB" }, { n: "Defense", s: "PHB" }, { n: "Dueling", s: "PHB" }, { n: "Two-Weapon Fighting", s: "PHB" }, { n: "Blind Fighting", s: "TCoE" }, { n: "Druidic Warrior", s: "TCoE" }, { n: "Thrown Weapon Fighting", s: "TCoE" }] },
-    { kind: "lines", label: "Favored Enemy", level: 1, count: { 1: 1, 6: 2, 14: 3 } },
-    { kind: "lines", label: "Natural Explorer", level: 1, count: { 1: 1, 6: 2, 10: 3 } },
+    { kind: "lines", label: "Favored Enemy", level: 1, count: { 1: 1, 6: 2, 14: 3 }, of: "Favored Enemy" },
+    { kind: "checklist", label: "Natural Explorer", level: 1, picks: { 1: 1, 6: 2, 10: 3 }, options: [{ n: "Arctic", s: "PHB" }, { n: "Coast", s: "PHB" }, { n: "Desert", s: "PHB" }, { n: "Forest", s: "PHB" }, { n: "Grassland", s: "PHB" }, { n: "Mountain", s: "PHB" }, { n: "Swamp", s: "PHB" }, { n: "The Underdark", s: "PHB" }], of: "Natural Explorer" },
+    { kind: "tracker", label: "Favored Foe", level: 1, capacity: { pb: true }, rest: "LR", opt: "tcoe-ranger-foe", note: { 1: "+1d4", 6: "+1d6", 14: "+1d8" } },
+    { kind: "tracker", label: "Tireless", level: 10, capacity: { pb: true }, rest: "LR", opt: "tcoe-ranger-tireless", note: "1d8+WIS THP" },
+    { kind: "tracker", label: "Nature's Veil", level: 10, capacity: { pb: true }, rest: "LR", opt: "tcoe-ranger-veil" },
   ],
   subclasses: [
     {
@@ -85,10 +88,13 @@
       name: "Horizon Walker",
       source: "XGtE p.42",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Detect Portal", level: 3, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 3, name: "Horizon Walker Magic", page1: true, source: "XGtE" },
         { level: 3, name: "Detect Portal", page1: true, source: "XGtE" },
-        { level: 3, name: "Planar Warrior", page1: true, source: "XGtE" },
+        { level: 3, name: "Planar Warrior", scale: { 3: "1d8", 11: "2d8" }, page1: true, source: "XGtE" },
         { level: 7, name: "Ethereal Step", page1: true, source: "XGtE" },
         { level: 11, name: "Distant Strike", page1: true, source: "XGtE" },
         { level: 15, name: "Spectral Defense", page1: true, source: "XGtE" },
@@ -98,6 +104,10 @@
       name: "Monster Slayer",
       source: "XGtE p.43",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Hunter's Sense", level: 3, capacity: { mod: "WIS", min: 1 }, rest: "LR" },
+        { kind: "tracker", label: "Magic-User's Nemesis", level: 11, capacity: 1, rest: "SR" },
+      ],
       features: [
         { level: 3, name: "Monster Slayer Magic", page1: true, source: "XGtE" },
         { level: 3, name: "Hunter's Sense", page1: true, source: "XGtE" },
@@ -112,7 +122,7 @@
       source: "TCoE p.58",
       grantLevel: 3,
       features: [
-        { level: 3, name: "Dreadful Strikes", page1: true, source: "TCoE" },
+        { level: 3, name: "Dreadful Strikes", scale: { 3: "1d4", 11: "1d6" }, page1: true, source: "TCoE" },
         { level: 3, name: "Fey Wanderer Magic", page1: true, source: "TCoE" },
         { level: 3, name: "Otherworldly Glamour", page1: true, source: "TCoE" },
         { level: 7, name: "Beguiling Twist", page1: true, source: "TCoE" },
@@ -125,10 +135,11 @@
       source: "TCoE p.59",
       grantLevel: 3,
       specializations: [
-        { kind: "value", label: "Gathered Swarm Damage", level: 3, values: { 3: "1d6", 11: "1d8" } },
+        { kind: "tracker", label: "Writhing Tide", level: 7, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Swarming Dispersal", level: 15, capacity: { pb: true }, rest: "LR" },
       ],
       features: [
-        { level: 3, name: "Gathered Swarm", page1: true, source: "TCoE" },
+        { level: 3, name: "Gathered Swarm", scale: { 3: "1d6", 11: "1d8" }, page1: true, source: "TCoE" },
         { level: 3, name: "Swarmkeeper Magic", page1: true, source: "TCoE" },
         { level: 7, name: "Writhing Tide", page1: true, source: "TCoE" },
         { level: 11, name: "Mighty Swarm", page1: true, source: "TCoE" },
@@ -139,6 +150,11 @@
       name: "Drakewarden",
       source: "FToD p.15",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Drake Companion", level: 3, capacity: 1, rest: "LR", note: "summon" },
+        { kind: "tracker", label: "Drake's Breath", level: 11, capacity: 1, rest: "LR", note: { 11: "8d6", 15: "10d6" } },
+        { kind: "tracker", label: "Perfected Bond", level: 15, capacity: { pb: true }, rest: "LR" },
+      ],
       features: [
         { level: 3, name: "Draconic Gift", page1: true, source: "FToD" },
         { level: 3, name: "Drake Companion", page1: true, source: "FToD" },

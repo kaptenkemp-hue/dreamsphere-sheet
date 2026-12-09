@@ -27,14 +27,13 @@
   ],
   specializations: [
     { kind: "tracker", label: "Rage Uses", level: 1, capacity: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6, 20: "unlimited" }, rest: "LR" },
+    { kind: "record", label: "Relentless Rage DC", level: 11, count: 1, rest: "SR", note: "10, +5 per use" },
   ],
   subclasses: [
     {
       name: "Path of the Ancestral Guardian",
       source: "XGtE p.9",
       grantLevel: 3,
-      specializations: [
-      ],
       features: [
         { level: 3, name: "Ancestral Protectors", page1: true, source: "XGtE" },
         { level: 6, name: "Spirit Shield", scale: { 6: "2d6", 10: "3d6", 14: "4d6" }, page1: true, source: "XGtE" },
@@ -57,6 +56,10 @@
       name: "Path of the Beast",
       source: "TCoE p.24",
       grantLevel: 3,
+      specializations: [
+        { kind: "tracker", label: "Infectious Fury", level: 10, capacity: { pb: true }, rest: "LR", note: "DC 8+CON+PB" },
+        { kind: "tracker", label: "Call the Hunt", level: 14, capacity: { pb: true }, rest: "LR", note: "d6 · 5 THP" },
+      ],
       features: [
         { level: 3, name: "Form of the Beast", page1: true, source: "TCoE" },
         { level: 6, name: "Bestial Soul", page1: true, source: "TCoE" },
@@ -79,12 +82,10 @@
       name: "Path of the Giant",
       source: "BGG p.11",
       grantLevel: 3,
-      specializations: [
-      ],
       features: [
         { level: 3, name: "Giant Power", page1: true, source: "BGG" },
         { level: 3, name: "Giant's Havoc", page1: true, source: "BGG" },
-        { level: 6, name: "Elemental Cleaver", page1: true, source: "BGG" },
+        { level: 6, name: "Elemental Cleaver", scale: { 6: "1d6", 14: "2d6" }, page1: true, source: "BGG" },
         { level: 10, name: "Mighty Impel", page1: true, source: "BGG" },
         { level: 14, name: "Demiurgic Colossus", page1: true, source: "BGG" },
       ],
@@ -126,7 +127,7 @@
       grantLevel: 3,
       specializations: [
         { kind: "tracker", label: "Magic Awareness", level: 3, capacity: { pb: true }, rest: "LR" },
-        { kind: "tracker", label: "Bolstering Magic", level: 6, capacity: { pb: true }, rest: "LR" },
+        { kind: "tracker", label: "Bolstering Magic", level: 6, capacity: { pb: true }, rest: "LR", note: "d3" },
       ],
       features: [
         { level: 3, name: "Magic Awareness", page1: true, source: "TCoE" },
@@ -142,6 +143,8 @@
       grantLevel: 3,
       specializations: [
         { kind: "checklist", label: "Divine Fury Damage", level: 3, picks: 1, options: [{ n: "Necrotic", s: "XGtE" }, { n: "Radiant", s: "XGtE" }] },
+        { kind: "tracker", label: "Fanatical Focus", level: 6, capacity: 1, rest: "per rage" },
+        { kind: "tracker", label: "Zealous Presence", level: 10, capacity: 1, rest: "LR" },
       ],
       features: [
         { level: 3, name: "Divine Fury", page1: true, source: "XGtE" },
